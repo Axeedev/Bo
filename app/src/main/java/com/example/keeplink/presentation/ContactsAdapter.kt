@@ -1,4 +1,40 @@
 package com.example.keeplink.presentation
 
-class ContactsAdapter {
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.keeplink.databinding.ItemContactBinding
+import com.example.keeplink.model.Contact
+
+class ContactsAdapter(
+    private val contacts: List<Contact>
+) : RecyclerView.Adapter<ContactsAdapter.ContactViewHolder>() {
+
+    private lateinit var context: Context
+
+    class ContactViewHolder(private var binding: ItemContactBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(contact: Contact, context: Context) {
+            binding.contactName.text = contact.name
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactViewHolder {
+        Log.d("RecyclerViewHolder", "onCreateViewHolder called")
+        context = parent.context
+        val binding = ItemContactBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return ContactViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: ContactViewHolder, position: Int) {
+        val contact = contacts[position]
+        Log.d("onBindViewHolder", "onBindViewHolder for position $position with name: ${contact.name}")
+        holder.bind(contact, context)
+    }
+
+    override fun getItemCount(): Int = contacts.size
 }
