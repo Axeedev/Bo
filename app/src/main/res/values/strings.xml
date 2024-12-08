@@ -30,4 +30,14 @@
         <item>Сад</item>
         <item>Доставки</item>
     </array>
+    <array name="searchTags">
+        <item>Все контакты</item>
+        <item>Предпринимательство</item>
+        <item>Бизнес</item>
+        <item>Семья</item>
+        <item>Работа</item>
+        <item>Огород</item>
+        <item>Сад</item>
+        <item>Доставки</item>
+    </array>
 </resources>

@@ -8,15 +8,36 @@
     android:layout_height="match_parent"
     tools:context=".presentation.ContactListActivity">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginBottom="56dp"
-    android:clipToPadding="false"
-    android:paddingBottom="16dp"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior"
-    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+        <Spinner
+            android:id="@+id/tags_spinner"
+            android:layout_width="match_parent"
+            android:layout_gravity="top"
+            android:layout_height="80.dp"
+            android:entries="@array/searchTags" />
+
+        <SearchView
+            android:id="@+id/search_view"
+            android:layout_margin="8.dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:queryHint="Найти контакт..."
+            android:background="@drawable/search_view_background"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="56dp"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+    </LinearLayout>
 
     <com.google.android.material.bottomappbar.BottomAppBar
         android:id="@+id/bottomAppBar"

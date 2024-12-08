@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
@@ -15,9 +16,9 @@ class ContactsAdapter(
     private lateinit var context: Context
 
     class ContactViewHolder(private var binding: ItemContactBinding) : RecyclerView.ViewHolder(binding.root) {
-
-        fun bind(contact: Contact, context: Context) {
-            binding.contactName.text = contact.name
+        fun bind(contact: Contact) {
+            binding.contactName.text = "${contact.name} ${contact.surname ?: ""} ${contact.patronymic ?: ""}"
+            binding.firstLetter.text = contact.name.first().toString()
         }
     }
 
@@ -33,7 +34,7 @@ class ContactsAdapter(
     override fun onBindViewHolder(holder: ContactViewHolder, position: Int) {
         val contact = contacts[position]
         Log.d("onBindViewHolder", "onBindViewHolder for position $position with name: ${contact.name}")
-        holder.bind(contact, context)
+        holder.bind(contact)
     }
 
     override fun getItemCount(): Int = contacts.size

@@ -6,8 +6,10 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.keeplink.R
@@ -40,13 +42,56 @@ class ContactListActivity : AppCompatActivity() {
                 name = "Nikita",
                 surname = "Andryanov"
             ),
+            Contact(
+                name = "Алексей",
+                surname = "Петров"
+            ),
+            Contact(
+                name = "Мария",
+                surname = "Сидорова"
+            ),
+            Contact(
+                name = "Дмитрий",
+                surname = "Иванов"
+            ),
+            Contact(
+                name = "Елена",
+                surname = "Кузнецова"
+            ),
+            Contact(
+                name = "Сергей",
+                surname = "Смирнов"
+            ),
+            Contact(
+                name = "Анна",
+                surname = "Федорова"
+            ),
+            Contact(
+                name = "Игорь",
+                surname = "Морозов"
+            ),
+            Contact(
+                name = "Ольга",
+                surname = "Николаева"
+            ),
+            Contact(
+                name = "Виктор",
+                surname = "Лебедев"
+            ),
+            Contact(
+                name = "Татьяна",
+                surname = "Зайцева"
+            ),
         )
 
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        Log.d("ContactList", "Contacts: $contacts")
         recyclerView.adapter = ContactsAdapter(contacts)
-        Log.d("RecyclerView", "Adapter set with item count: ${recyclerView.adapter?.itemCount}")
+
+        val dividerItemDecoration: DividerItemDecoration = DividerItemDecoration(recyclerView.context, 1)
+        ContextCompat.getDrawable(this, R.drawable.divider)
+            ?.let { dividerItemDecoration.setDrawable(it) }
+        recyclerView.addItemDecoration(dividerItemDecoration)
     }
 
     private fun initViews() {
