@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.SearchView
+import android.widget.SearchView.OnQueryTextListener
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -13,7 +15,6 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.keeplink.R
-import com.example.keeplink.databinding.ActivityContactListBinding
 import com.example.keeplink.model.Contact
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
@@ -85,8 +86,9 @@ class ContactListActivity : AppCompatActivity() {
         )
 
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
+        val adapter = ContactsAdapter(contacts)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.adapter = ContactsAdapter(contacts)
+        recyclerView.adapter = adapter
 
         val dividerItemDecoration: DividerItemDecoration = DividerItemDecoration(recyclerView.context, 1)
         ContextCompat.getDrawable(this, R.drawable.divider)

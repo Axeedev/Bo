@@ -16,16 +16,23 @@
             android:id="@+id/tags_spinner"
             android:layout_width="match_parent"
             android:layout_gravity="top"
-            android:layout_height="80.dp"
+            android:layout_height="50.dp"
+            style="@style/CustomSpinner"
             android:entries="@array/searchTags" />
 
         <SearchView
             android:id="@+id/search_view"
-            android:layout_margin="8.dp"
+            android:layout_marginHorizontal="12.dp"
+            android:layout_marginVertical="20.dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:queryHint="Найти контакт..."
             android:background="@drawable/search_view_background"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@drawable/divider" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"

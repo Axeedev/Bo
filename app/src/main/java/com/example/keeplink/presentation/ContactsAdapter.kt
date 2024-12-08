@@ -1,10 +1,11 @@
 package com.example.keeplink.presentation
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.Filter
+import android.widget.Filterable
 import androidx.recyclerview.widget.RecyclerView
 import com.example.keeplink.databinding.ItemContactBinding
 import com.example.keeplink.model.Contact
@@ -14,6 +15,7 @@ class ContactsAdapter(
 ) : RecyclerView.Adapter<ContactsAdapter.ContactViewHolder>() {
 
     private lateinit var context: Context
+    private var filteredList = contacts.toMutableList()
 
     class ContactViewHolder(private var binding: ItemContactBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(contact: Contact) {
