@@ -3,8 +3,8 @@
 
 
     <item android:id="@+id/item_folder"
-        android:title="@string/folder"
-        android:icon="@drawable/ic_folder"
+        android:title="@string/contacts"
+        android:icon="@drawable/ic_contacts"
         />
 
     <item android:id="@+id/item_notifications"

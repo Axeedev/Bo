@@ -17,7 +17,6 @@
             android:layout_width="match_parent"
             android:layout_gravity="top"
             android:layout_height="50.dp"
-            style="@style/CustomSpinner"
             android:entries="@array/searchTags" />
 
         <SearchView
@@ -37,42 +36,36 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="56dp"
+            android:layout_height="wrap_content"
         android:clipToPadding="false"
-        android:paddingBottom="16dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
 
     </LinearLayout>
 
-    <com.google.android.material.bottomappbar.BottomAppBar
-        android:id="@+id/bottomAppBar"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        app:fabCradleMargin="10dp">
-
+        android:id="@+id/bottomNavigationView_layout"
+        android:layout_gravity="bottom">
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:contentInsetStart="0dp"
-            android:layout_marginEnd="17dp"
-            app:contentInsetLeft="0dp"
-            android:elevation="0dp"
+            android:layout_height="wrap_content"
+            app:itemBackground="@drawable/my_ripple"
             app:menu="@menu/bottom_navv_menu" />
-
-    </com.google.android.material.bottomappbar.BottomAppBar>
-
-
+    </FrameLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="@string/nul"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_margin="30dp"
+        android:contentDescription="@string/add_contact"
+        android:elevation="16dp"
         android:src="@drawable/round_add"
-        android:backgroundTint="@android:color/holo_blue_bright"
-        app:layout_anchor="@id/bottomAppBar"/>
+        app:layout_anchor="@+id/bottomNavigationView_layout"
+        app:layout_anchorGravity="center" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -21,6 +21,8 @@
     <string name="context">Контекст знакомства</string>
     <string name="purpose">Цель общения</string>
     <string name="note">Заметка...</string>
+    <string name="add_contact">Add contact</string>
+    <string name="contacts">Contacts</string>
     <array name="Tags">
         <item>Предпринимательство</item>
         <item>Бизнес</item>
