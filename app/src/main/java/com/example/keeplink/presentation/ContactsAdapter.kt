@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.AdapterView.OnItemLongClickListener
 import android.widget.Filter
 import android.widget.Filterable
 import androidx.recyclerview.widget.RecyclerView
@@ -16,6 +17,7 @@ class ContactsAdapter(
 
     private lateinit var context: Context
     private var filteredList = contacts.toMutableList()
+    var onContactItemLongClickListener: ((Contact) -> Unit)? = null
 
     class ContactViewHolder(private var binding: ItemContactBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(contact: Contact) {
@@ -35,9 +37,13 @@ class ContactsAdapter(
 
     override fun onBindViewHolder(holder: ContactViewHolder, position: Int) {
         val contact = contacts[position]
+        holder.itemView.setOnClickListener {
+            onContactItemLongClickListener?.invoke(contact)
+        }
         Log.d("onBindViewHolder", "onBindViewHolder for position $position with name: ${contact.name}")
         holder.bind(contact)
     }
 
     override fun getItemCount(): Int = contacts.size
+
 }

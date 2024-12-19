@@ -3,6 +3,7 @@ package com.example.keeplink.presentation
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -10,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.keeplink.R
 
 class AddContactActivity : AppCompatActivity() {
+    private lateinit var buttonSave : Button
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -19,7 +21,19 @@ class AddContactActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        initViews()
+        initListeners()
     }
+    private fun initViews(){
+        buttonSave = findViewById(R.id.buttonSave)
+    }
+    private fun initListeners(){
+        buttonSave.setOnClickListener {
+            val intent= ContactListActivity.newIntent(this, "Name")
+            startActivity(intent)
+        }
+    }
+
     companion object {
         fun newIntent(context: Context): Intent {
             return Intent(context, AddContactActivity::class.java)

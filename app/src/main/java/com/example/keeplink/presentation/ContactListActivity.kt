@@ -18,7 +18,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 class ContactListActivity : AppCompatActivity() {
 
     private lateinit var addContactFAB: FloatingActionButton
-
+    private lateinit var recyclerView: RecyclerView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -81,11 +81,15 @@ class ContactListActivity : AppCompatActivity() {
                 surname = "Зайцева"
             ),
         )
-
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         val adapter = ContactsAdapter(contacts)
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
+        adapter.onContactItemLongClickListener = {
+            val intent = AddContactActivity.newIntent(this)
+            startActivity(intent)
+
+        }
 
         val dividerItemDecoration: DividerItemDecoration = DividerItemDecoration(recyclerView.context, 1)
         ContextCompat.getDrawable(this, R.drawable.divider)
@@ -93,6 +97,9 @@ class ContactListActivity : AppCompatActivity() {
         recyclerView.addItemDecoration(dividerItemDecoration)
     }
 
+    private fun initRecyclerView(contacts: List<Contact>){
+
+    }
     private fun initViews() {
         addContactFAB = findViewById(R.id.fab)
     }
@@ -104,9 +111,13 @@ class ContactListActivity : AppCompatActivity() {
         }
     }
     companion object {
+        fun newIntent(context: Context, name : String) : Intent {
+            return Intent(context, ContactListActivity::class.java)
+        }
         fun newIntent(context: Context) : Intent {
             return Intent(context, ContactListActivity::class.java)
         }
+
     }
 
 }
