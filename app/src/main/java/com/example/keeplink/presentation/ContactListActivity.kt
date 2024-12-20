@@ -3,6 +3,7 @@ package com.example.keeplink.presentation
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ImageButton
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -83,23 +84,19 @@ class ContactListActivity : AppCompatActivity() {
         )
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         val adapter = ContactsAdapter(contacts)
-        recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
-        adapter.onContactItemLongClickListener = {
-            val intent = AddContactActivity.newIntent(this)
-            startActivity(intent)
-
-        }
+        recyclerView.layoutManager = LinearLayoutManager(this)
 
         val dividerItemDecoration: DividerItemDecoration = DividerItemDecoration(recyclerView.context, 1)
         ContextCompat.getDrawable(this, R.drawable.divider)
             ?.let { dividerItemDecoration.setDrawable(it) }
         recyclerView.addItemDecoration(dividerItemDecoration)
+        adapter.onContactItemLongClickListener = {
+            val intent = EditContactActivity.newIntent(this)
+            startActivity(intent)
+        }
     }
 
-    private fun initRecyclerView(contacts: List<Contact>){
-
-    }
     private fun initViews() {
         addContactFAB = findViewById(R.id.fab)
     }

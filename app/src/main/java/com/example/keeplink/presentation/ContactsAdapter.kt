@@ -7,7 +7,9 @@ import android.view.ViewGroup
 import android.widget.AdapterView.OnItemLongClickListener
 import android.widget.Filter
 import android.widget.Filterable
+import android.widget.ImageButton
 import androidx.recyclerview.widget.RecyclerView
+import com.example.keeplink.R
 import com.example.keeplink.databinding.ItemContactBinding
 import com.example.keeplink.model.Contact
 
@@ -19,9 +21,11 @@ class ContactsAdapter(
     private var filteredList = contacts.toMutableList()
     var onContactItemLongClickListener: ((Contact) -> Unit)? = null
 
-    class ContactViewHolder(private var binding: ItemContactBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ContactViewHolder(private var binding: ItemContactBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         fun bind(contact: Contact) {
-            binding.contactName.text = "${contact.name} ${contact.surname ?: ""} ${contact.patronymic ?: ""}"
+            binding.contactName.text =
+                "${contact.name} ${contact.surname ?: ""} ${contact.patronymic ?: ""}"
             binding.firstLetter.text = contact.name.first().toString()
         }
     }
@@ -37,10 +41,13 @@ class ContactsAdapter(
 
     override fun onBindViewHolder(holder: ContactViewHolder, position: Int) {
         val contact = contacts[position]
-        holder.itemView.setOnClickListener {
+        holder.itemView.findViewById<ImageButton>(R.id.editButton).setOnClickListener {
             onContactItemLongClickListener?.invoke(contact)
         }
-        Log.d("onBindViewHolder", "onBindViewHolder for position $position with name: ${contact.name}")
+        Log.d(
+            "onBindViewHolder",
+            "onBindViewHolder for position $position with name: ${contact.name}"
+        )
         holder.bind(contact)
     }
 
