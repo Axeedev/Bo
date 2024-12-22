@@ -250,7 +250,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="20dp"
-                android:hint="Где познакомились"
+                android:hint="@string/context_hint"
 
                 android:inputType="textCapWords"
                 android:layout_marginEnd="20dp" />

@@ -23,6 +23,11 @@
     <string name="note">Заметка...</string>
     <string name="add_contact">Add contact</string>
     <string name="contacts">Contacts</string>
+    <string name="edit_contact_text">Редактировать контакт</string>
+    <string name="appearance_features_hint">Как узнать этого человека</string>
+    <string name="context_hint">Где познакомились</string>
+    <string name="phone_number">Номер телефона</string>
+    <string name="job">Профессия</string>
     <array name="Tags">
         <item>Предпринимательство</item>
         <item>Бизнес</item>
