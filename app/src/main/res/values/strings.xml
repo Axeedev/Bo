@@ -28,6 +28,7 @@
     <string name="context_hint">Где познакомились</string>
     <string name="phone_number">Номер телефона</string>
     <string name="job">Профессия</string>
+    <string name="telegram_tag">Тег в telegram</string>
     <array name="Tags">
         <item>Предпринимательство</item>
         <item>Бизнес</item>
