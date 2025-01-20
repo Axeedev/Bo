@@ -6,26 +6,28 @@ import io.realm.kotlin.types.annotations.PrimaryKey
 import org.mongodb.kbson.ObjectId
 
 class Contact(
-    val name: String,
-    val surname: String? = null,
-    val patronymic: String? = null,
+    var name: String? = null,
+    var surname: String? = null,
+    var patronymic: String? = null,
 ): RealmObject {
-    val photoPath: String = "@drawable/ic_person_light"
-    val placeOfMeeting: PlaceOfMeeting? = null
-    val tags: List<Tag> = realmListOf()
-    val numbers: List<PhoneNumber> = realmListOf()
-    val dates: List<Date> = realmListOf()
-    val socialNetworks: List<SocialNetwork> = realmListOf()
-    val professions: List<Profession> = realmListOf()
-    val emails: List<Email> = realmListOf()
-    val appearance: String? = null
-    val contextOfMeeting: String? = null
-    val city: String? = null
-    val street: String? = null
-    val building: String? = null
-    val flat: String? = null
-    val otherNotes: String? = null
-    val site: String? = null
+    @PrimaryKey
+    var id: ObjectId = ObjectId()
+    var photoPath: String = "@drawable/ic_person_light"
+    var placeOfMeeting: PlaceOfMeeting? = null
+    var tags: List<Tag> = realmListOf()
+    var numbers: List<PhoneNumber> = realmListOf()
+    var dates: List<Date> = realmListOf()
+    var socialNetworks: List<SocialNetwork> = realmListOf()
+    var professions: List<Profession> = realmListOf()
+    var emails: List<Email> = realmListOf()
+    var appearance: String? = null
+    var contextOfMeeting: String? = null
+    var city: String? = null
+    var street: String? = null
+    var building: String? = null
+    var flat: String? = null
+    var otherNotes: String? = null
+    var site: String? = null
 }
 
 

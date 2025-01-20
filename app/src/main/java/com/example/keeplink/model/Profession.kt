@@ -6,5 +6,5 @@ class Profession(
     val profession: String? = null,
     val workplace: String? = null,
     val position: String? = null
-) {
+) : EmbeddedRealmObject {
 }

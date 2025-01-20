@@ -26,7 +26,13 @@ class ContactsAdapter(
         fun bind(contact: Contact) {
             binding.contactName.text =
                 "${contact.name} ${contact.surname ?: ""} ${contact.patronymic ?: ""}"
-            binding.firstLetter.text = contact.name.first().toString()
+            var letterText = contact.name
+            if (letterText != null) {
+                letterText = letterText.first().toString()
+            } else {
+                letterText = "A"
+            }
+            binding.firstLetter.text = letterText
         }
     }
 

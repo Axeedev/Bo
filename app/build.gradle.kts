@@ -49,7 +49,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.realm.kotlin)
     implementation(libs.realm.gradle.plugin)
-    ksp(libs.realm.compiler)
+//    ksp(libs.realm.compiler)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
