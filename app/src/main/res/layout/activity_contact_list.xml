@@ -65,6 +65,7 @@
         android:contentDescription="@string/add_contact"
         android:elevation="16dp"
         android:src="@drawable/round_add"
+        app:tint="@android:color/white"
         app:layout_anchor="@+id/bottomNavigationView_layout"
         app:layout_anchorGravity="center" />
 

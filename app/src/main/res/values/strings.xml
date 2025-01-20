@@ -29,6 +29,8 @@
     <string name="phone_number">Номер телефона</string>
     <string name="job">Профессия</string>
     <string name="telegram_tag">Тег в telegram</string>
+    <string name="add_tag">Add tag</string>
+    <string name="add_birthday">Add birthday</string>
     <array name="Tags">
         <item>Предпринимательство</item>
         <item>Бизнес</item>

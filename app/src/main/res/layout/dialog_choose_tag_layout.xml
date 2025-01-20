@@ -1,0 +1,42 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <EditText
+        android:id="@+id/search_edit_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:padding="18dp"
+        android:hint="Search for tags"
+        android:textSize="16sp"
+        android:drawableEnd="@drawable/ic_search"
+        android:drawableTint="@color/purple_dark"
+        android:inputType="text"
+        android:imeOptions="actionSearch"
+        />
+
+    <CheckBox
+        android:id="@+id/checkbox_close"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Близкие" />
+
+    <CheckBox
+        android:id="@+id/checkbox_classmates"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Одногруппники" />
+
+    <TextView
+        android:id="@+id/new_group_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Create a new tag"
+        android:textColor="@color/black" />
+
+</LinearLayout>

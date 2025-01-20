@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="purple_dark">#36009B</color>
+    <color name="purple">#6000E4</color>
+    <color name="purple_light">#a5a1ec</color>
+    <color name="blue_dark">#070094</color>
 </resources>
