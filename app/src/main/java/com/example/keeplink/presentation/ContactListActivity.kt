@@ -33,54 +33,10 @@ class ContactListActivity : AppCompatActivity() {
         }
 
         val contacts = listOf(
-            Contact(
-                name = "Yuriy",
+            Contact().apply {
+                name = "Yuriy"
                 surname = "Magus"
-            ),
-            Contact(
-                name = "Nikita",
-                surname = "Andryanov"
-            ),
-            Contact(
-                name = "Алексей",
-                surname = "Петров"
-            ),
-            Contact(
-                name = "Мария",
-                surname = "Сидорова"
-            ),
-            Contact(
-                name = "Дмитрий",
-                surname = "Иванов"
-            ),
-            Contact(
-                name = "Елена",
-                surname = "Кузнецова"
-            ),
-            Contact(
-                name = "Сергей",
-                surname = "Смирнов"
-            ),
-            Contact(
-                name = "Анна",
-                surname = "Федорова"
-            ),
-            Contact(
-                name = "Игорь",
-                surname = "Морозов"
-            ),
-            Contact(
-                name = "Ольга",
-                surname = "Николаева"
-            ),
-            Contact(
-                name = "Виктор",
-                surname = "Лебедев"
-            ),
-            Contact(
-                name = "Татьяна",
-                surname = "Зайцева"
-            ),
+            }
         )
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         val adapter = ContactsAdapter(contacts)

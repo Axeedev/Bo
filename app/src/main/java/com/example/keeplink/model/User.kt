@@ -5,9 +5,10 @@ import io.realm.kotlin.types.RealmObject
 import org.mongodb.kbson.ObjectId
 
 class User(
-    val _id: ObjectId = ObjectId()
 ) : RealmObject {
+
+    var _id: ObjectId = ObjectId()
     var email: String = ""
-    val passwordHash : ByteArray = byteArrayOf()
+    var passwordHash : ByteArray = byteArrayOf()
 
 }

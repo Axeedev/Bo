@@ -1,13 +1,15 @@
 package com.example.keeplink.model
 
 import io.realm.kotlin.types.RealmObject
+import io.realm.kotlin.types.annotations.Ignore
 import org.mongodb.kbson.ObjectId
 import java.sql.Date
 
 class Meeting(
-    val _id: ObjectId = ObjectId(),
-    val date: Date? = null
+
 ) : RealmObject {
+    var _id: ObjectId = ObjectId()
+    @Ignore var date: Date? = null
     var description : String? = null
-    val contactsIds : List<ObjectId> = emptyList()
+    @Ignore val contactsIds : List<ObjectId> = emptyList()
 }
