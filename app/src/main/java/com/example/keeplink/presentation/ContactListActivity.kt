@@ -36,7 +36,51 @@ class ContactListActivity : AppCompatActivity() {
             Contact().apply {
                 name = "Yuriy"
                 surname = "Magus"
-            }
+            },
+            Contact().apply {
+                name = "Nikita"
+                surname = "Andryanov"
+            },
+            Contact().apply {
+                name = "Алексей"
+                surname = "Петров"
+            },
+            Contact().apply {
+                name = "Мария"
+                surname = "Сидорова"
+            },
+            Contact().apply {
+                name = "Дмитрий"
+                surname = "Иванов"
+            },
+            Contact().apply {
+                name = "Елена"
+                surname = "Кузнецова"
+            },
+            Contact().apply {
+                name = "Сергей"
+                surname = "Смирнов"
+            },
+            Contact().apply {
+                name = "Анна"
+                surname = "Федорова"
+            },
+            Contact().apply {
+                name = "Игорь"
+                surname = "Морозов"
+            },
+            Contact().apply {
+                name = "Ольга"
+                surname = "Николаева"
+            },
+            Contact().apply {
+                name = "Виктор"
+                surname = "Лебедев"
+            },
+            Contact().apply {
+                name = "Татьяна"
+                surname = "Зайцева"
+            },
         )
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         val adapter = ContactsAdapter(contacts)
