@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "KeepLink"
 include(":app")
- 
+include(":keeplink-api")
+include(":database")

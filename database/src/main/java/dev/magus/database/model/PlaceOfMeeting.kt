@@ -1,4 +1,4 @@
-package com.example.keeplink.model
+package dev.magus.database.model
 
 import io.realm.kotlin.types.EmbeddedRealmObject
 

@@ -1,4 +1,4 @@
-package com.example.keeplink.model
+package dev.magus.database.model
 
 import io.realm.kotlin.Realm
 import io.realm.kotlin.types.RealmObject
@@ -6,7 +6,6 @@ import org.mongodb.kbson.ObjectId
 
 class User(
 ) : RealmObject {
-
     var _id: ObjectId = ObjectId()
     var email: String = ""
     var passwordHash : ByteArray = byteArrayOf()

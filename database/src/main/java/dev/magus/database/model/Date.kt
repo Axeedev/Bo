@@ -1,10 +1,10 @@
-package com.example.keeplink.model
+package dev.magus.database.model
 
 import io.realm.kotlin.types.EmbeddedRealmObject
 
-class PhoneNumber(
+class Date(
 
 ) : EmbeddedRealmObject {
     var type: String? = null
-    var number: String? = null
+    var date: String? = null
 }
