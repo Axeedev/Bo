@@ -1,7 +1,11 @@
 package com.example.keeplink.model
 
+import io.realm.kotlin.ext.realmListOf
+import io.realm.kotlin.types.RealmInstant
+import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.Ignore
+import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 import java.sql.Date
 
@@ -9,7 +13,35 @@ class Meeting(
 
 ) : RealmObject {
     var _id: ObjectId = ObjectId()
-    @Ignore var date: Date? = null
+    private var _timestamp: RealmInstant = RealmInstant.from(0, 0)
+    @Ignore
+    var timestamp: Instant
+        get() {
+            return _timestamp.toInstant()
+        }
+        set(value) {
+            _timestamp = value.toRealmInstant()
+        }
     var description : String? = null
-    @Ignore val contactsIds : List<ObjectId> = emptyList()
+    var contactsIds : RealmList<ObjectId> = realmListOf()
+}
+
+fun RealmInstant.toInstant(): Instant {
+    val sec: Long = this.epochSeconds
+    val nano: Int = this.nanosecondsOfSecond
+    return if (sec >= 0) {
+        Instant.fromEpochSeconds(sec, nano.toLong())
+    } else {
+        Instant.fromEpochSeconds(sec - 1, 1_000_000 + nano.toLong())
+    }
+}
+
+fun Instant.toRealmInstant(): RealmInstant {
+    val sec: Long = this.epochSeconds
+    val nano: Int = this.nanosecondsOfSecond
+    return if (sec >= 0) {
+        RealmInstant.from(sec, nano)
+    } else {
+        RealmInstant.from(sec + 1, -1_000_000 + nano)
+    }
 }

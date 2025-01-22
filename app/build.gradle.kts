@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.realm.kotlin)
     implementation(libs.realm.gradle.plugin)
+    implementation(libs.kotlinx.datetime)
 //    ksp(libs.realm.compiler)
 
     testImplementation(libs.junit)
