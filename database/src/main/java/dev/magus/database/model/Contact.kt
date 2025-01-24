@@ -8,7 +8,7 @@ import org.mongodb.kbson.ObjectId
 
 class Contact: RealmObject {
     @PrimaryKey
-    var id: ObjectId = ObjectId()
+    var _id: ObjectId = ObjectId()
     var name: String? = null
     var surname: String? = null
     var patronymic: String? = null

@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModel
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -99,6 +100,10 @@ class ContactListActivity : AppCompatActivity() {
 
     private fun initViews() {
         addContactFAB = findViewById(R.id.fab)
+    }
+
+    private fun initViewModel(){
+
     }
 
     private fun addListeners() {

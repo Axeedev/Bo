@@ -1,0 +1,47 @@
+package di
+
+import dagger.Provides
+import dagger.hilt.InstallIn
+import data.MongoRepository
+import dev.magus.database.model.Contact
+import dev.magus.database.model.Date
+import dev.magus.database.model.Email
+import dev.magus.database.model.PhoneNumber
+import dev.magus.database.model.PlaceOfMeeting
+import dev.magus.database.model.Profession
+import dev.magus.database.model.SocialNetwork
+import dev.magus.database.model.Tag
+import dev.magus.database.model.Topic
+import dev.magus.database.model.User
+import io.realm.kotlin.Realm
+import io.realm.kotlin.RealmConfiguration
+import javax.inject.Singleton
+
+
+@InstallIn
+object DatabaseModule {
+
+    @Singleton
+    @Provides
+    fun provideRealm():Realm{
+        val config = RealmConfiguration
+            .Builder(
+                schema = setOf(
+                    Contact::class,
+                    Date::class,
+                    Email::class,
+                    PhoneNumber::class,
+                    PlaceOfMeeting::class,
+                    Profession::class,
+                    SocialNetwork::class,
+                    Tag::class,
+                    Topic::class,
+                    User::class
+                )
+            )
+            .compactOnLaunch()
+            .build()
+        return Realm.open(config)
+    }
+
+}
