@@ -1,15 +1,15 @@
 package com.example.keeplink.presentation
 
+import Screen.ContactsViewModel
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ImageButton
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +21,7 @@ class ContactListActivity : AppCompatActivity() {
 
     private lateinit var addContactFAB: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
+    private lateinit var viewModel: ContactsViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -33,58 +34,10 @@ class ContactListActivity : AppCompatActivity() {
             insets
         }
 
-        val contacts = listOf(
-            Contact().apply {
-                name = "Yuriy"
-                surname = "Magus"
-            },
-            Contact().apply {
-                name = "Nikita"
-                surname = "Andryanov"
-            },
-            Contact().apply {
-                name = "Алексей"
-                surname = "Петров"
-            },
-            Contact().apply {
-                name = "Мария"
-                surname = "Сидорова"
-            },
-            Contact().apply {
-                name = "Дмитрий"
-                surname = "Иванов"
-            },
-            Contact().apply {
-                name = "Елена"
-                surname = "Кузнецова"
-            },
-            Contact().apply {
-                name = "Сергей"
-                surname = "Смирнов"
-            },
-            Contact().apply {
-                name = "Анна"
-                surname = "Федорова"
-            },
-            Contact().apply {
-                name = "Игорь"
-                surname = "Морозов"
-            },
-            Contact().apply {
-                name = "Ольга"
-                surname = "Николаева"
-            },
-            Contact().apply {
-                name = "Виктор"
-                surname = "Лебедев"
-            },
-            Contact().apply {
-                name = "Татьяна"
-                surname = "Зайцева"
-            },
-        )
+        val contacts = listOf<Contact>()
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         val adapter = ContactsAdapter(contacts)
+        initViewModel()
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(this)
 
@@ -103,7 +56,7 @@ class ContactListActivity : AppCompatActivity() {
     }
 
     private fun initViewModel(){
-
+        viewModel = ViewModelProvider(this)[ContactsViewModel::class.java]
     }
 
     private fun addListeners() {
@@ -119,7 +72,6 @@ class ContactListActivity : AppCompatActivity() {
         fun newIntent(context: Context) : Intent {
             return Intent(context, ContactListActivity::class.java)
         }
-
     }
 
 }

@@ -1,7 +1,9 @@
 package di
 
+import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import data.MongoRepository
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Date
@@ -18,7 +20,8 @@ import io.realm.kotlin.RealmConfiguration
 import javax.inject.Singleton
 
 
-@InstallIn
+@InstallIn(SingletonComponent::class)
+@Module
 object DatabaseModule {
 
     @Singleton
