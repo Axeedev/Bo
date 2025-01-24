@@ -21,7 +21,6 @@ class ContactListActivity : AppCompatActivity() {
 
     private lateinit var addContactFAB: FloatingActionButton
     private lateinit var recyclerView: RecyclerView
-    private lateinit var viewModel: ContactsViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
