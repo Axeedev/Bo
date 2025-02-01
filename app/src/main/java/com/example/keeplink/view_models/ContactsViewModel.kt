@@ -1,16 +1,15 @@
-package Screen
+package com.example.keeplink.view_models
 
 import android.util.Log
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
-import dev.magus.database.model.Contact
 import dev.magus.database.model.Role
-import di.DatabaseModule
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.keeplink.model.ContactUI
+import com.example.keeplink.util.toRealmModel
+import com.example.keeplink.util.toUiModel
 import kotlinx.coroutines.launch
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
@@ -20,7 +19,7 @@ import javax.inject.Inject
 class ContactsViewModel @Inject constructor(
     private val repository: MongoRepository
 ) : ViewModel() {
-    var data = mutableStateOf(emptyList<Contact>())
+    var data = mutableStateOf(emptyList<ContactUI>())
 
     init {
         Log.d(this.javaClass.name, "Update data, value was ${data.value}")
@@ -28,22 +27,24 @@ class ContactsViewModel @Inject constructor(
             Log.d(this.javaClass.name, "viewModel scope launched block")
             repository.getData().collect { contacts ->
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
-                data.value = contacts
+                data.value = contacts.map { contact ->
+                    contact.toUiModel()
+                }
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
             }
             Log.d(this.javaClass.name, "Collected data: ${data.value}")
         }
     }
 
-    fun insertContact(contact: Contact){
+    fun insertContact(contactUI: ContactUI){
         viewModelScope.launch {
-            repository.insertContact(contact = contact)
+            repository.insertContact(contact = contactUI.toRealmModel())
         }
     }
 
-    fun updateContact(contact: Contact){
+    fun updateContact(contactUI: ContactUI){
         viewModelScope.launch {
-            repository.updateContact(contact = contact)
+            repository.updateContact(contact = contactUI.toRealmModel())
         }
     }
 

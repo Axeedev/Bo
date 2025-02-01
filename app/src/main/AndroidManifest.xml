@@ -14,18 +14,6 @@
         android:theme="@style/Base.Theme.KeepLink"
         tools:targetApi="31" >
         <activity
-            android:name=".presentation.EditContactActivity"
-            android:theme="@style/AppTheme.NoActionBar"
-            android:exported="false" />
-        <activity
-            android:name=".presentation.AddContactActivity"
-            android:theme="@style/AppTheme.NoActionBar"
-            android:exported="false" />
-        <activity
-            android:name=".presentation.ContactListActivity"
-            android:exported="false"
-            android:theme="@style/Base.Theme.KeepLink" />
-        <activity
             android:name=".presentation.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.MaterialComponents.Light" >

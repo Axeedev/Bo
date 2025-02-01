@@ -1,6 +1,6 @@
 package com.example.keeplink.model
 
-class PhoneNumber (
+class PhoneNumberUI (
     var type: String? = null,
     var number: String? = null
 )

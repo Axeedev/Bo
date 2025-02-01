@@ -1,6 +1,6 @@
 package com.example.keeplink.model
 
-enum class SocialNetworkType {
+enum class SocialNetworkTypeUI {
     VK,
     TELEGRAM,
 }

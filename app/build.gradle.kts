@@ -45,14 +45,18 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.runtime.android)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    debugImplementation(libs.androidx.ui.tooling)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.material)
+    implementation(libs.androidx.material.compose)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation(libs.kotlinx.coroutines.core)
@@ -60,10 +64,11 @@ dependencies {
     implementation(libs.realm.kotlin.library.base)
 
     implementation(libs.hilt.android)
-    implementation(project(":database"))
-    implementation(libs.androidx.runtime.android)
-    implementation(libs.androidx.runtime.android)
+    implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.android.compiler)
+
+    implementation(project(":database"))
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

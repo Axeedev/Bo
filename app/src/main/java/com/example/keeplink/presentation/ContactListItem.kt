@@ -1,0 +1,105 @@
+package com.example.keeplink.presentation
+
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.keeplink.R
+import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.ui.theme.Purple80
+
+@Composable
+fun ContactListItem(
+    name: String,
+    surname: String,
+    patronymic: String,
+    onEditContactClicked: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = Color.White, 
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(60.dp)
+                    .padding(4.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.orange_circle),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Text(
+                    text = "A",
+                    fontSize = 40.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 10.dp)
+            ) {
+                Text(
+                    text = "$name $surname $patronymic",
+                    fontSize = 19.sp,
+                    modifier = Modifier.padding(4.dp)
+                )
+
+                IconButton(
+                    onClick = { onEditContactClicked() },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(color = Purple80, shape = RoundedCornerShape(8.dp))
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.baseline_mode_edit_outline_24),
+                        contentDescription = "Edit contact"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+fun ContactsListItemPreview() {
+    KeepLinkAppTheme {
+        ContactListItem(
+            "Ivan",
+            "Ivanov",
+            "Ivanovich",
+            onEditContactClicked = {
+                Log.v("ContactListItem", "Edit icon clicked")
+            }
+        )
+    }
+}

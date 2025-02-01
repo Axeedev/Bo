@@ -1,4 +1,4 @@
-package Screen
+package com.example.keeplink.view_models
 
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
@@ -7,13 +7,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Contact
-import dev.magus.database.model.Role
 import dev.magus.database.model.Tag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
-
 
 @HiltViewModel
 class AddContactViewModel @Inject constructor(

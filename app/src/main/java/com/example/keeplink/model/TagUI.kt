@@ -1,5 +1,5 @@
 package com.example.keeplink.model
 
-class Tag (
+class TagUI (
     var name: String? = null
 )

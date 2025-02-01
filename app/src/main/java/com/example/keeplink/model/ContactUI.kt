@@ -1,18 +1,18 @@
 package com.example.keeplink.model
 
-class Contact(
+class ContactUI(
     var _id: Int? = null,
     var name: String? = null,
     var surname: String? = null,
     var patronymic: String? = null,
     var photoPath: String = "@drawable/ic_person_light",
-    var placeOfMeeting: PlaceOfMeeting? = null,
-    var tags: List<Tag> = listOf(),
-    var numbers: List<PhoneNumber> = listOf(),
-    var dates: List<Date> = listOf(),
-    var socialNetworks: List<SocialNetwork> = listOf(),
-    var professions: List<Profession> = listOf(),
-    var emails: List<Email> = listOf(),
+    var placeOfMeetingUI: PlaceOfMeetingUI? = null,
+    var tagUIS: List<TagUI> = listOf(),
+    var numbers: List<PhoneNumberUI> = listOf(),
+    var dateUIS: List<DateUI> = listOf(),
+    var socialNetworkUIS: List<SocialNetworkUI> = listOf(),
+    var professionUIS: List<ProfessionUI> = listOf(),
+    var emailUIS: List<EmailUI> = listOf(),
     var appearance: String? = null,
     var contextOfMeeting: String? = null,
     var city: String? = null,

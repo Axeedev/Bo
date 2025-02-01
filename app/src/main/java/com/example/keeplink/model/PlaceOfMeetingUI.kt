@@ -1,5 +1,5 @@
 package com.example.keeplink.model
 
-class PlaceOfMeeting (
+class PlaceOfMeetingUI (
     var name: String? = null
 )

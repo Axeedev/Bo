@@ -1,5 +1,5 @@
 package com.example.keeplink.model
 
-class Email (
+class EmailUI (
     var email: String? = null
 )

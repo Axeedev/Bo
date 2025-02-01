@@ -1,0 +1,172 @@
+package com.example.keeplink.util
+
+import com.example.keeplink.model.ContactUI
+import com.example.keeplink.model.DateUI
+import com.example.keeplink.model.EmailUI
+import com.example.keeplink.model.PhoneNumberUI
+import com.example.keeplink.model.PlaceOfMeetingUI
+import com.example.keeplink.model.ProfessionUI
+import com.example.keeplink.model.SocialNetworkTypeUI
+import com.example.keeplink.model.SocialNetworkUI
+import com.example.keeplink.model.TagUI
+import dev.magus.database.model.Contact
+import dev.magus.database.model.Date
+import dev.magus.database.model.Email
+import dev.magus.database.model.PhoneNumber
+import dev.magus.database.model.PlaceOfMeeting
+import dev.magus.database.model.Profession
+import dev.magus.database.model.SocialNetwork
+import dev.magus.database.model.SocialNetworkType
+import dev.magus.database.model.Tag
+import di.DatabaseModule
+
+fun Contact.toUiModel(): ContactUI {
+    return ContactUI(
+        name = this@toUiModel.name,
+        surname = this@toUiModel.surname,
+        patronymic = this@toUiModel.patronymic,
+        photoPath = this@toUiModel.photoPath,
+        placeOfMeetingUI = this@toUiModel.placeOfMeeting?.toUiModel(),
+        tagUIS = DatabaseModule.provideRealm().copyFromRealm(tags).map { it.toUiModel() },
+        numbers = DatabaseModule.provideRealm().copyFromRealm(numbers).map { it.toUiModel() },
+        dateUIS = DatabaseModule.provideRealm().copyFromRealm(dates).map { it.toUiModel() },
+        socialNetworkUIS = DatabaseModule.provideRealm().copyFromRealm(socialNetworks).map { it.toUiModel() },
+        professionUIS = DatabaseModule.provideRealm().copyFromRealm(professions).map { it.toUiModel() },
+        emailUIS = DatabaseModule.provideRealm().copyFromRealm(emails).map { it.toUiModel() },
+        appearance = this@toUiModel.appearance,
+        contextOfMeeting = this@toUiModel.contextOfMeeting,
+        city = this@toUiModel.city,
+        street = this@toUiModel.street,
+        building = this@toUiModel.building,
+        flat = this@toUiModel.flat,
+        otherNotes = this@toUiModel.otherNotes,
+        site = this@toUiModel.site
+    )
+}
+
+fun PlaceOfMeeting.toUiModel(): PlaceOfMeetingUI {
+    return PlaceOfMeetingUI(
+        name = this@toUiModel.name
+    )
+}
+
+fun Tag.toUiModel(): TagUI {
+    return TagUI(
+        name = this@toUiModel.name
+    )
+}
+
+fun PhoneNumber.toUiModel(): PhoneNumberUI {
+    return PhoneNumberUI(
+        type = this@toUiModel.type,
+        number = this@toUiModel.number
+    )
+}
+
+fun Date.toUiModel(): DateUI {
+    return DateUI(
+        type = this@toUiModel.type,
+        date = this@toUiModel.date
+    )
+}
+
+fun SocialNetwork.toUiModel(): SocialNetworkUI {
+    return SocialNetworkUI(
+        link = this@toUiModel.link,
+        socialNetworkTypeUIKotlin = this@toUiModel.socialNetworkTypeKotlin.toUiModel()
+    )
+}
+
+fun SocialNetworkType.toUiModel(): SocialNetworkTypeUI {
+    return SocialNetworkTypeUI.valueOf(this@toUiModel.name)
+}
+
+fun Profession.toUiModel(): ProfessionUI {
+    return ProfessionUI(
+        profession = this@toUiModel.profession,
+        workplace = this@toUiModel.workplace,
+        position = this@toUiModel.position
+    )
+}
+
+fun Email.toUiModel(): EmailUI {
+    return EmailUI(
+        email = this@toUiModel.email
+    )
+}
+
+fun ContactUI.toRealmModel(): Contact {
+    return Contact().apply {
+        name = this@toRealmModel.name
+        surname = this@toRealmModel.surname
+        patronymic = this@toRealmModel.patronymic
+        photoPath = this@toRealmModel.photoPath
+        placeOfMeeting = this@toRealmModel.placeOfMeetingUI?.toRealmModel()
+        tags.addAll(this@toRealmModel.tagUIS.map { it.toRealmModel() })
+        numbers.addAll(this@toRealmModel.numbers.map { it.toRealmModel() })
+        dates.addAll(this@toRealmModel.dateUIS.map { it.toRealmModel() })
+        socialNetworks.addAll(this@toRealmModel.socialNetworkUIS.map { it.toRealmModel() })
+        professions.addAll(this@toRealmModel.professionUIS.map { it.toRealmModel() })
+        emails.addAll(this@toRealmModel.emailUIS.map { it.toRealmModel() })
+        appearance = this@toRealmModel.appearance
+        contextOfMeeting = this@toRealmModel.contextOfMeeting
+        city = this@toRealmModel.city
+        street = this@toRealmModel.street
+        building = this@toRealmModel.building
+        flat = this@toRealmModel.flat
+        otherNotes = this@toRealmModel.otherNotes
+        site = this@toRealmModel.site
+    }
+}
+
+fun PlaceOfMeetingUI.toRealmModel(): PlaceOfMeeting {
+    return PlaceOfMeeting().apply {
+        name = this@toRealmModel.name
+    }
+}
+
+fun TagUI.toRealmModel(): Tag {
+    return Tag().apply {
+        name = this@toRealmModel.name
+    }
+}
+
+fun PhoneNumberUI.toRealmModel(): PhoneNumber {
+    return PhoneNumber().apply {
+        type = this@toRealmModel.type
+        number = this@toRealmModel.number
+    }
+}
+
+fun DateUI.toRealmModel(): Date {
+    return Date().apply {
+        type = this@toRealmModel.type
+        date = this@toRealmModel.date
+    }
+}
+
+fun SocialNetworkUI.toRealmModel(): SocialNetwork {
+    return SocialNetwork().apply {
+        link = this@toRealmModel.link
+        socialNetworkTypeKotlin = this@toRealmModel.socialNetworkTypeUIKotlin.toRealmModel()
+    }
+}
+
+fun SocialNetworkTypeUI.toRealmModel(): SocialNetworkType {
+    return SocialNetworkType.valueOf(this.name)
+}
+
+fun ProfessionUI.toRealmModel(): Profession {
+    return Profession().apply {
+        profession = this@toRealmModel.profession
+        workplace = this@toRealmModel.workplace
+        position = this@toRealmModel.position
+    }
+}
+
+fun EmailUI.toRealmModel(): Email {
+    return Email().apply {
+        email = this@toRealmModel.email
+    }
+}
+
