@@ -11,7 +11,7 @@ import android.widget.ImageButton
 import androidx.recyclerview.widget.RecyclerView
 import com.example.keeplink.R
 import com.example.keeplink.databinding.ItemContactBinding
-import com.example.keeplink.model.Contact
+import dev.magus.database.model.Contact
 
 class ContactsAdapter(
     private val contacts: List<Contact>

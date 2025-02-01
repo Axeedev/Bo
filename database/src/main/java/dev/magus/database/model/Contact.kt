@@ -29,6 +29,11 @@ class Contact: RealmObject {
     var otherNotes: String? = null
     var site: String? = null
     var owner: User? = null
+
+    override fun toString(): String {
+        return "Contact(_id=$_id, name=$name, surname=$surname, patronymic=$patronymic, photoPath='$photoPath', placeOfMeeting=$placeOfMeeting, tags=$tags, numbers=$numbers, dates=$dates, socialNetworks=$socialNetworks, professions=$professions, emails=$emails, appearance=$appearance, contextOfMeeting=$contextOfMeeting, city=$city, street=$street, building=$building, flat=$flat, otherNotes=$otherNotes, site=$site, owner=$owner)"
+    }
+
 }
 
 

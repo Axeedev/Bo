@@ -5,6 +5,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import data.MongoRepository
+import data.MongoRepositoryImpl
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Date
 import dev.magus.database.model.Email
@@ -26,7 +27,7 @@ object DatabaseModule {
 
     @Singleton
     @Provides
-    fun provideRealm():Realm{
+    fun provideRealm(): Realm {
         val config = RealmConfiguration
             .Builder(
                 schema = setOf(
@@ -47,4 +48,9 @@ object DatabaseModule {
         return Realm.open(config)
     }
 
+    @Singleton
+    @Provides
+    fun provideMongoRepository(realm: Realm): MongoRepository {
+        return MongoRepositoryImpl(realm = realm)
+    }
 }

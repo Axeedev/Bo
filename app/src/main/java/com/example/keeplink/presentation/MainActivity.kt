@@ -8,7 +8,6 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.keeplink.R
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
-
 class MainActivity : AppCompatActivity() {
     private lateinit var floatingActionButton: FloatingActionButton
     override fun onCreate(savedInstanceState: Bundle?) {
