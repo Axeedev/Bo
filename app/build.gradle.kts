@@ -66,8 +66,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.realm.kotlin.library.base)
-
+    implementation(libs.androidx.material.v154)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.material.compose)
+    implementation(libs.androidx.material.icons.core)
+    implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.android.compiler)
 

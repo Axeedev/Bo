@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ButtonColors
 import androidx.compose.material.DropdownMenu
@@ -34,7 +37,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,14 +56,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import kotlin.math.min
 
 @Composable
 fun AddContactScreen(navController: NavController) {
@@ -69,38 +84,36 @@ fun AddContactScreen(navController: NavController) {
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                        .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
                     TextButton(
                         onClick = {},
-                        modifier = Modifier.padding(end = 10.dp)
                     ) {
-                        Text("Закрыть")
+                        Text("Закрыть", color = Color("#A9A9A9".toColorInt()))
                     }
                 }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(0.5f),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    Text("Редактировать контакт", textAlign = TextAlign.Center)
+                    Text("Добавить контакт",
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 }
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                        .weight(0.3f),
                     contentAlignment = Alignment.Center
                 )
                 {
                     TextButton(
                         onClick = {},
-                        Modifier.padding(start = 10.dp)
 
                     ) {
-                        Text("Сохранить")
+                        Text("Сохранить", color = Color("#00BFFF".toColorInt()))
                     }
                 }
             }
@@ -121,84 +134,34 @@ fun AddContactScreen(navController: NavController) {
                     text = { androidx.compose.material3.Text(text = "Add photo") },
                 )
             }
-            var text by remember { mutableStateOf("") }
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-
-                value = text,
-                onValueChange = { text = it },
-                label = { Text("Имя:") },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                onValueChange = { text = it },
-                label = { Text("Фамилия:") },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                onValueChange = { text = it },
-                label = { Text("Отчество") },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
+            MenuWithScrollStateSample()
+            CreateField("Имя")
+            CreateField("Фамилия")
+            CreateField("Отчество")
             Spacer(Modifier.padding(all = 5.dp))
-            Text("Дата рождения", modifier = Modifier.padding(start = 7.dp), color = Color.Gray)
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
+            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            CreateField(
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal
                 )
-            )
+            ){
+                Text("01.01.2000")
+            }
             Spacer(Modifier.padding(all = 5.dp))
             Text("Внешние особенности", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                label = { Text("Как узнать этого человека") },
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
+            CreateField("Как узнать этого человека")
             Spacer(Modifier.padding(all = 5.dp))
             Text("Контекст знакомства", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                label = { Text("Где познакомились") },
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
+            CreateField("Где познакомились")
             Spacer(Modifier.padding(all = 5.dp))
             Text("Номер телефона", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
+            CreateField(
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal
+                    )
+                    ){
+                Text("80001234567")
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -206,38 +169,16 @@ fun AddContactScreen(navController: NavController) {
                 Icon(imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com), contentDescription = "Null",
                     modifier = Modifier.size(60.dp))
 
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(start = 5.dp, end = 15.dp),
-                    value = text,
-                    label = { Text("Тег в Telegram") },
-                    onValueChange = { text = it },
-                    colors = TextFieldDefaults.textFieldColors(
-                        backgroundColor = Color.White
-                    )
-                )
+                CreateField("Тег в Telegram"){
+                    Text("@telegram")
+                }
             }
             Spacer(Modifier.padding(all = 5.dp))
             Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 5.dp),
-                value = text,
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 5.dp, end = 15.dp),
-                value = text,
-                label = { Text("Заметка...") },
-                onValueChange = { text = it },
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
-                )
-            )
+            CreateField()
+            Spacer(modifier = Modifier.size(5.dp))
+            CreateField("Заметка...", minLines = 5)
+            Spacer(modifier = Modifier.size(50.dp))
         }
     }
 }
@@ -249,4 +190,72 @@ fun TestAdd() {
         val navController = rememberNavController()
         AddContactScreen(navController)
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
+@Composable
+fun MenuWithScrollStateSample() {
+    var expanded by remember { mutableStateOf(false) }
+    val positions = listOf("Garden", "Business", "Family")
+    var position by remember { mutableStateOf(positions[0]) }
+    Column(modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = {expanded = !expanded}
+        )
+
+        {
+            TextField(
+                value = position,
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier.fillMaxWidth()
+                    .padding(all = 5.dp),
+                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color.White),
+                trailingIcon = {ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)},
+                shape = TextFieldDefaults.OutlinedTextFieldShape
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = {expanded = false}
+            )
+            {
+                positions.forEachIndexed{index, s ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(s) },
+                        onClick = {
+                            position = positions[index]
+                            expanded = false
+                                  },
+                        contentPadding = androidx.compose.material3.ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
+                }
+
+            }
+        }
+    }
+}
+
+@Composable
+fun CreateField(
+    label: String = "",
+    minLines: Int = 1,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    placeHolder: @Composable () -> Unit = {}
+){
+    var text by remember { mutableStateOf("") }
+    OutlinedTextField(
+        modifier = Modifier.fillMaxWidth()
+            .padding(start = 5.dp, end = 5.dp),
+        value = text,
+        onValueChange = { text = it },
+        label = { Text(label) },
+        colors = TextFieldDefaults.textFieldColors(
+            backgroundColor = Color.White
+        ),
+        minLines = minLines,
+        keyboardOptions = keyboardOptions,
+        placeholder = placeHolder
+    )
 }
