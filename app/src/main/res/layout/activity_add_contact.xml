@@ -132,6 +132,12 @@
                 android:layout_height="wrap_content"
                 android:inputType="textCapWords"
                 android:hint="@string/lastname" />
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/context_hint"
+                android:inputType="textCapWords" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -177,11 +183,6 @@
             app:boxCornerRadiusTopStart="15dp"
             app:boxStrokeWidth="1dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/context_hint"
-                android:inputType="textCapWords" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView

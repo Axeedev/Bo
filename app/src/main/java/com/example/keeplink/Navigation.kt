@@ -12,7 +12,10 @@ import com.example.keeplink.presentation.GreetingScreen
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.GreetingScreen.route) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.GreetingScreen.route
+    ) {
         composable(route = Screen.GreetingScreen.route) {
             GreetingScreen(navController = navController)
         }
