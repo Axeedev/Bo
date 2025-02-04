@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.material.compose)
     implementation(libs.androidx.material.icons.core)
+    implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.android.compiler)

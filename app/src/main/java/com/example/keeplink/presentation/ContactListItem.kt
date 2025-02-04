@@ -13,19 +13,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.LocalTextStyle
+import androidx.compose.material.Shapes
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.Purple80
+import com.example.keeplink.ui.theme.fontFamily
 
 @Composable
 fun ContactListItem(
@@ -37,7 +42,8 @@ fun ContactListItem(
 ) {
     Surface(
         color = Color.White, 
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(percent = 10)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
@@ -70,14 +76,17 @@ fun ContactListItem(
                 Text(
                     text = "$name $surname $patronymic",
                     fontSize = 19.sp,
-                    modifier = Modifier.padding(4.dp)
+                    modifier = Modifier.padding(4.dp),
+                    fontFamily = fontFamily
                 )
 
                 IconButton(
                     onClick = { onEditContactClicked() },
                     modifier = Modifier
-                        .size(48.dp)
-                        .background(color = Purple80, shape = RoundedCornerShape(8.dp))
+                        .background(color = Color("#FAF0E6".toColorInt()), shape = RoundedCornerShape(percent = 25))
+                        .size(20.dp)
+                        .padding(5.dp)
+
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.baseline_mode_edit_outline_24),
