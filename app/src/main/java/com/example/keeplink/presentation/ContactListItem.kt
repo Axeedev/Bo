@@ -41,7 +41,7 @@ fun ContactListItem(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = Color.White, 
+        color = Color.White,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(percent = 10)
     ) {
@@ -67,7 +67,7 @@ fun ContactListItem(
             }
 
             Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -81,10 +81,23 @@ fun ContactListItem(
                 )
 
                 IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .background(color = Color("#FAF0E6".toColorInt()), shape = RoundedCornerShape(percent = 25))
+                        .size(25.dp)
+                        .padding(5.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.baseline_phone_24),
+                        contentDescription = "Call a contact"
+                    )
+                }
+
+                IconButton(
                     onClick = { onEditContactClicked() },
                     modifier = Modifier
                         .background(color = Color("#FAF0E6".toColorInt()), shape = RoundedCornerShape(percent = 25))
-                        .size(20.dp)
+                        .size(25.dp)
                         .padding(5.dp)
 
                 ) {

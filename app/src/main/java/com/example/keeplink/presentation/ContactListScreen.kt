@@ -1,56 +1,92 @@
 package com.example.keeplink.presentation
 
-import com.example.keeplink.view_models.ContactsViewModel
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.FloatingActionButton
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.Scaffold
+import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.keeplink.R
 import com.example.keeplink.Screen
-import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.model.ContactUI
+import com.example.keeplink.ui.theme.KeepLinkAppTheme
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactsListScreen(navController: NavController) {
-    val viewModel: ContactsViewModel = hiltViewModel()
-    val data by viewModel.data
 
+//    val viewModel: ContactsViewModel = hiltViewModel()
+//    val data by viewModel.data
+    val list = listOf(ContactUI(name = "Name1"),ContactUI(name = "Name2"))
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { FloatingActionButton(onClick = {
-            navController.navigate(Screen.AddContactScreen.route)
-        }) {
-            Image(
-                painter = painterResource(id = R.drawable.round_add_24),
-                contentDescription = "Add"
-            )
-        } }
+        floatingActionButton = {
+            Fab()
+        },
+        floatingActionButtonPosition = androidx.compose.material.FabPosition.End,
+        bottomBar = {
+            NavigationBarWithOnlySelectedLabelsSample()
+        }
     ) { innerPadding ->
-        ContactsList(
-            contactUIS = data,
-            navController = navController,
-            modifier = Modifier
-                .statusBarsPadding()
-                .padding(innerPadding)
-                .fillMaxSize()
-        )
+        Column {
+            Spacer(Modifier.size(50.dp))
+            MenuRolesContactsList()
+            SearchBarContact()
+
+
+            ContactsList(
+                contactUIS = list,
+                navController = navController,
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(innerPadding)
+                    .fillMaxSize()
+            )
+        }
     }
 }
 
 @Composable
 fun ContactsList(contactUIS: List<ContactUI>, navController: NavController, modifier: Modifier = Modifier) {
+
+
     LazyColumn(modifier = modifier) {
         items(items = contactUIS) { contact ->
             ContactListItem(
@@ -75,3 +111,98 @@ fun ContactsListScreenPreview() {
         ContactsListScreen(rememberNavController())
     }
 }
+
+@Composable
+fun NavigationBarWithOnlySelectedLabelsSample() {
+    var selectedItem by remember { mutableIntStateOf(0) }
+    val items = listOf("Notify", "Settings", "Profile","Folder")
+    val selectedIcons = listOf(Icons.Filled.Notifications, Icons.Filled.Settings, Icons.Filled.Person, Icons.Filled.Folder)
+    val unselectedIcons =
+        listOf(Icons.Outlined.Notifications, Icons.Outlined.Settings, Icons.Outlined.Person, Icons.Outlined.Folder)
+
+    NavigationBar {
+        items.forEachIndexed { index, item ->
+            NavigationBarItem(
+                icon = {
+                    Icon(
+                        if (selectedItem == index) selectedIcons[index] else unselectedIcons[index],
+                        contentDescription = item
+                    )
+                },
+                label = { Text(item) },
+                selected = selectedItem == index,
+                onClick = { selectedItem = index },
+                alwaysShowLabel = false
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchBarContact(){
+    var active by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
+    androidx.compose.material3.SearchBar(
+        modifier = Modifier.fillMaxWidth()
+            .size(50.dp),
+        query = text,
+        onQueryChange = {
+
+        },
+        onSearch = {},
+        active = active,
+        onActiveChange = {},
+        placeholder = { Text("Найти...") },
+        leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = "Search")  }
+    ) {
+
+    }
+
+}
+
+
+@Composable
+fun MenuRolesContactsList(){
+    var expanded by remember { mutableStateOf(false) }
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "Open roles")
+            androidx.compose.material3.DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Business") },
+                    onClick = {expanded = false}
+                )
+                DropdownMenuItem(
+                    text = { Text("Family") },
+                    onClick = {expanded = false}
+                )
+                DropdownMenuItem(
+                    text = { Text("Gardening") },
+                    onClick = {expanded = false}
+                )
+                DropdownMenuItem(
+                    text = { Text("Colleague") },
+                    onClick = {expanded = false}
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+fun Fab(){
+    SmallFloatingActionButton(
+        onClick = {}
+    ) {
+        Icon(Icons.Filled.Add, contentDescription = "Add contact")
+    }
+}
+
