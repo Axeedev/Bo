@@ -9,6 +9,7 @@ import org.mongodb.kbson.ObjectId
 interface MongoRepository {
     fun getData(): Flow<List<Contact>>
     fun filterData(tag: Tag): Flow<List<Contact>>
+    fun findContact(id: ObjectId): Contact?
     suspend fun insertContact(contact: Contact)
     suspend fun deleteContact(id: ObjectId)
     suspend fun updateContact(contact: Contact)

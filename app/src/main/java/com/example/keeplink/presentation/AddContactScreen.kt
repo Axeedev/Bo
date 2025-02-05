@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -53,7 +52,11 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.view_models.AddContactViewModel
 
 @Composable
-fun AddContactScreen(navController: NavController) {
+fun AddContactScreen(
+    navController: NavController,
+) {
+    val viewModel: AddContactViewModel = hiltViewModel()
+
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -90,11 +93,15 @@ fun AddContactScreen(navController: NavController) {
                     modifier = Modifier
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
-                )
-                {
+                ) {
+                    var isClickable by remember { mutableStateOf(true) }
                     TextButton(
                         onClick = {
-
+                            if (isClickable) {
+                                isClickable = false
+                                viewModel.insertContact()
+                                navController.popBackStack()
+                            }
                         },
 
                     ) {
@@ -124,16 +131,25 @@ fun AddContactScreen(navController: NavController) {
                 label = "Имя",
                 topCornerRounded = true,
                 bottomCornerRounded = false,
+                onValueChange = { newValue ->
+                    viewModel.name.value = newValue
+                }
             )
             CreateField(
                 label = "Фамилия",
                 topCornerRounded = false,
                 bottomCornerRounded = false,
+                onValueChange = { newValue ->
+                    viewModel.surname.value = newValue
+                }
             )
             CreateField(
                 label = "Отчество",
                 topCornerRounded = false,
                 bottomCornerRounded = true,
+                onValueChange = { newValue ->
+                    viewModel.patronymic.value = newValue
+                }
             )
             Spacer(Modifier.padding(all = 5.dp))
             Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
@@ -141,7 +157,7 @@ fun AddContactScreen(navController: NavController) {
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 )
-            ){
+            ) {
                 Text("01.01.2000")
             }
             Spacer(Modifier.padding(all = 5.dp))
@@ -174,7 +190,7 @@ fun AddContactScreen(navController: NavController) {
             Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
             CreateField()
             Spacer(modifier = Modifier.size(5.dp))
-            CreateField("Заметка...", minLines = 5)
+            CreateField("Заметка...", singleLine = false)
             Spacer(modifier = Modifier.size(50.dp))
         }
     }
@@ -237,11 +253,12 @@ fun MenuWithScrollStateSample() {
 @Composable
 fun CreateField(
     label: String = "",
-    minLines: Int = 1,
+    singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     topCornerRounded: Boolean = true,
     bottomCornerRounded: Boolean = true,
-    placeHolder: @Composable () -> Unit = {}
+    onValueChange: (String) -> Unit = {},
+    placeHolder: @Composable () -> Unit = {},
 ){
     var text by remember { mutableStateOf("") }
     val roundedCornerShape: RoundedCornerShape = when {
@@ -272,14 +289,17 @@ fun CreateField(
         modifier = Modifier.fillMaxWidth()
             .padding(start = 5.dp, end = 5.dp),
         value = text,
-        onValueChange = { text = it },
+        onValueChange = {
+            text = it
+            onValueChange(it)
+        },
         label = { Text(label) },
         colors = TextFieldDefaults.textFieldColors(
             backgroundColor = Color.White
         ),
-        minLines = minLines,
+        singleLine = singleLine,
         keyboardOptions = keyboardOptions,
         placeholder = placeHolder,
-        shape = roundedCornerShape
+        shape = roundedCornerShape,
     )
 }

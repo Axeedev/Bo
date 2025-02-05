@@ -8,8 +8,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Role
 import com.example.keeplink.model.ContactUI
+import com.example.keeplink.model.TagUI
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
@@ -20,6 +22,8 @@ class ContactsViewModel @Inject constructor(
     private val repository: MongoRepository
 ) : ViewModel() {
     var data = mutableStateOf(emptyList<ContactUI>())
+    var filtered = mutableStateOf(false)
+    var tag = mutableStateOf(TagUI("All"))
 
     init {
         Log.d(this.javaClass.name, "Update data, value was ${data.value}")
@@ -54,7 +58,19 @@ class ContactsViewModel @Inject constructor(
         }
     }
 
-    fun filterRoles(role: Role){
-
+    fun filterRoles() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (filtered.value) {
+                repository.getData().collect { contacts ->
+                    filtered.value = false
+                    data.value = contacts.map { it.toUiModel() }
+                }
+            } else {
+                repository.filterData(tag = tag.value.toRealmModel()).collect { contacts ->
+                    filtered.value = true
+                    data.value = contacts.map { it.toUiModel() }
+                }
+            }
+        }
     }
 }

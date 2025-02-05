@@ -22,10 +22,6 @@ class AddContactViewModel @Inject constructor(
     var surname = mutableStateOf("")
     var patronymic = mutableStateOf("")
     var data = mutableStateOf(emptyList<Contact>())
-    var tag = mutableStateOf(Tag().apply {
-        name = "all"
-    })
-    var filtered = mutableStateOf(false)
 
     init {
         Log.d(this.javaClass.name, "Init block called")
@@ -74,23 +70,6 @@ class AddContactViewModel @Inject constructor(
         viewModelScope.launch {
             if (objectId.value.isNotEmpty()) {
                 repository.deleteContact(id = ObjectId(hexString = objectId.value))
-            }
-        }
-    }
-
-    fun filterRoles() {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (filtered.value) {
-                repository.getData().collect {
-                    filtered.value = false
-                    name.value = ""
-                    data.value = it
-                }
-            } else {
-                repository.filterData(tag = tag.value).collect {
-                    filtered.value = true
-                    data.value = it
-                }
             }
         }
     }

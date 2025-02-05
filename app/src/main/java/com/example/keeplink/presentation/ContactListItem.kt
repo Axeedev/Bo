@@ -35,9 +35,11 @@ import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.Purple80
 import com.example.keeplink.ui.theme.fontFamily
+import org.mongodb.kbson.ObjectId
 
 @Composable
 fun ContactListItem(
+    contactId: ObjectId,
     name: String,
     surname: String,
     patronymic: String,
@@ -132,6 +134,7 @@ fun ContactListItem(
 fun ContactsListItemPreview() {
     KeepLinkAppTheme {
         ContactListItem(
+            ObjectId(),
             "Ivan",
             "f",
             "f",
