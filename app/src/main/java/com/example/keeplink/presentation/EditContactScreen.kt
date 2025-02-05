@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -50,10 +51,15 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 @Composable
 fun EditContactScreen(navController: NavController) {
     Scaffold(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())) {
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .verticalScroll(rememberScrollState())
+        ) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -76,7 +82,7 @@ fun EditContactScreen(navController: NavController) {
                         .weight(0.5f),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    Text("Редактировать контакт",
+                    Text("Редактирование контакта",
                         textAlign = TextAlign.Center,
                         fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                 }
@@ -160,15 +166,6 @@ fun EditContactScreen(navController: NavController) {
     }
 }
 
-@Preview
-@Composable
-fun TestEdit() {
-    KeepLinkAppTheme {
-        val navController = rememberNavController()
-        EditContactScreen(navController)
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun EditMenuWithScrollStateSample() {
@@ -235,4 +232,13 @@ fun EditCreateField(
         keyboardOptions = keyboardOptions,
         placeholder = placeHolder
     )
+}
+
+@Preview
+@Composable
+fun TestEdit() {
+    KeepLinkAppTheme {
+        val navController = rememberNavController()
+        EditContactScreen(navController)
+    }
 }

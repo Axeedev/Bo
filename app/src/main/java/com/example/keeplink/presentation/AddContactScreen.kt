@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
@@ -52,9 +54,14 @@ fun AddContactScreen(navController: NavController) {
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())) {
-
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 8.dp)
+                .systemBarsPadding()
+                .verticalScroll(rememberScrollState())
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -101,7 +108,7 @@ fun AddContactScreen(navController: NavController) {
                 FloatingActionButton(
                     onClick = {},
                     backgroundColor = Color.White,
-                    contentColor = Color.Black
+                    contentColor = Color.Black,
                 ){
                 }
                 Spacer(Modifier.size(10.dp))
@@ -112,9 +119,21 @@ fun AddContactScreen(navController: NavController) {
                 )
             }
             MenuWithScrollStateSample()
-            CreateField("Имя")
-            CreateField("Фамилия")
-            CreateField("Отчество")
+            CreateField(
+                label = "Имя",
+                topCornerRounded = true,
+                bottomCornerRounded = false,
+            )
+            CreateField(
+                label = "Фамилия",
+                topCornerRounded = false,
+                bottomCornerRounded = false,
+            )
+            CreateField(
+                label = "Отчество",
+                topCornerRounded = false,
+                bottomCornerRounded = true,
+            )
             Spacer(Modifier.padding(all = 5.dp))
             Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
             CreateField(
@@ -219,9 +238,35 @@ fun CreateField(
     label: String = "",
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    topCornerRounded: Boolean = true,
+    bottomCornerRounded: Boolean = true,
     placeHolder: @Composable () -> Unit = {}
 ){
     var text by remember { mutableStateOf("") }
+    val roundedCornerShape: RoundedCornerShape = when {
+        topCornerRounded && bottomCornerRounded -> {
+            RoundedCornerShape(size = 12.dp)
+        }
+
+        !topCornerRounded && bottomCornerRounded -> {
+            RoundedCornerShape(
+                bottomStart = 16.dp,
+                bottomEnd = 16.dp
+            )
+        }
+
+        topCornerRounded && !bottomCornerRounded -> {
+            RoundedCornerShape(
+                topStart = 16.dp,
+                topEnd = 16.dp
+            )
+        }
+
+        else -> {
+            RoundedCornerShape(size = 0.dp)
+        }
+    }
+
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth()
             .padding(start = 5.dp, end = 5.dp),
@@ -233,6 +278,7 @@ fun CreateField(
         ),
         minLines = minLines,
         keyboardOptions = keyboardOptions,
-        placeholder = placeHolder
+        placeholder = placeHolder,
+        shape = roundedCornerShape
     )
 }

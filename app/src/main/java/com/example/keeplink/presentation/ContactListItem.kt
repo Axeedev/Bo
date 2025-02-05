@@ -6,10 +6,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -46,7 +50,10 @@ fun ContactListItem(
         shape = RoundedCornerShape(percent = 10)
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -67,11 +74,9 @@ fun ContactListItem(
             }
 
             Row(
-                horizontalArrangement = Arrangement.SpaceAround,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 10.dp)
+                modifier = Modifier.fillMaxSize()
             ) {
                 Text(
                     text = "$name $surname $patronymic",
@@ -80,31 +85,42 @@ fun ContactListItem(
                     fontFamily = fontFamily
                 )
 
-                IconButton(
-                    onClick = {},
-                    modifier = Modifier
-                        .background(color = Color("#FAF0E6".toColorInt()), shape = RoundedCornerShape(percent = 25))
-                        .size(25.dp)
-                        .padding(5.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.baseline_phone_24),
-                        contentDescription = "Call a contact"
-                    )
-                }
+                Row(modifier = Modifier.padding(end = 6.dp)) {
+                    IconButton(
+                        onClick = {},
+                        modifier = Modifier
+                            .background(
+                                color = Color("#FAF0E6".toColorInt()),
+                                shape = RoundedCornerShape(percent = 25)
+                            )
+                            .size(35.dp)
+                            .padding(5.dp)
 
-                IconButton(
-                    onClick = { onEditContactClicked() },
-                    modifier = Modifier
-                        .background(color = Color("#FAF0E6".toColorInt()), shape = RoundedCornerShape(percent = 25))
-                        .size(25.dp)
-                        .padding(5.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.baseline_phone_24),
+                            contentDescription = "Call a contact"
+                        )
+                    }
 
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.baseline_mode_edit_outline_24),
-                        contentDescription = "Edit contact"
-                    )
+                    Spacer(modifier = Modifier.padding(4.dp))
+
+                    IconButton(
+                        onClick = { onEditContactClicked() },
+                        modifier = Modifier
+                            .background(
+                                color = Color("#FAF0E6".toColorInt()),
+                                shape = RoundedCornerShape(percent = 25)
+                            )
+                            .size(35.dp)
+                            .padding(5.dp)
+
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.baseline_mode_edit_outline_24),
+                            contentDescription = "Edit contact"
+                        )
+                    }
                 }
             }
         }
@@ -117,8 +133,8 @@ fun ContactsListItemPreview() {
     KeepLinkAppTheme {
         ContactListItem(
             "Ivan",
-            "Ivanov",
-            "Ivanovich",
+            "f",
+            "f",
             onEditContactClicked = {
                 Log.v("ContactListItem", "Edit icon clicked")
             }

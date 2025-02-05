@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.presentation.AddContactScreen
 import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.ContactsListScreen
 import com.example.keeplink.presentation.GreetingScreen
@@ -22,7 +23,7 @@ fun Navigation() {
             ContactsListScreen(navController = navController)
         }
         composable(route = Screen.AddContactScreen.route) {
-            EditContactScreen(navController = navController)
+            AddContactScreen(navController = navController)
         }
         composable(route = Screen.EditContactScreen.route) {
             EditContactScreen(navController = navController)
