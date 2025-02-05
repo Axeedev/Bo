@@ -67,7 +67,7 @@ fun ContactsListScreen(navController: NavController) {
             .fillMaxSize()
             .systemBarsPadding(),
         floatingActionButton = {
-            Fab()
+            Fab(navController)
         },
         floatingActionButtonPosition = androidx.compose.material.FabPosition.End,
         bottomBar = {
@@ -209,9 +209,9 @@ fun MenuRolesContactsList(){
 
 
 @Composable
-fun Fab(){
+fun Fab(navController: NavController){
     SmallFloatingActionButton(
-        onClick = {}
+        onClick = { navController.navigate(Screen.AddContactScreen.route) }
     ) {
         Icon(Icons.Filled.Add, contentDescription = "Add contact")
     }

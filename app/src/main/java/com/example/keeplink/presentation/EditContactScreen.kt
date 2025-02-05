@@ -70,11 +70,7 @@ fun EditContactScreen(navController: NavController) {
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
-                    TextButton(
-                        onClick = {},
-                    ) {
-                        Text("Закрыть", color = Color("#A9A9A9".toColorInt()))
-                    }
+                    CancelTopBarButton(navController = navController)
                 }
                 Box(
                     modifier = Modifier
@@ -163,6 +159,21 @@ fun EditContactScreen(navController: NavController) {
             EditCreateField("Заметка...", minLines = 5)
             Spacer(modifier = Modifier.size(50.dp))
         }
+    }
+}
+
+@Composable
+fun CancelTopBarButton(navController: NavController) {
+    var isClickable by remember { mutableStateOf(true) }
+    TextButton(
+        onClick = {
+            if (isClickable) {
+                isClickable = false
+                navController.popBackStack()
+            }
+        },
+    ) {
+        Text("Закрыть", color = Color("#A9A9A9".toColorInt()))
     }
 }
 
