@@ -1,5 +1,9 @@
 package com.example.keeplink.presentation
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,12 +53,18 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.view_models.AddContactViewModel
 
 @Composable
 fun AddContactScreen(navController: NavController) {
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = {selectedImageUri = it}
+    )
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -104,17 +115,23 @@ fun AddContactScreen(navController: NavController) {
             }
             Row (
                 modifier = Modifier.fillMaxWidth()
-                    .padding(all = 10.dp)
+                    .padding(all = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ){
-                FloatingActionButton(
-                    onClick = {},
-                    backgroundColor = Color.White,
-                    contentColor = Color.Black,
-                ){
-                }
+                AsyncImage(
+                    model = selectedImageUri,
+                    modifier = Modifier.size(50.dp),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = "Add photo from gallery"
+                )
+
                 Spacer(Modifier.size(10.dp))
                 androidx.compose.material3.ExtendedFloatingActionButton(
-                    onClick = { },
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
                     icon = { Icon(Icons.Filled.Add, "Add photo.") },
                     text = { androidx.compose.material3.Text(text = "Add photo") },
                 )
