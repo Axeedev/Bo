@@ -1,13 +1,20 @@
 package com.example.keeplink
 
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.keeplink.presentation.AddContactScreen
-import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.ContactsListScreen
+import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.GreetingScreen
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import org.mongodb.kbson.ObjectId
 
 @Composable
 fun Navigation() {
@@ -25,8 +32,26 @@ fun Navigation() {
         composable(route = Screen.AddContactScreen.route) {
             AddContactScreen(navController = navController)
         }
-        composable(route = Screen.EditContactScreen.route) {
-            EditContactScreen(navController = navController)
+        composable(
+            route = Screen.EditContactScreen.route + "/{contactId}",
+            arguments = listOf(
+                navArgument("contactId") {
+                    type = NavType.StringType
+                    nullable = false
+                }
+            )
+        ) {
+            val contactIdString = remember {
+                val contactIdString = it.arguments?.getString("contactId")
+                requireNotNull(contactIdString) { "ContactId can not be null, got ${it.arguments?.getString("ContactId")}" }
+                contactIdString
+            }
+
+            val contactObjectID = ObjectId(hexString = contactIdString)
+            EditContactScreen(navController = navController, contactId = contactObjectID)
         }
     }
 }
+
+@Serializable
+data class ObjectIdWrapper(val objectIdString: String)

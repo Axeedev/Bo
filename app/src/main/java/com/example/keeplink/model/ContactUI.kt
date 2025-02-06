@@ -1,7 +1,9 @@
 package com.example.keeplink.model
 
+import org.mongodb.kbson.ObjectId
+
 class ContactUI(
-    var _id: Int? = null,
+    var _id: ObjectId? = null,
     var name: String? = null,
     var surname: String? = null,
     var patronymic: String? = null,

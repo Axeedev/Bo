@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,20 +49,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.ObjectIdWrapper
 import com.example.keeplink.Screen
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.ui.theme.white
 import com.example.keeplink.view_models.ContactsViewModel
+import org.mongodb.kbson.BsonObjectId
+import org.mongodb.kbson.ObjectId
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactsListScreen(navController: NavController) {
 
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -100,14 +104,28 @@ fun ContactsListScreen(navController: NavController) {
 fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
         items(items = contacts) { contact ->
-            ContactListItem(
-                name = contact.name ?: "",
-                surname = contact.surname ?: "",
-                patronymic = contact.patronymic ?: "",
-                onEditContactClicked = {
-                    navController.navigate(Screen.EditContactScreen.route)
-                }
-            )
+            if (contact._id == null) {
+                Log.e("ContactList", "Got contact with _id null")
+            } else {
+                ContactListItem(
+                    contactId = contact._id ?: org.mongodb.kbson.ObjectId(),
+                    name = contact.name ?: "",
+                    surname = contact.surname ?: "",
+                    patronymic = contact.patronymic ?: "",
+                    onEditContactClicked = {
+                        val contactId = contact._id
+                        Log.d(
+                            "ContactListScreen",
+                            "Passed route ${Screen.EditContactScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
+                        )
+                        if (contactId != null) {
+                            val contactIdHexString = contactId.toHexString()
+                            navController.navigate(Screen.EditContactScreen.route + "/$contactIdHexString")
+                        }
+
+                    }
+                )
+            }
         }
     }
 }

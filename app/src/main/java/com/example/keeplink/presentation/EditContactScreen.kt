@@ -47,9 +47,10 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import org.mongodb.kbson.ObjectId
 
 @Composable
-fun EditContactScreen(navController: NavController) {
+fun EditContactScreen(navController: NavController, contactId: ObjectId) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -60,7 +61,6 @@ fun EditContactScreen(navController: NavController) {
             .padding(innerPadding)
             .verticalScroll(rememberScrollState())
         ) {
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -86,10 +86,15 @@ fun EditContactScreen(navController: NavController) {
                     modifier = Modifier
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
-                )
-                {
+                ) {
+                    var isClickable by remember { mutableStateOf(true) }
                     TextButton(
-                        onClick = {},
+                        onClick = {
+                            if (isClickable) {
+                                isClickable = false
+                                navController.popBackStack()
+                            }
+                        },
 
                         ) {
                         Text("Сохранить", color = Color("#00BFFF".toColorInt()))
@@ -250,6 +255,6 @@ fun EditCreateField(
 fun TestEdit() {
     KeepLinkAppTheme {
         val navController = rememberNavController()
-        EditContactScreen(navController)
+        EditContactScreen(navController, ObjectId())
     }
 }

@@ -22,6 +22,7 @@ import di.DatabaseModule
 
 fun Contact.toUiModel(): ContactUI {
     return ContactUI(
+        _id = _id,
         name = this@toUiModel.name,
         surname = this@toUiModel.surname,
         patronymic = this@toUiModel.patronymic,

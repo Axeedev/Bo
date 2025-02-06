@@ -22,6 +22,10 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         TODO("Not yet implemented")
     }
 
+    override fun findContact(id: ObjectId): Contact? {
+        return realm.query<Contact>(query = "_id = $0", id).first().find()
+    }
+
     override suspend fun insertContact(contact: Contact) {
         realm.write { copyToRealm(contact) }
     }
