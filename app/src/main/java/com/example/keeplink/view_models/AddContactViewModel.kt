@@ -21,16 +21,6 @@ class AddContactViewModel @Inject constructor(
     var name = mutableStateOf("")
     var surname = mutableStateOf("")
     var patronymic = mutableStateOf("")
-    var data = mutableStateOf(emptyList<Contact>())
-
-    init {
-        Log.d(this.javaClass.name, "Init block called")
-        viewModelScope.launch {
-            repository.getData().collect{
-                data.value = it
-            }
-        }
-    }
 
     fun updateName(name: String) {
         this.name.value = name

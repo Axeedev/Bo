@@ -80,8 +80,19 @@ fun ContactListItem(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxSize()
             ) {
+                val text = when {
+                    "$name $surname $patronymic".length >= 19 -> {
+                        ("$name $surname $patronymic".subSequence(
+                            startIndex = 0,
+                            endIndex = 18
+                        ).toString() + "...")
+                    }
+                    else -> {
+                        "$name $surname $patronymic"
+                    }
+                }
                 Text(
-                    text = "$name $surname $patronymic",
+                    text = text,
                     fontSize = 19.sp,
                     modifier = Modifier.padding(4.dp),
                     fontFamily = fontFamily

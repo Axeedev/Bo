@@ -1,5 +1,6 @@
 package com.example.keeplink.util
 
+import android.util.Log
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -19,6 +20,7 @@ import dev.magus.database.model.SocialNetwork
 import dev.magus.database.model.SocialNetworkType
 import dev.magus.database.model.Tag
 import di.DatabaseModule
+import java.lang.IllegalStateException
 
 fun Contact.toUiModel(): ContactUI {
     return ContactUI(
@@ -97,26 +99,32 @@ fun Email.toUiModel(): EmailUI {
 }
 
 fun ContactUI.toRealmModel(): Contact {
-    return Contact().apply {
-        name = this@toRealmModel.name
-        surname = this@toRealmModel.surname
-        patronymic = this@toRealmModel.patronymic
-        photoPath = this@toRealmModel.photoPath
-        placeOfMeeting = this@toRealmModel.placeOfMeetingUI?.toRealmModel()
-        tags.addAll(this@toRealmModel.tagUIS.map { it.toRealmModel() })
-        numbers.addAll(this@toRealmModel.numbers.map { it.toRealmModel() })
-        dates.addAll(this@toRealmModel.dateUIS.map { it.toRealmModel() })
-        socialNetworks.addAll(this@toRealmModel.socialNetworkUIS.map { it.toRealmModel() })
-        professions.addAll(this@toRealmModel.professionUIS.map { it.toRealmModel() })
-        emails.addAll(this@toRealmModel.emailUIS.map { it.toRealmModel() })
-        appearance = this@toRealmModel.appearance
-        contextOfMeeting = this@toRealmModel.contextOfMeeting
-        city = this@toRealmModel.city
-        street = this@toRealmModel.street
-        building = this@toRealmModel.building
-        flat = this@toRealmModel.flat
-        otherNotes = this@toRealmModel.otherNotes
-        site = this@toRealmModel.site
+    val contactId = this@toRealmModel._id
+    if (contactId == null) {
+        throw IllegalStateException("Method .toRealmModel() was called on contact with _id value of null, contact: $this")
+    } else {
+        return Contact().apply {
+            _id = contactId
+            name = this@toRealmModel.name
+            surname = this@toRealmModel.surname
+            patronymic = this@toRealmModel.patronymic
+            photoPath = this@toRealmModel.photoPath
+            placeOfMeeting = this@toRealmModel.placeOfMeetingUI?.toRealmModel()
+            tags.addAll(this@toRealmModel.tagUIS.map { it.toRealmModel() })
+            numbers.addAll(this@toRealmModel.numbers.map { it.toRealmModel() })
+            dates.addAll(this@toRealmModel.dateUIS.map { it.toRealmModel() })
+            socialNetworks.addAll(this@toRealmModel.socialNetworkUIS.map { it.toRealmModel() })
+            professions.addAll(this@toRealmModel.professionUIS.map { it.toRealmModel() })
+            emails.addAll(this@toRealmModel.emailUIS.map { it.toRealmModel() })
+            appearance = this@toRealmModel.appearance
+            contextOfMeeting = this@toRealmModel.contextOfMeeting
+            city = this@toRealmModel.city
+            street = this@toRealmModel.street
+            building = this@toRealmModel.building
+            flat = this@toRealmModel.flat
+            otherNotes = this@toRealmModel.otherNotes
+            site = this@toRealmModel.site
+        }
     }
 }
 

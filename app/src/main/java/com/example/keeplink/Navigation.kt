@@ -48,7 +48,7 @@ fun Navigation() {
             }
 
             val contactObjectID = ObjectId(hexString = contactIdString)
-            EditContactScreen(navController = navController, contactId = contactObjectID)
+            EditContactScreen(navController = navController)
         }
     }
 }

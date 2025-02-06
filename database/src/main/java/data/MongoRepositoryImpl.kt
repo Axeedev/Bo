@@ -6,7 +6,6 @@ import dev.magus.database.model.Tag
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 import org.mongodb.kbson.ObjectId
 import java.lang.IllegalArgumentException
@@ -31,15 +30,40 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun updateContact(contact: Contact) {
+        Log.d("MongoRepositoryImpl", "updateContact() fun called with contact $contact.")
         realm.write {
             val queriedContact = query<Contact>(query = "_id == $0", contact._id).first().find()
-            queriedContact?.name = contact.name
+            Log.d("MongoRepositoryImpl", "Realm is writing to queries contact: $queriedContact")
+            queriedContact?.apply {
+                name = contact.name
+                surname = contact.surname
+                patronymic = contact.patronymic
+                photoPath = contact.photoPath
+                placeOfMeeting = contact.placeOfMeeting
+                tags = contact.tags
+                numbers = contact.numbers
+                dates = contact.dates
+                socialNetworks = contact.socialNetworks
+                professions = contact.professions
+                emails = contact.emails
+                appearance = contact.appearance
+                contextOfMeeting = contact.contextOfMeeting
+                city = contact.city
+                street = contact.street
+                building = contact.building
+                flat = contact.flat
+                otherNotes = contact.otherNotes
+                site = contact.site
+            }
+            Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
         }
     }
 
     override suspend fun deleteContact(id: ObjectId) {
+        Log.d("MongoRepositoryImpl", "Delete operation requested")
         realm.write {
             val contact = query<Contact>(query = "_id == $0", id).first().find()
+            Log.d("MongoRepositoryImpl", "Found contact: $contact")
             try {
                 contact?.let {
                     delete(it)

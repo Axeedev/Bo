@@ -71,14 +71,15 @@ fun AddContactScreen(navController: NavController) {
     )
 
     Scaffold(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 8.dp)
-                .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
         ) {
             Row(
