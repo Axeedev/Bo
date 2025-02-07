@@ -58,6 +58,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.example.keeplink.R
+import com.example.keeplink.model.DateUI
+import com.example.keeplink.model.EmailUI
+import com.example.keeplink.model.PhoneNumberUI
+import com.example.keeplink.model.ProfessionUI
+import com.example.keeplink.model.SocialNetworkTypeUI
+import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.view_models.AddContactViewModel
 
@@ -148,70 +154,131 @@ fun AddContactScreen(navController: NavController) {
                 )
             }
             MenuWithScrollStateSample()
-            CreateField(
+            EditCreateField(
                 label = "Имя",
-                topCornerRounded = true,
-                bottomCornerRounded = false,
-                onValueChange = { newValue ->
-                    viewModel.name.value = newValue
-                }
+                value = viewModel.name.value ?: "",
+                onValueChange = { viewModel.updateName(it) }
             )
-            CreateField(
+            EditCreateField(
                 label = "Фамилия",
-                topCornerRounded = false,
-                bottomCornerRounded = false,
-                onValueChange = { newValue ->
-                    viewModel.surname.value = newValue
-                }
+                value = viewModel.surname.value ?: "",
+                onValueChange = { viewModel.updateSurname(it) }
             )
-            CreateField(
+            EditCreateField(
                 label = "Отчество",
-                topCornerRounded = false,
-                bottomCornerRounded = true,
-                onValueChange = { newValue ->
-                    viewModel.patronymic.value = newValue
-                }
+                value = viewModel.patronymic.value ?: "",
+                onValueChange = { viewModel.updatePatronymic(it) }
             )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            CreateField(
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal
-                )
-            ) {
-                Text("01.01.2000")
-            }
             Spacer(Modifier.padding(all = 5.dp))
             Text("Внешние особенности", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            CreateField("Как узнать этого человека")
+            EditCreateField(
+                label = "Как узнать этого человека",
+                value = viewModel.appearance.value ?: "",
+                onValueChange = { viewModel.updateAppearance(it) }
+            )
             Spacer(Modifier.padding(all = 5.dp))
             Text("Контекст знакомства", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            CreateField("Где познакомились")
+            EditCreateField(
+                label = "Где познакомились",
+                value = viewModel.placeOfMeetingUI.value.name ?: "",
+                onValueChange = { viewModel.updateContextOfMeeting(it) }
+            )
             Spacer(Modifier.padding(all = 5.dp))
             Text("Номер телефона", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            CreateField(
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal
-                    )
-                    ){
-                Text("80001234567")
-            }
+            EditCreateField(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                value = viewModel.numbers.value.firstOrNull()?.number ?: "",
+                onValueChange = { viewModel.updateNumbers(listOf(PhoneNumberUI(number = it))) }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
+            Text("Email", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                value = viewModel.emails.value.firstOrNull()?.email ?: "",
+                onValueChange = { viewModel.updateEmailUIS(listOf(EmailUI(email = it))) },
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com), contentDescription = "Null",
                     modifier = Modifier.size(60.dp))
-
-                CreateField("Тег в Telegram"){
-                    Text("@telegram")
-                }
+                EditCreateField(
+                    label = "Тег в Telegram",
+                    value = viewModel.socialNetworks.value
+                        .firstOrNull { it.socialNetworkTypeUIKotlin == SocialNetworkTypeUI.TELEGRAM }
+                        ?.link ?: "",
+                    onValueChange = { viewModel.updateSocialNetworkUIS(listOf(SocialNetworkUI(link = it, socialNetworkTypeUIKotlin = SocialNetworkTypeUI.TELEGRAM))) }
+                )
             }
             Spacer(Modifier.padding(all = 5.dp))
+            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                value = viewModel.dates.value.firstOrNull()?.date ?: "",
+                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
             Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            CreateField()
+            EditCreateField(
+                value = viewModel.professions.value.firstOrNull()?.profession ?: "",
+                onValueChange = { viewModel.updateProfessionUIS(listOf(ProfessionUI(profession = it))) }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
+            Text("Адрес", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            Text("Город", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                value = viewModel.city.value,
+                onValueChange = { viewModel.updateCity(it) },
+                placeHolder = {
+                    Text("Город")
+                }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
+            Text("Улица", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                value = viewModel.street.value,
+                onValueChange = { viewModel.updateStreet(it) },
+                placeHolder = {
+                    Text("Улица")
+                }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
+            Text("Дом", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                value = viewModel.building.value,
+                onValueChange = { viewModel.updateBuilding(it) },
+                placeHolder = {
+                    Text("Дом")
+                }
+            )
+            Spacer(Modifier.padding(all = 5.dp))
+            Text("Квартира", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                value = viewModel.flat.value,
+                onValueChange = { viewModel.updateFlat(it) },
+                placeHolder = {
+                    Text("Квартира")
+                }
+            )
             Spacer(modifier = Modifier.size(5.dp))
-            CreateField("Заметка...", singleLine = false)
+            Text("Сайт", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                value = viewModel.site.value,
+                onValueChange = { viewModel.updateSite(it) },
+                placeHolder = {
+                    Text("Сайт")
+                }
+            )
+            Spacer(modifier = Modifier.size(5.dp))
+            Text("Прочие заметки", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            EditCreateField(
+                label = "Заметка...",
+                singleLine = false,
+                minLines = 5,
+                value = viewModel.otherNotes.value,
+                onValueChange = { viewModel.updateOtherNotes(it) }
+            )
             Spacer(modifier = Modifier.size(50.dp))
         }
     }
@@ -219,7 +286,7 @@ fun AddContactScreen(navController: NavController) {
 
 @Preview
 @Composable
-fun TestAdd() {
+fun AddContactScreenPreview() {
     KeepLinkAppTheme {
         val navController = rememberNavController()
         AddContactScreen(navController)
