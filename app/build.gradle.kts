@@ -77,7 +77,7 @@ dependencies {
 
     implementation(project(":database"))
 
-
+    implementation(libs.android.image.cropper)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

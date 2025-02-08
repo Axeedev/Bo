@@ -1,8 +1,10 @@
 package com.example.keeplink.view_models
 
+import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -54,6 +56,8 @@ class EditContactViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
+
+
     init {
         viewModelScope.launch {
             if (contactIdHexString != null) {
@@ -99,7 +103,9 @@ class EditContactViewModel @Inject constructor(
         this.patronymic.value = patronymic
     }
 
-    fun updatePhotoPath(photoPath: String) {
+    fun updatePhotoPath(photoPath: String)
+    {
+        Log.d("EditContactViewModel", photoPath)
         this.photoPath.value = photoPath
     }
 

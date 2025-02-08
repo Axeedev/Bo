@@ -1,5 +1,6 @@
 [versions]
 
+androidImageCropper = "4.0.0"
 coilCompose = "2.4.0"
 gson = "2.12.1"
 hiltAndroid = "2.51.1"
@@ -43,6 +44,7 @@ runtimeAndroid = "1.7.7"
 
 [libraries]
 
+android-image-cropper = { module = "com.github.CanHub:Android-Image-Cropper", version.ref = "androidImageCropper" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }

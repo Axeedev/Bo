@@ -73,7 +73,10 @@ fun AddContactScreen(navController: NavController) {
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = {selectedImageUri = it}
+        onResult = { it ->
+            selectedImageUri = it
+
+        }
     )
 
     Scaffold(
@@ -136,6 +139,7 @@ fun AddContactScreen(navController: NavController) {
             ){
                 AsyncImage(
                     model = selectedImageUri,
+
                     modifier = Modifier.size(50.dp)
                         .clip(shape = CircleShape),
                     contentScale = ContentScale.Crop,

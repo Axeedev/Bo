@@ -1,11 +1,20 @@
 package com.example.keeplink.presentation
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.content.MediaType.Companion.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +47,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.OutlinedButton
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -62,6 +73,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
+import coil.request.ImageRequest
+import com.canhub.cropper.CropImageContract
+import com.canhub.cropper.CropImageContractOptions
+import com.canhub.cropper.CropImageOptions
 import com.example.keeplink.R
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -71,28 +87,41 @@ import com.example.keeplink.model.SocialNetworkTypeUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.view_models.EditContactViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.mongodb.kbson.ObjectId
+import java.io.InputStream
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalEncodingApi::class)
 @Composable
 fun EditContactScreen(navController: NavController) {
     val viewModel: EditContactViewModel = hiltViewModel()
-    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = {selectedImageUri = it}
-    )
+    val bitmap =  if(viewModel.photoPath.value != ""){
+        val decodedBytes = android.util.Base64.decode(viewModel.photoPath.value,0)
+        val decodedString = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+        remember { mutableStateOf<Bitmap?>(decodedString) }
+    }
+    else remember { mutableStateOf<Bitmap?>(null) }
+
+    val imageUri = remember { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
+
 
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
     ) { innerPadding ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .padding(horizontal = 8.dp)
-            .verticalScroll(rememberScrollState())
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 8.dp)
+                .verticalScroll(rememberScrollState())
         ) {
             var deleteButtonClicked = false
 
@@ -113,9 +142,11 @@ fun EditContactScreen(navController: NavController) {
                         .weight(0.5f),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    Text("Редактирование контакта",
+                    Text(
+                        "Редактирование контакта",
                         textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        fontWeight = FontWeight.SemiBold, fontSize = 16.sp
+                    )
                 }
                 Box(
                     modifier = Modifier
@@ -137,20 +168,58 @@ fun EditContactScreen(navController: NavController) {
                     }
                 }
             }
-            Row (
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(all = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
-            ){
-                AsyncImage(
-                    model = selectedImageUri,
-                    modifier = Modifier.size(50.dp)
-                        .clip(shape = CircleShape),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = "Add photo from gallery"
-                )
+            ) {
 
-                Spacer(Modifier.size(10.dp))
+                val imageCropLauncher =
+                    rememberLauncherForActivityResult(CropImageContract()) { result ->
+                        if (result.isSuccessful) {
+                            imageUri.value = result.uriContent
+                        } else {
+                            val msg = result.error?.toString() ?: "message from crop launcher"
+                            Log.d("EditContactScreen", msg)
+                        }
+                    }
+
+                imageUri.value?.let { image ->
+                    if (Build.VERSION.SDK_INT < 28) {
+                        bitmap.value = MediaStore.Images.Media.getBitmap(context.contentResolver, image)
+                    } else {
+                        val source = ImageDecoder.createSource(context.contentResolver, image)
+                        bitmap.value = ImageDecoder.decodeBitmap(source)
+                    }
+                }
+                val photoPickerLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.PickVisualMedia()
+                )
+                {
+                    val cropOption = CropImageContractOptions(uri = it, CropImageOptions())
+                    imageCropLauncher.launch(cropOption)
+                }
+                bitmap.value?.let {
+                    viewModel.updatePhotoPath(it.toString())
+                }
+
+
+
+                if (bitmap.value != null && viewModel.photoPath.value != ""){
+                    Image(
+                        bitmap = bitmap.value?.asImageBitmap()!!,
+                        modifier = Modifier
+                            .size(50.dp)
+                            .clip(shape = CircleShape),
+
+                        contentScale = ContentScale.Crop,
+                        contentDescription = "Add photo from gallery"
+                    )
+                    Spacer(Modifier.size(10.dp))
+                }
+
+
                 androidx.compose.material3.ExtendedFloatingActionButton(
                     onClick = {
                         photoPickerLauncher.launch(
@@ -179,14 +248,22 @@ fun EditContactScreen(navController: NavController) {
                 onValueChange = { viewModel.updatePatronymic(it) }
             )
             Spacer(Modifier.padding(all = 5.dp))
-            Text("Внешние особенности", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            Text(
+                "Внешние особенности",
+                modifier = Modifier.padding(start = 15.dp),
+                color = Color.Gray
+            )
             EditCreateField(
                 label = "Как узнать этого человека",
                 value = viewModel.appearance.value ?: "",
                 onValueChange = { viewModel.updateAppearance(it) }
             )
             Spacer(Modifier.padding(all = 5.dp))
-            Text("Контекст знакомства", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+            Text(
+                "Контекст знакомства",
+                modifier = Modifier.padding(start = 15.dp),
+                color = Color.Gray
+            )
             EditCreateField(
                 label = "Где познакомились",
                 value = viewModel.placeOfMeetingUI.value.name ?: "",
@@ -210,14 +287,26 @@ fun EditContactScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com), contentDescription = "Null",
-                    modifier = Modifier.size(60.dp))
+                Icon(
+                    imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com),
+                    contentDescription = "Null",
+                    modifier = Modifier.size(60.dp)
+                )
                 EditCreateField(
                     label = "Тег в Telegram",
                     value = viewModel.socialNetworks.value
                         .firstOrNull { it.socialNetworkTypeUIKotlin == SocialNetworkTypeUI.TELEGRAM }
                         ?.link ?: "",
-                    onValueChange = { viewModel.updateSocialNetworkUIS(listOf(SocialNetworkUI(link = it, socialNetworkTypeUIKotlin = SocialNetworkTypeUI.TELEGRAM))) }
+                    onValueChange = {
+                        viewModel.updateSocialNetworkUIS(
+                            listOf(
+                                SocialNetworkUI(
+                                    link = it,
+                                    socialNetworkTypeUIKotlin = SocialNetworkTypeUI.TELEGRAM
+                                )
+                            )
+                        )
+                    }
                 )
             }
             Spacer(Modifier.padding(all = 5.dp))
@@ -295,9 +384,17 @@ fun EditContactScreen(navController: NavController) {
                         deleteButtonClicked = true
                         if (viewModel.deleteContact()) {
                             navController.popBackStack()
-                            Toast.makeText(context, "Successfully deleted a contact", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "Successfully deleted a contact",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         } else {
-                            Toast.makeText(context, "Failed to delete a contact", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "Failed to delete a contact",
+                                Toast.LENGTH_SHORT
+                            ).show()
                             deleteButtonClicked = false
                         }
 
@@ -330,11 +427,13 @@ fun EditMenuWithScrollStateSample() {
     var expanded by remember { mutableStateOf(false) }
     val positions = listOf("Garden", "Business", "Family")
     var position by remember { mutableStateOf(positions[0]) }
-    Column(modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         ExposedDropdownMenuBox(
             expanded = expanded,
-            onExpandedChange = {expanded = !expanded}
+            onExpandedChange = { expanded = !expanded }
         )
 
         {
@@ -342,18 +441,19 @@ fun EditMenuWithScrollStateSample() {
                 value = position,
                 onValueChange = {},
                 readOnly = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(all = 5.dp),
                 colors = TextFieldDefaults.textFieldColors(backgroundColor = Color.White),
-                trailingIcon = {ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)},
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 shape = TextFieldDefaults.OutlinedTextFieldShape
             )
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = {expanded = false}
+                onDismissRequest = { expanded = false }
             )
             {
-                positions.forEachIndexed{index, s ->
+                positions.forEachIndexed { index, s ->
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(s) },
                         onClick = {
@@ -378,10 +478,11 @@ fun EditCreateField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onValueChange: (String) -> Unit,
     placeHolder: @Composable () -> Unit = {},
-){
+) {
     var text by remember { mutableStateOf(value) }
     OutlinedTextField(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .padding(start = 5.dp, end = 5.dp),
         value = text,
         onValueChange = { newText ->
