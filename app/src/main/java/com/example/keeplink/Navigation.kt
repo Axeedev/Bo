@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.keeplink.presentation.AddContactScreen
+import com.example.keeplink.presentation.ContactInfoScreen
 import com.example.keeplink.presentation.ContactsListScreen
 import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.GreetingScreen
@@ -48,7 +49,7 @@ fun Navigation() {
 
             val contactObjectID = ObjectId(hexString = contactIdString)
 
-            ContactsListScreen(navController = navController)
+            ContactInfoScreen(navController = navController)
         }
         composable(
             route = Screen.EditContactScreen.route + "/{contactId}",

@@ -120,7 +120,7 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                         )
                         if (contactId != null) {
                             val contactIdHexString = contactId.toHexString()
-                            navController.navigate(Screen.EditContactScreen.route + "/$contactIdHexString")
+                            navController.navigate(Screen.ContactInfoScreen.route + "/$contactIdHexString")
                         }
 
                     }

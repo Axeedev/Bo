@@ -59,12 +59,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.EditContactViewModel
-import dagger.hilt.android.AndroidEntryPoint
 
 @OptIn(ExperimentalMaterial3Api::class)
 
 @Composable
-fun ContactInfo(navController: NavController) {
+fun ContactInfoScreen(navController: NavController) {
     val viewModel: EditContactViewModel = hiltViewModel()
     val context = LocalContext.current
     var isClickable by remember { mutableStateOf(true) }
@@ -289,6 +288,6 @@ fun ContactInfoItem(icon: ImageVector, text: String, subtext: String){
 @Composable
 fun Preview() {
     KeepLinkAppTheme {
-        ContactInfo(rememberNavController())
+        ContactInfoScreen(rememberNavController())
     }
 }
