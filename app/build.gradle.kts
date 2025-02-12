@@ -78,6 +78,7 @@ dependencies {
     implementation(project(":database"))
 
     implementation(libs.android.image.cropper)
+    implementation("io.github.rroohit:ImageCropView:3.0.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -1,6 +1,6 @@
 [versions]
 
-androidImageCropper = "4.0.0"
+androidImageCropper = "4.6.0"
 coilCompose = "2.4.0"
 gson = "2.12.1"
 hiltAndroid = "2.51.1"

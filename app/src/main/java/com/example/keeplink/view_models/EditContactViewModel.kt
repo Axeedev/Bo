@@ -56,8 +56,6 @@ class EditContactViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
-
-
     init {
         viewModelScope.launch {
             if (contactIdHexString != null) {

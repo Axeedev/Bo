@@ -9,12 +9,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.keeplink.presentation.AddContactScreen
+import com.example.keeplink.presentation.AvatarCropScreen
 import com.example.keeplink.presentation.ContactsListScreen
 import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.GreetingScreen
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import org.mongodb.kbson.ObjectId
 
 @Composable
 fun Navigation() {
@@ -33,6 +32,17 @@ fun Navigation() {
             AddContactScreen(navController = navController)
         }
         composable(
+            route = Screen.EditContactScreen.route + "/{avatarImageURI}",
+            arguments = listOf(
+                navArgument("avatarImageURI") {
+                    type = NavType.StringType
+                    nullable = false
+                }
+            )
+        ) {
+            AvatarCropScreen(navController = navController)
+        }
+        composable(
             route = Screen.EditContactScreen.route + "/{contactId}",
             arguments = listOf(
                 navArgument("contactId") {
@@ -41,13 +51,6 @@ fun Navigation() {
                 }
             )
         ) {
-            val contactIdString = remember {
-                val contactIdString = it.arguments?.getString("contactId")
-                requireNotNull(contactIdString) { "ContactId can not be null, got ${it.arguments?.getString("ContactId")}" }
-                contactIdString
-            }
-
-            val contactObjectID = ObjectId(hexString = contactIdString)
             EditContactScreen(navController = navController)
         }
     }

@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation
 
 import android.net.Uri
+import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,6 +67,7 @@ import com.example.keeplink.model.SocialNetworkTypeUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.view_models.AddContactViewModel
+import com.image.cropview.ImageCrop
 
 @Composable
 fun AddContactScreen(navController: NavController) {
@@ -75,9 +77,9 @@ fun AddContactScreen(navController: NavController) {
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { it ->
             selectedImageUri = it
-
         }
     )
+    val imageCrop =,
 
     Scaffold(
         modifier = Modifier
