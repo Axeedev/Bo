@@ -32,6 +32,24 @@ fun Navigation() {
         composable(route = Screen.AddContactScreen.route) {
             AddContactScreen(navController = navController)
         }
+        composable(route = Screen.ContactInfoScreen.route+"/{contactId}",
+            arguments = listOf(
+                navArgument("contactId") {
+                    type = NavType.StringType
+                    nullable = false
+                }
+            )
+        ) {
+            val contactIdString = remember {
+            val contactIdString = it.arguments?.getString("contactId")
+            requireNotNull(contactIdString) { "ContactId can not be null, got ${it.arguments?.getString("ContactId")}" }
+            contactIdString
+        }
+
+            val contactObjectID = ObjectId(hexString = contactIdString)
+
+            ContactsListScreen(navController = navController)
+        }
         composable(
             route = Screen.EditContactScreen.route + "/{contactId}",
             arguments = listOf(

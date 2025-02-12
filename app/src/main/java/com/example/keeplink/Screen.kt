@@ -5,4 +5,5 @@ sealed class Screen(val route: String) {
     data object ContactsListScreen : Screen("contacts_list_screen")
     data object AddContactScreen : Screen("add_contact_screen")
     data object EditContactScreen : Screen("edit_contact_screen")
+    data object ContactInfoScreen : Screen("contact_info_screen")
 }

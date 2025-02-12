@@ -21,6 +21,8 @@ import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.Shapes
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,7 +132,7 @@ fun ContactListItem(
 
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.baseline_mode_edit_outline_24),
+                            Icons.Outlined.Info,
                             contentDescription = "Edit contact"
                         )
                     }

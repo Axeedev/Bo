@@ -19,7 +19,7 @@ val provider = GoogleFont.Provider(
 )
 
 
-val fontName = GoogleFont("Lobster Two")
+val fontName = GoogleFont("Montserrat")
 
 val fontFamily = FontFamily(
     Font(googleFont = fontName, fontProvider = provider)
@@ -27,7 +27,7 @@ val fontFamily = FontFamily(
 // Set of Material typography styles to start with
 val Typography = Typography(
     body1 = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = fontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,

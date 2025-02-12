@@ -68,13 +68,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.realm.kotlin.library.base)
     implementation(libs.hilt.android)
-    implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
     ksp(libs.hilt.android.compiler)
-
+    implementation(libs.androidx.ui.text.google.fonts)
     implementation(project(":database"))
 
     implementation(libs.android.image.cropper)

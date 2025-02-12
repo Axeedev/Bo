@@ -116,7 +116,7 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                         val contactId = contact._id
                         Log.d(
                             "ContactListScreen",
-                            "Passed route ${Screen.EditContactScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
+                            "Passed route ${Screen.ContactInfoScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
                         )
                         if (contactId != null) {
                             val contactIdHexString = contactId.toHexString()
