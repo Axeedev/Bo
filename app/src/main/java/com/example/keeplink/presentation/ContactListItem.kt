@@ -22,6 +22,7 @@ import androidx.compose.material.Shapes
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ fun ContactListItem(
     surname: String,
     patronymic: String,
     onEditContactClicked: () -> Unit,
+    onContactInfoClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -132,8 +134,25 @@ fun ContactListItem(
 
                     ) {
                         Icon(
-                            Icons.Outlined.Info,
+                            Icons.Outlined.Edit,
                             contentDescription = "Edit contact"
+                        )
+                    }
+                    Spacer(modifier = Modifier.padding(4.dp))
+                    IconButton(
+                        onClick = { onContactInfoClicked() },
+                        modifier = Modifier
+                            .background(
+                                color = Color("#FAF0E6".toColorInt()),
+                                shape = RoundedCornerShape(percent = 25)
+                            )
+                            .size(35.dp)
+                            .padding(5.dp)
+
+                    ) {
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = "Info contact"
                         )
                     }
                 }
@@ -153,7 +172,8 @@ fun ContactsListItemPreview() {
             "f",
             onEditContactClicked = {
                 Log.v("ContactListItem", "Edit icon clicked")
-            }
+            },
+            onContactInfoClicked = {Log.d("ContactListItem", "Contact info clicked")}
         )
     }
 }

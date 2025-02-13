@@ -1,6 +1,8 @@
 package com.example.keeplink.model
 
-class DateUI (
+data class DateUI (
     var type: String? = null,
     var date: String? = null
-)
+){
+
+}

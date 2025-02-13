@@ -112,15 +112,26 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                     name = contact.name ?: "",
                     surname = contact.surname ?: "",
                     patronymic = contact.patronymic ?: "",
-                    onEditContactClicked = {
+                    onContactInfoClicked = {
                         val contactId = contact._id
                         Log.d(
-                            "ContactListScreen",
+                            "ContactInfoScreen",
                             "Passed route ${Screen.ContactInfoScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
                         )
                         if (contactId != null) {
                             val contactIdHexString = contactId.toHexString()
                             navController.navigate(Screen.ContactInfoScreen.route + "/$contactIdHexString")
+                        }
+                    },
+                    onEditContactClicked = {
+                        val contactId = contact._id
+                        Log.d(
+                            "EditContactScreen",
+                            "Passed route ${Screen.EditContactScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
+                        )
+                        if (contactId != null) {
+                            val contactIdHexString = contactId.toHexString()
+                            navController.navigate(Screen.EditContactScreen.route + "/$contactIdHexString")
                         }
 
                     }

@@ -56,6 +56,7 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.EditContactViewModel
@@ -117,7 +118,7 @@ fun ContactInfoScreen(navController: NavController) {
             actions = {
                 IconButton(
                     onClick = {
-
+                        navController.navigate(Screen.EditContactScreen.route)
                     }
                 ) {
                     Icon(Icons.Filled.Edit, contentDescription = "edit")
