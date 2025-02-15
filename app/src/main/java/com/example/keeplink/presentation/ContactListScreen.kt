@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -77,13 +79,7 @@ fun ContactsListScreen(navController: NavController) {
         bottomBar = {
             NavigationBarWithOnlySelectedLabelsSample()
         },
-        topBar = {
-            TopAppBar (
-                title = { Text("KeepLink") },
-                backgroundColor = purple,
-                contentColor = Color.White
-            )
-        }
+        backgroundColor = Color("#E6E6FA".toColorInt())
     ) { innerPadding ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MenuRolesContactsList()
@@ -185,11 +181,13 @@ fun SearchBarContact() {
     var text by remember { mutableStateOf("") }
     androidx.compose.material3.SearchBar(
         modifier = Modifier.fillMaxWidth()
+            .padding(all = 8.dp)
             .size(50.dp),
         query = text,
         onQueryChange = {
 
         },
+        shadowElevation = 5.dp,
         onSearch = {},
         active = active,
         onActiveChange = {},
@@ -206,7 +204,8 @@ fun SearchBarContact() {
 fun MenuRolesContactsList(){
     var expanded by remember { mutableStateOf(false) }
     Box(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .padding(all = 8.dp),
         contentAlignment = Alignment.CenterEnd
     ) {
         IconButton(onClick = { expanded = true }) {

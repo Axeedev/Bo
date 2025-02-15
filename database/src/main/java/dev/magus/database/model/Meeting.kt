@@ -8,7 +8,6 @@ import io.realm.kotlin.types.annotations.Ignore
 import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 import java.sql.Date
-
 class Meeting(
 
 ) : RealmObject {
@@ -22,6 +21,7 @@ class Meeting(
         set(value) {
             _timestamp = value.toRealmInstant()
         }
+    var status: String? = null
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
 }

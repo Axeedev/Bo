@@ -1,5 +1,7 @@
 package com.example.keeplink.presentation
 
+import android.media.Image
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +13,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Divider
 import androidx.compose.material.Surface
+import androidx.compose.material.Tab
+import androidx.compose.material.TabRow
+import androidx.compose.material.TabRowDefaults
+import androidx.compose.material.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,15 +49,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusModifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,10 +72,14 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.R
 import com.example.keeplink.Screen
+import com.example.keeplink.model.MeetingStatus
+import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.EditContactViewModel
+import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 
@@ -68,15 +88,22 @@ fun ContactInfoScreen(navController: NavController) {
     val viewModel: EditContactViewModel = hiltViewModel()
     val context = LocalContext.current
     var isClickable by remember { mutableStateOf(true) }
+    var selectedTab by remember { mutableStateOf("О контакте") }
 
-    val numbers = StringBuilder().apply { viewModel.numbers.value.forEach {this.append(it)} }.toString().split(" ")
+    val numbers =
+        StringBuilder().apply { viewModel.numbers.value.forEach { this.append(it) } }.toString()
+            .split(" ")
 
-    val name = if (viewModel.name.value == ""){
+    val name = if (viewModel.name.value == "") {
         "Имя"
-    } else {viewModel.name.value}
-    val surname = if (viewModel.name.value == ""){
+    } else {
+        viewModel.name.value
+    }
+    val surname = if (viewModel.name.value == "") {
         "Имя"
-    } else {viewModel.surname.value}
+    } else {
+        viewModel.surname.value
+    }
 
     val contextOfMeeting = viewModel.contextOfMeeting.value
     val appearance = viewModel.appearance.value
@@ -94,11 +121,13 @@ fun ContactInfoScreen(navController: NavController) {
 
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .background(Color.White)
             .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+        horizontalAlignment = Alignment.CenterHorizontally,
+
+        ) {
         TopAppBar(
             title = { Text("") },
             navigationIcon = {
@@ -125,137 +154,117 @@ fun ContactInfoScreen(navController: NavController) {
                 }
             }
         )
-        Column (
+        Column(
             modifier = Modifier.fillMaxWidth(),
-
-            ){
-            Row (
+        ) {
+            Row(
                 modifier = Modifier.padding(all = 10.dp),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
-            ){ Box(
-                modifier = Modifier
-                    .size(180.dp)
-                    .clip(CircleShape)
-                    .background(Color("#00FA9A".toColorInt())), // Зеленый цвет круга
-                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Б",
-                    fontSize = 60.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
+                Image(
+                    painter = painterResource(R.drawable.ic_folder_light),
+                    modifier = Modifier.size(100.dp)
+                        .padding(all = 10.dp)
+                        .clip(shape = CircleShape),
+                    contentDescription = "User's photo"
                 )
-
-            }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(
                     horizontalAlignment = Alignment.Start,
-                ) { Text(text = name,
-                    fontWeight = FontWeight.Normal,
-                    fontFamily = fontFamily,
-                    fontSize = 24.sp)
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Text(text = surname,
+                ) {
+                    Text(
+                        text = name,
                         fontWeight = FontWeight.Normal,
                         fontFamily = fontFamily,
-                        fontSize = 24.sp)
-                    Spacer(modifier = Modifier.size(3.dp))
-
-                }
-
-            }
-
-            Surface(
-                modifier = Modifier.padding(all = 10.dp),
-                shape = RoundedCornerShape(percent = 10)
-
-
-            )
-            {
-                Column (
-                    modifier = Modifier.fillMaxWidth()
-                        .background(Color("#F0F8FF".toColorInt()))
-                        .padding(all = 10.dp)
-
-                )
-                {
-                    Text(text = "О контакте Name",
-                        fontFamily = fontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
-                        modifier = Modifier.padding(all = 5.dp))
-                    ContactInfoItem(icon = Icons.Outlined.PersonOutline, text = appearance, subtext = "Внешние особенности")
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Coffee, text = contextOfMeeting, subtext = "Контекст знакомства")
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Place, text = place, subtext = "Место знакомства")
-                    Divider()
-                    ContactInfoItem(icon = Icons.Outlined.DateRange, text = date, subtext = "Дата")
-
-                    Spacer(Modifier.size(5.dp))
-
-                }
-            }
-            Surface(
-                modifier = Modifier.padding(all = 10.dp),
-                shape = RoundedCornerShape(percent = 10)
-            )
-            {
-                Column (
-                    modifier = Modifier.fillMaxWidth()
-                        .background(Color("#F0F8FF".toColorInt()))
-                        .padding(all = 10.dp)
-
-                )
-                {
-                    Text(text = "Контактная информация",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
-                        modifier = Modifier.padding(all = 5.dp))
-                    ContactInfoItem(
-                        icon = Icons.Outlined.Phone,
-                        text = "Номер телефона",
-                        subtext = "Номер телефона"
+                        fontSize = 24.sp
                     )
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.PeopleAlt, text = socialNetwork, subtext = "Соцсеть")
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Mail, text = email, subtext = "Email")
-                    Divider()
-                    ContactInfoItem(icon = Icons.Outlined.House, text = "$city $street $building", subtext = "Город, улица, дом")
-                    Divider()
-                    ContactInfoItem(icon = Icons.Outlined.Web, text = site, subtext = "Сайт")
-                    Spacer(Modifier.size(5.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = surname,
+                        fontWeight = FontWeight.Normal,
+                        fontFamily = fontFamily,
+                        fontSize = 24.sp
+                    )
+                    Spacer(modifier = Modifier.size(3.dp))
                 }
             }
-            Surface(
-                modifier = Modifier.padding(all = 10.dp),
-                shape = RoundedCornerShape(percent = 10)
-            )
-            {
-                Column (
-                    modifier = Modifier.fillMaxWidth()
-                        .background(Color("#F0F8FF".toColorInt()))
-                        .padding(all = 10.dp)
+
+            var selectedTabIndex by remember { mutableIntStateOf(0) }
+            val tabItems = listOf(TabItem("О контакте"), TabItem("Встречи"))
+            val pagerState = rememberPagerState { tabItems.size }
+            TabRow(
+                selectedTabIndex = if (selectedTab == "О контакте") 0 else 1,  // Индекс выбранной вкладки
+                backgroundColor = Color.Transparent,
+                contentColor = Color.Black,
+                indicator = { tabPositions ->
+                    TabRowDefaults.Indicator(
+                        Modifier.tabIndicatorOffset(tabPositions[if (selectedTab == "О контакте") 0 else 1]),
+                        color = Color("#800080".toColorInt())
+                    )
+                },
+                divider = {}, // Убираем разделитель между вкладками
+            ) {
+                Tab(
+                    selected = selectedTab == "О контакте",
+                    onClick = { selectedTab = "О контакте" },
+                    text = {
+                        Text(
+                            text = "О контакте",
+                            color = if (selectedTab == "О контакте") Color.Black else Color.Gray,
+                            fontSize = 16.sp,
+                           )
+                    },
                 )
-                {
-                    Text(text = "Дополнительная информация",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
-                        modifier = Modifier.padding(all = 5.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Work, text = professions, subtext = "Профессия")
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Tag, text = "Теги", subtext = "Теги")
-                    Divider()
-                    Spacer(Modifier.size(15.dp))
-                    ContactInfoItem(icon = Icons.Outlined.Info, text = notes, subtext = "Примечания")
+                Tab(
+                    selected = selectedTab == "Встречи",
+                    onClick = { selectedTab = "Встречи" },
+                    text = {
+                        Text(
+                            text = "Встречи",
+                            color = if (selectedTab == "Встречи") Color.Black else Color.Gray,
+                            fontSize = 16.sp,
+                        )
+                    },
+                )
+            }
+            val meetingList = listOf(
+                MeetingUI().apply {
+                    description = "Нет запланированных тем для обсуждения"
+                    timestamp = Instant.now()
+                    status = MeetingStatus.JUST_NOW
+                },
+                MeetingUI().apply {
+                    description = "Нет запланированных тем для обсуждения"
+                    timestamp = Instant.now()
+                    status = MeetingStatus.OVER
+                },
+
+
+                MeetingUI().apply {
+                    description = "Нет запланированных тем для обсуждения"
+                    timestamp = Instant.now()
+                    status = MeetingStatus.PLANNED
                 }
+            )
+            when (selectedTab) {
+                "О контакте" -> ShowContactInfo(
+                    contextOfMeeting = viewModel.contextOfMeeting.value,
+                    appearance = viewModel.appearance.value,
+                    place = viewModel.placeOfMeetingUI.value.toString(),
+                    date = viewModel.dates.value.toString(),
+                    phoneNumber = if (numbers.isEmpty()) "Phone number" else numbers.toString(),//TODO переделать
+                    socialNetwork = viewModel.socialNetworks.value.toString(),
+                    email = viewModel.emails.value.toString(),
+                    city = viewModel.city.value,
+                    street = viewModel.street.value,
+                    building = viewModel.building.value,
+                    site = viewModel.site.value,
+                    professions = viewModel.professions.value.toString(),
+                    notes = viewModel.otherNotes.value
+                )
+                "Встречи" -> ShowMeetingList(meetingList, modifier = Modifier.fillMaxSize())
+
             }
         }
 
@@ -264,25 +273,223 @@ fun ContactInfoScreen(navController: NavController) {
 
 
 @Composable
-fun ContactInfoItem(icon: ImageVector, text: String, subtext: String){
+fun ContactInfoItem(icon: ImageVector, text: String, subtext: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
-    ){
-        Icon(imageVector = icon, contentDescription =  null)
+    ) {
+        Icon(imageVector = icon, contentDescription = null)
         Spacer(Modifier.width(16.dp))
-        Column (
+        Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f)
-        ){
+        ) {
             Text(text)
             Text(subtext, color = Color.Gray)
 
         }
     }
 
+}
+
+data class TabItem(
+    val title: String,
+//    val selectedItem: ImageVector ,
+//    val unselectedItem: ImageVector
+)
+
+@Composable
+fun ShowMeetingList(
+    meetings: List<MeetingUI>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+    )
+    {
+        meetings.forEach {
+            MeetingItem(meeting = it)
+        }
+    }
+
+
+
+
+
+
+//    LazyColumn(
+//        modifier = modifier
+//    ) {
+//        items(items = meetings) { meeting ->
+//            MeetingItem(
+//                meeting = meeting
+//            )
+//
+//        }
+//    }
+}
+
+@Composable
+fun ShowContactInfo(
+    contextOfMeeting: String,
+    appearance: String,
+    place: String,
+    date: String,
+    phoneNumber: String,
+    socialNetwork: String,
+    email: String,
+    city: String,
+    street: String,
+    building: String,
+    site: String,
+    professions: String,
+    notes: String
+) {
+
+    Surface(
+        modifier = Modifier.padding(all = 10.dp),
+        shape = RoundedCornerShape(percent = 10),
+        color = Color("#F5FFFA".toColorInt())
+    )
+    {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+
+                .padding(all = 10.dp)
+        )
+        {
+            Text(
+                text = "О контакте Name",
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                modifier = Modifier.padding(all = 5.dp)
+            )
+            ContactInfoItem(
+                icon = Icons.Outlined.PersonOutline,
+                text = appearance,
+                subtext = "Внешние особенности"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.Coffee,
+                text = contextOfMeeting,
+                subtext = "Контекст знакомства"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.Place,
+                text = place,
+                subtext = "Место знакомства"
+            )
+            Divider()
+            ContactInfoItem(
+                icon = Icons.Outlined.DateRange,
+                text = date,
+                subtext = "Дата"
+            )
+
+            Spacer(Modifier.size(5.dp))
+
+        }
+    }
+    Surface(
+        modifier = Modifier.padding(all = 10.dp),
+        shape = RoundedCornerShape(percent = 10)
+    )
+    {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+
+                .padding(all = 10.dp)
+        )
+        {
+            Text(
+                text = "Контактная информация",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                modifier = Modifier.padding(all = 5.dp)
+            )
+            ContactInfoItem(
+                icon = Icons.Outlined.Phone,
+                text = "Номер телефона",
+                subtext = "Номер телефона"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.PeopleAlt,
+                text = socialNetwork,
+                subtext = "Соцсеть"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.Mail,
+                text = email,
+                subtext = "Email"
+            )
+            Divider()
+            ContactInfoItem(
+                icon = Icons.Outlined.House,
+                text = "$city $street $building",
+                subtext = "Город, улица, дом"
+            )
+            Divider()
+            ContactInfoItem(
+                icon = Icons.Outlined.Web,
+                text = site,
+                subtext = "Сайт"
+            )
+            Spacer(Modifier.size(5.dp))
+        }
+    }
+    Surface(
+        modifier = Modifier.padding(all = 10.dp),
+        shape = RoundedCornerShape(percent = 10)
+    )
+    {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+
+                .padding(all = 10.dp)
+        )
+        {
+            Text(
+                text = "Дополнительная информация",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                modifier = Modifier.padding(all = 5.dp)
+            )
+            ContactInfoItem(
+                icon = Icons.Outlined.Work,
+                text = professions,
+                subtext = "Профессия"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.Tag,
+                text = "Теги",
+                subtext = "Теги"
+            )
+            Divider()
+            Spacer(Modifier.size(15.dp))
+            ContactInfoItem(
+                icon = Icons.Outlined.Info,
+                text = notes,
+                subtext = "Примечания"
+            )
+
+        }
+    }
 }
 
 @Preview

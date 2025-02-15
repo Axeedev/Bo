@@ -52,8 +52,9 @@ fun ContactListItem(
 ) {
     Surface(
         color = Color.White,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(percent = 10)
+        modifier = modifier.fillMaxWidth()
+            .padding(all = 10.dp),
+        shape = RoundedCornerShape(percent = 20)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -68,15 +69,11 @@ fun ContactListItem(
                     .padding(4.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.orange_circle),
+                    painter = painterResource(R.drawable.ic_folder_light),
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.size(40.dp)
                 )
-                Text(
-                    text = "A",
-                    fontSize = 40.sp,
-                    modifier = Modifier.align(Alignment.Center)
-                )
+
             }
 
             Row(
