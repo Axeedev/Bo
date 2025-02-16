@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation
 
+import android.app.Activity
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,12 +55,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.example.keeplink.R
+import com.example.keeplink.Screen
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -66,12 +70,32 @@ import com.example.keeplink.model.ProfessionUI
 import com.example.keeplink.model.SocialNetworkTypeUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.AddContactViewModel
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.image.cropview.ImageCrop
 
 @Composable
-fun AddContactScreen(navController: NavController) {
+fun AddContactScreen(
+    isSystemInDarkTheme: Boolean,
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
+) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
+
+    val context = LocalContext.current
     val viewModel: AddContactViewModel = hiltViewModel()
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            navController.navigate(Screen.AvatarCropScreen.route +
+                    "?avatarImageUri=$uri" +
+                    "&sourceScreen=${Screen.EditContactScreen}"
+            )
+        }
+    }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -79,7 +103,6 @@ fun AddContactScreen(navController: NavController) {
             selectedImageUri = it
         }
     )
-    val imageCrop =,
 
     Scaffold(
         modifier = Modifier
@@ -102,7 +125,9 @@ fun AddContactScreen(navController: NavController) {
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
-                    CancelTopBarButton(navController)
+                    CancelTopBarButton {
+                        navController.popBackStack()
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -119,18 +144,9 @@ fun AddContactScreen(navController: NavController) {
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
-                    var isClickable by remember { mutableStateOf(true) }
-                    TextButton(
-                        onClick = {
-                            if (isClickable) {
-                                isClickable = false
-                                viewModel.insertContact()
-                                navController.popBackStack()
-                            }
-                        },
-
-                    ) {
-                        Text("Сохранить", color = Color("#00BFFF".toColorInt()))
+                    SaveButton {
+                        viewModel.insertContact()
+                        navController.popBackStack()
                     }
                 }
             }
@@ -138,10 +154,9 @@ fun AddContactScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth()
                     .padding(all = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 AsyncImage(
                     model = selectedImageUri,
-
                     modifier = Modifier.size(50.dp)
                         .clip(shape = CircleShape),
                     contentScale = ContentScale.Crop,
@@ -151,9 +166,11 @@ fun AddContactScreen(navController: NavController) {
                 Spacer(Modifier.size(10.dp))
                 androidx.compose.material3.ExtendedFloatingActionButton(
                     onClick = {
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                        if (ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, android.Manifest.permission.READ_MEDIA_IMAGES)) {
+                            // Show rationale if needed
+                        } else {
+                            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
                     },
                     icon = { Icon(Icons.Filled.Add, "Add photo.") },
                     text = { androidx.compose.material3.Text(text = "Add photo") },
@@ -293,10 +310,13 @@ fun AddContactScreen(navController: NavController) {
 @Preview
 @Composable
 fun AddContactScreenPreview() {
-    KeepLinkAppTheme {
-        val navController = rememberNavController()
-        AddContactScreen(navController)
-    }
+    val navController = rememberNavController()
+    val systemUiController = rememberSystemUiController()
+    AddContactScreen(
+        false,
+            navController,
+            systemUiController
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)

@@ -1,10 +1,12 @@
 [versions]
 
+accompanistSystemuicontroller = "0.28.0"
 androidImageCropper = "4.6.0"
 coilCompose = "2.4.0"
 gson = "2.12.1"
 hiltAndroid = "2.51.1"
 hiltNavigationCompose = "1.2.0"
+imagecropview = "3.0.1"
 kotlin = "2.0.20"
 coreKtx = "1.15.0"
 kotlin-serialization-json = "1.8.0"
@@ -44,6 +46,7 @@ runtimeAndroid = "1.7.7"
 
 [libraries]
 
+accompanist-systemuicontroller = { module = "com.google.accompanist:accompanist-systemuicontroller", version.ref = "accompanistSystemuicontroller" }
 android-image-cropper = { module = "com.github.CanHub:Android-Image-Cropper", version.ref = "androidImageCropper" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
@@ -73,6 +76,7 @@ androidx-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-f
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 
+imagecropview = { module = "io.github.rroohit:ImageCropView", version.ref = "imagecropview" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-android = {module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines"}
 kotlinx-serialization-json = {module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlin-serialization-json"}

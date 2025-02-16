@@ -5,15 +5,15 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.image.cropview.ImageCrop
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -23,15 +23,22 @@ class AvatarCropViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val applicationContext: Context,
 ) : ViewModel() {
-    private val avatarImageURI: String? = savedStateHandle.get<String>("avatarImageURI")
-    private var imageCrop: ImageCrop? = null
+    val imageUriString: String? = savedStateHandle.get<String>("avatarImageURI")
+    val sourceScreen: String? = savedStateHandle.get<String>("sourceScreen")
+    val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
+    var imageLoadState by mutableStateOf<ImageLoadState>(ImageLoadState.Loading)
 
-    private val _navigationEvent = MutableSharedFlow<NavigationEvent>()
-    val navigationEvent = _navigationEvent.asSharedFlow()
+    init {
+        loadImageIntoUI()
+        if (sourceScreen == null || imageUriString == null || contactIdHexString == null) {
+            imageLoadState = ImageLoadState.Error
+        }
+    }
 
-    sealed class NavigationEvent {
-        object BitmapConversionSuccess : NavigationEvent()
-        object NavigateBack : NavigationEvent()
+    sealed class ImageLoadState {
+        object Loading : ImageLoadState()
+        data class Success(val bitmap: Bitmap) : ImageLoadState()
+        object Error : ImageLoadState()
     }
 
     private suspend fun uriToBitmap(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
@@ -44,15 +51,22 @@ class AvatarCropViewModel @Inject constructor(
         }
     }
 
-    fun processImage(uri: Uri) {
+    fun loadImageIntoUI() {
         viewModelScope.launch {
-            val bitmap = uriToBitmap(applicationContext, uri)
-            if (bitmap != null) {
-                imageCrop = ImageCrop(bitmap)
-                _navigationEvent.emit(NavigationEvent.BitmapConversionSuccess)
-            } else {
-                _navigationEvent.emit(NavigationEvent.NavigateBack)
-                Log.e("AddContactViewModel", "Failed to get bitmap of loaded image, bitmap is null.")
+            if (imageUriString != null) {
+                try {
+                    val uri: Uri = Uri.parse(imageUriString)
+                    val bitmap = uriToBitmap(applicationContext, uri)
+                    if (bitmap != null) {
+                        imageLoadState = ImageLoadState.Success(bitmap)
+                    } else {
+                        imageLoadState = ImageLoadState.Error
+                        Log.e("AvatarCropViewModel", "Failed to get bitmap, bitmap is null.")
+                    }
+                } catch (e: RuntimeException) {
+                    Log.e("AvatarCropViewModel", "Error while parsing uri string arg.")
+                    imageLoadState = ImageLoadState.Error
+                }
             }
         }
     }

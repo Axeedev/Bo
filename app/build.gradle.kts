@@ -73,12 +73,12 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
+    implementation(libs.accompanist.systemuicontroller)
     ksp(libs.hilt.android.compiler)
 
     implementation(project(":database"))
 
-    implementation(libs.android.image.cropper)
-    implementation("io.github.rroohit:ImageCropView:3.0.1")
+    implementation(libs.imagecropview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,19 +48,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.keeplink.ObjectIdWrapper
 import com.example.keeplink.Screen
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.purple
-import com.example.keeplink.ui.theme.white
+import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.ContactsViewModel
-import org.mongodb.kbson.BsonObjectId
-import org.mongodb.kbson.ObjectId
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 
 @Composable
-fun ContactsListScreen(navController: NavController) {
+fun ContactsListScreen(
+    navController: NavController,
+    systemUiController: SystemUiController,
+    isSystemInDarkTheme: Boolean,
+) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
 
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
@@ -114,15 +117,10 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                     patronymic = contact.patronymic ?: "",
                     onEditContactClicked = {
                         val contactId = contact._id
-                        Log.d(
-                            "ContactListScreen",
-                            "Passed route ${Screen.EditContactScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
-                        )
                         if (contactId != null) {
                             val contactIdHexString = contactId.toHexString()
-                            navController.navigate(Screen.EditContactScreen.route + "/$contactIdHexString")
+                            navController.navigate("${Screen.EditContactScreen.route}?contactIdHexString=${contactIdHexString}")
                         }
-
                     }
                 )
             }
@@ -137,7 +135,11 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
 @Composable
 fun ContactsListScreenPreview() {
     KeepLinkAppTheme {
-        ContactsListScreen(rememberNavController())
+        ContactsListScreen(
+            rememberNavController(),
+            rememberSystemUiController(),
+            false
+        )
     }
 }
 
@@ -173,7 +175,8 @@ fun SearchBarContact() {
     var active by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     androidx.compose.material3.SearchBar(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .size(50.dp),
         query = text,
         onQueryChange = {
