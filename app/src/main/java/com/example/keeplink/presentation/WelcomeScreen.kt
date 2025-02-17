@@ -1,7 +1,6 @@
 package com.example.keeplink.presentation
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
-import androidx.compose.material.ButtonColors
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -32,10 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.example.keeplink.R
+import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 
 @Composable
-fun FadingEdgeScreen2() {
+fun WelcomeScreen() {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.w_s),
@@ -68,7 +66,7 @@ fun FadingEdgeScreen2() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(R.drawable.asbsb),
+                painter = painterResource(R.drawable.icon_app),
                 contentDescription = "null",
             )
             Text(
@@ -125,5 +123,6 @@ fun FadingEdgeScreen2() {
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview2() {
-    FadingEdgeScreen2()
+    KeepLinkAppTheme { WelcomeScreen() }
+
 }
