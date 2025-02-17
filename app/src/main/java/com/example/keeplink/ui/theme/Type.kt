@@ -19,7 +19,7 @@ val provider = GoogleFont.Provider(
 )
 
 
-val fontName = GoogleFont("Montserrat")
+val fontName = GoogleFont("Rounded Mplus 1c Bold")
 
 val fontFamily = FontFamily(
     Font(googleFont = fontName, fontProvider = provider)

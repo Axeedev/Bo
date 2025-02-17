@@ -245,6 +245,16 @@ fun ContactInfoScreen(navController: NavController) {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
                     status = MeetingStatus.PLANNED
+                },
+                MeetingUI().apply {
+                    description = "Нет запланированных тем для обсуждения"
+                    timestamp = Instant.now()
+                    status = MeetingStatus.PLANNED
+                },
+                MeetingUI().apply {
+                    description = "Нет запланированных тем для обсуждения"
+                    timestamp = Instant.now()
+                    status = MeetingStatus.PLANNED
                 }
             )
             when (selectedTab) {
