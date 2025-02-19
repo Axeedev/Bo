@@ -41,9 +41,7 @@ fun WelcomeScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    drawContent() // Рисуем оригинальный контент (изображение)
-
-                    // Рисуем градиент поверх изображения
+                    drawContent()
                     drawRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
@@ -53,13 +51,12 @@ fun WelcomeScreen() {
                                 Color.Black.copy(alpha = 0.8f)
                             )
                         ),
-                        blendMode = BlendMode.Darken // Используем режим смешивания, чтобы затемнить изображение
+                        blendMode = BlendMode.Darken
                     )
                 },
             contentScale = ContentScale.Crop
         )
 
-        // Содержимое поверх затемнения
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Bottom,

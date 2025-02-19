@@ -14,12 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,17 +32,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
 
 
 @Composable
 fun PhoneNumberScreen() {
 
+    var phone by remember { mutableStateOf("") }
 
     val button =  @Composable{Button(
         onClick = {},
@@ -82,8 +93,8 @@ fun PhoneNumberScreen() {
             )
             Spacer(Modifier.height(15.dp))
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = phone,
+                onValueChange = {phone = it},
                 modifier = Modifier.border(
                     border = BorderStroke(
                         0.5.dp,
@@ -91,6 +102,8 @@ fun PhoneNumberScreen() {
                     ),
                     shape = RoundedCornerShape(percent = 20)
                 ),
+//                visualTransformation = RussianPhoneVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 placeholder = {
                     Text(
                         text = "+_(___) ___ - __ - __",
@@ -99,7 +112,10 @@ fun PhoneNumberScreen() {
                     )
                 },
                 singleLine = true,
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color("#181818".toColorInt()))
+                colors = TextFieldDefaults.textFieldColors(
+                    backgroundColor = Color("#181818".toColorInt()),
+                    textColor = Color.White
+                    )
             )
             Button(
                 modifier = Modifier
@@ -127,4 +143,42 @@ fun PhoneNumberScreen() {
 @Preview
 fun PreviewPhone() {
     KeepLinkAppTheme { PhoneNumberScreen() }
+}
+
+class RussianPhoneVisualTransformation : VisualTransformation {
+
+    override fun filter(text: AnnotatedString): TransformedText {
+        val trimmed = if (text.text.length >= 11) text.text.substring(0..10) else text.text
+
+        var out = if (trimmed.isNotEmpty()) "+7 (" else ""
+
+        for (i in trimmed.indices) {
+            if (i == 1) out += "(" // После +7
+            if (i == 4) out += ") " // После кода региона
+            if (i == 7) out += "-" // После первой тройки цифр
+            if (i == 9) out += "-" // После второй двойки цифр
+            out += trimmed[i]
+        }
+        return TransformedText(AnnotatedString(out), phoneNumberOffsetTranslator)
+    }
+
+    private val phoneNumberOffsetTranslator = object : OffsetMapping {
+        override fun originalToTransformed(offset: Int): Int =
+            when (offset) {
+                0 -> offset + 3 // +7 (
+                in 1..3 -> offset + 4 // Код региона (XXX)
+                in 4..6 -> offset + 6 // XXX-
+                in 7..8 -> offset + 7 // XX-
+                else -> offset + 8
+            }
+
+        override fun transformedToOriginal(offset: Int): Int =
+            when (offset) {
+                in 0..3 -> 0 // +7 (
+                in 4..7 -> offset - 4 // Код региона
+                in 8..10 -> offset - 6 // XXX-
+                in 11..12 -> offset - 7 // XX-
+                else -> offset - 8
+            }
+    }
 }
