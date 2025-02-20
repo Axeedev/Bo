@@ -49,6 +49,7 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 @Composable
 fun WelcomeBackScreen(
     navController: NavController,
+    num: String
 ) {
 
     var password by remember{ mutableStateOf("") }
@@ -89,7 +90,7 @@ fun WelcomeBackScreen(
             )
             Spacer(Modifier.height(15.dp))
             Text(
-                text = "",
+                text = num,
                 color = Color("#B0B0B0".toColorInt()),
                 fontSize = 18.sp
             )
@@ -150,5 +151,5 @@ fun WelcomeBackScreen(
 @Composable
 @Preview
 fun PreviewWelcomeBack() {
-    KeepLinkAppTheme { WelcomeBackScreen(rememberNavController()) }
+    KeepLinkAppTheme { WelcomeBackScreen(rememberNavController(), "1234567") }
 }

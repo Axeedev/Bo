@@ -128,9 +128,9 @@ fun PhoneNumberScreen(navController: NavController) {
                     .padding(all = 25.dp),
                 onClick = {
                     if (checkedState) {
-                        navController.navigate(Screen.NewUserRegistrationScreen.route)
+                        navController.navigate(Screen.NewUserRegistrationScreen.route + "/$phone")
                     } else {
-                        navController.navigate(Screen.WelcomeBackScreen.route)
+                        navController.navigate(Screen.WelcomeBackScreen.route + "/$phone")
                     }
                 },
                 shape = RoundedCornerShape(percent = 50),

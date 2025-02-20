@@ -45,9 +45,10 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 @Composable
 fun NewUserRegistrationScreen(
     navController: NavController,
+    num: String
 ) {
 
-    var phone by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf(num) }
     var password by remember { mutableStateOf("") }
     var passwordAgain by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
@@ -227,6 +228,6 @@ fun NewUserRegistrationScreen(
 @Composable
 @Preview
 fun PreviewRegistration() {
-    KeepLinkAppTheme { NewUserRegistrationScreen(rememberNavController()) }
+    KeepLinkAppTheme { NewUserRegistrationScreen(rememberNavController(), "1234567") }
 }
 

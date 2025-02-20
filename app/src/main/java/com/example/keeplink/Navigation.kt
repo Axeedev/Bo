@@ -25,7 +25,7 @@ fun Navigation() {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.GreetingScreen.route
+        startDestination = Screen.WelcomeScreen.route
     ) {
         composable(route = Screen.GreetingScreen.route) {
             GreetingScreen(navController = navController)
@@ -44,13 +44,14 @@ fun Navigation() {
             PhoneNumberScreen(navController)
         }
 
-        composable(route = Screen.WelcomeBackScreen.route) {
-            WelcomeBackScreen(navController)
+        composable(route = Screen.WelcomeBackScreen.route+"/{phone_number}" ) {
+            val num = it.arguments?.getString("phone_number") ?: ""
+            WelcomeBackScreen(navController, num)
         }
 
-        composable(route = Screen.NewUserRegistrationScreen.route) {
-
-            NewUserRegistrationScreen(navController)
+        composable(route = Screen.NewUserRegistrationScreen.route+ "/{phone_number}") {
+            val num = it.arguments?.getString("phone_number")?: ""
+            NewUserRegistrationScreen(navController, num)
         }
 
         composable(route = Screen.ContactInfoScreen.route + "/{contactId}",
