@@ -40,16 +40,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 
 
 @Composable
-fun WelcomeBackScreen() {
+fun WelcomeBackScreen(
+    navController: NavController,
+) {
 
     var password by remember{ mutableStateOf("") }
     val button =  @Composable{Button(
-        onClick = {},
+        onClick = {navController.popBackStack()},
         colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.Transparent)
     ) {
         Text(
@@ -85,7 +89,7 @@ fun WelcomeBackScreen() {
             )
             Spacer(Modifier.height(15.dp))
             Text(
-                text = "+7 (999) 965 - 22 - 56",
+                text = "",
                 color = Color("#B0B0B0".toColorInt()),
                 fontSize = 18.sp
             )
@@ -146,5 +150,5 @@ fun WelcomeBackScreen() {
 @Composable
 @Preview
 fun PreviewWelcomeBack() {
-    KeepLinkAppTheme { WelcomeBackScreen() }
+    KeepLinkAppTheme { WelcomeBackScreen(rememberNavController()) }
 }

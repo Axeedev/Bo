@@ -28,12 +28,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
+import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 
 @Composable
-fun WelcomeScreen() {
+fun WelcomeScreen(navController: NavController) {
+
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.w_s),
@@ -80,7 +84,7 @@ fun WelcomeScreen() {
             )
             Spacer(Modifier.height(10.dp))
             Button(
-                onClick = {},
+                onClick = {navController.navigate(Screen.PhoneNumberScreen.route)},
                 colors = ButtonDefaults.buttonColors(backgroundColor = Color("#1C1C1C".toColorInt())),
                 shape = RoundedCornerShape(percent = 50),
                 modifier = Modifier
@@ -120,6 +124,6 @@ fun WelcomeScreen() {
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview2() {
-    KeepLinkAppTheme { WelcomeScreen() }
+    KeepLinkAppTheme { WelcomeScreen(rememberNavController()) }
 
 }

@@ -22,7 +22,7 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 fun GreetingScreen(navController: NavController) {
     Scaffold(
         floatingActionButton = { FloatingActionButton(onClick = {
-            navController.navigate(Screen.ContactsListScreen.route)
+            navController.navigate(Screen.WelcomeScreen.route)
         }) {
             Image(
                 painter = painterResource(id = R.drawable.round_add_24),

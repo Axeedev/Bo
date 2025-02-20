@@ -19,6 +19,7 @@ import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,24 +44,28 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.Screen
 
 
 @Composable
-fun PhoneNumberScreen() {
-
+fun PhoneNumberScreen(navController: NavController) {
+    var checkedState by remember { mutableStateOf(false) }
     var phone by remember { mutableStateOf("") }
 
-    val button =  @Composable{Button(
-        onClick = {},
-        colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.Transparent)
-    ) {
-        Text(
-            text = "‹ Вернуться назад",
-            color = Color.White,
-            fontWeight = FontWeight.ExtraLight,
-            fontSize = 17.sp
-        )
-    }
+    val button = @Composable {
+        Button(
+            onClick = {navController.popBackStack()},
+            colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.Transparent)
+        ) {
+            Text(
+                text = "‹ Вернуться назад",
+                color = Color.White,
+                fontWeight = FontWeight.ExtraLight,
+                fontSize = 17.sp
+            )
+        }
     }
     Box(Modifier.fillMaxSize()) {
         Box {
@@ -94,7 +99,7 @@ fun PhoneNumberScreen() {
             Spacer(Modifier.height(15.dp))
             OutlinedTextField(
                 value = phone,
-                onValueChange = {phone = it},
+                onValueChange = { phone = it },
                 modifier = Modifier.border(
                     border = BorderStroke(
                         0.5.dp,
@@ -115,13 +120,19 @@ fun PhoneNumberScreen() {
                 colors = TextFieldDefaults.textFieldColors(
                     backgroundColor = Color("#181818".toColorInt()),
                     textColor = Color.White
-                    )
+                )
             )
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(all = 25.dp),
-                onClick = {},
+                onClick = {
+                    if (checkedState) {
+                        navController.navigate(Screen.NewUserRegistrationScreen.route)
+                    } else {
+                        navController.navigate(Screen.WelcomeBackScreen.route)
+                    }
+                },
                 shape = RoundedCornerShape(percent = 50),
                 colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
             )
@@ -129,9 +140,18 @@ fun PhoneNumberScreen() {
                 Text("Продолжить", fontSize = 16.sp)
             }
 
+            Checkbox(
+                checked = checkedState,
+                onCheckedChange = { checkedState = !checkedState },
+                enabled = true
+
+            )
+
         }
 
-        Box (modifier = Modifier.align(Alignment.TopStart).padding(top = 10.dp)){
+        Box(modifier = Modifier
+            .align(Alignment.TopStart)
+            .padding(top = 10.dp)) {
             button()
         }
     }
@@ -142,7 +162,7 @@ fun PhoneNumberScreen() {
 @Composable
 @Preview
 fun PreviewPhone() {
-    KeepLinkAppTheme { PhoneNumberScreen() }
+    KeepLinkAppTheme { PhoneNumberScreen(navController = rememberNavController()) }
 }
 
 class RussianPhoneVisualTransformation : VisualTransformation {

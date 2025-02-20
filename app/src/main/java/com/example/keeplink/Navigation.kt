@@ -13,8 +13,11 @@ import com.example.keeplink.presentation.ContactInfoScreen
 import com.example.keeplink.presentation.ContactsListScreen
 import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.GreetingScreen
+import com.example.keeplink.presentation.NewUserRegistrationScreen
+import com.example.keeplink.presentation.PhoneNumberScreen
+import com.example.keeplink.presentation.WelcomeBackScreen
+import com.example.keeplink.presentation.WelcomeScreen
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.mongodb.kbson.ObjectId
 
 @Composable
@@ -33,7 +36,24 @@ fun Navigation() {
         composable(route = Screen.AddContactScreen.route) {
             AddContactScreen(navController = navController)
         }
-        composable(route = Screen.ContactInfoScreen.route+"/{contactId}",
+        composable(route = Screen.WelcomeScreen.route) {
+            WelcomeScreen(navController)
+        }
+
+        composable(route = Screen.PhoneNumberScreen.route) {
+            PhoneNumberScreen(navController)
+        }
+
+        composable(route = Screen.WelcomeBackScreen.route) {
+            WelcomeBackScreen(navController)
+        }
+
+        composable(route = Screen.NewUserRegistrationScreen.route) {
+
+            NewUserRegistrationScreen(navController)
+        }
+
+        composable(route = Screen.ContactInfoScreen.route + "/{contactId}",
             arguments = listOf(
                 navArgument("contactId") {
                     type = NavType.StringType
@@ -42,10 +62,16 @@ fun Navigation() {
             )
         ) {
             val contactIdString = remember {
-            val contactIdString = it.arguments?.getString("contactId")
-            requireNotNull(contactIdString) { "ContactId can not be null, got ${it.arguments?.getString("ContactId")}" }
-            contactIdString
-        }
+                val contactIdString = it.arguments?.getString("contactId")
+                requireNotNull(contactIdString) {
+                    "ContactId can not be null, got ${
+                        it.arguments?.getString(
+                            "ContactId"
+                        )
+                    }"
+                }
+                contactIdString
+            }
 
             val contactObjectID = ObjectId(hexString = contactIdString)
 
@@ -62,7 +88,13 @@ fun Navigation() {
         ) {
             val contactIdString = remember {
                 val contactIdString = it.arguments?.getString("contactId")
-                requireNotNull(contactIdString) { "ContactId can not be null, got ${it.arguments?.getString("ContactId")}" }
+                requireNotNull(contactIdString) {
+                    "ContactId can not be null, got ${
+                        it.arguments?.getString(
+                            "ContactId"
+                        )
+                    }"
+                }
                 contactIdString
             }
 
