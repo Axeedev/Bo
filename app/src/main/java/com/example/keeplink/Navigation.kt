@@ -73,28 +73,14 @@ fun Navigation() {
             NewUserRegistrationScreen(navController, num)
         }
 
-        composable(route = Screen.ContactInfoScreen.route + "/{contactId}",
+        composable(route = Screen.ContactInfoScreen.route + "?contactIdHexString={contactIdHexString}",
             arguments = listOf(
-                navArgument("contactId") {
+                navArgument("contactIdHexString") {
                     type = NavType.StringType
                     nullable = false
                 }
             )
         ) {
-            val contactIdString = remember {
-                val contactIdString = it.arguments?.getString("contactId")
-                requireNotNull(contactIdString) {
-                    "ContactId can not be null, got ${
-                        it.arguments?.getString(
-                            "ContactId"
-                        )
-                    }"
-                }
-                contactIdString
-            }
-
-            val contactObjectID = ObjectId(hexString = contactIdString)
-
             ContactInfoScreen(navController = navController)
         }
         composable(
@@ -115,7 +101,7 @@ fun Navigation() {
         composable(
             route = Screen.AvatarCropScreen.route + "?avatarImageUri={avatarImageUri}",
             arguments = listOf(
-                navArgument("avatarImageURI") {
+                navArgument("avatarImageUri") {
                     type = NavType.StringType
                     nullable = false
                 },

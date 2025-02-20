@@ -43,6 +43,7 @@ import androidx.core.graphics.toColorInt
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
+import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 
 
@@ -130,7 +131,9 @@ fun WelcomeBackScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(all = 25.dp),
-                onClick = {},
+                onClick = {
+                    navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
+                },
                 shape = RoundedCornerShape(percent = 50),
                 colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
             )

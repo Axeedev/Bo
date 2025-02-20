@@ -62,9 +62,9 @@ import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 @Composable
 fun ContactsListScreen(
-    navController: NavController,
-    systemUiController: SystemUiController,
-    isSystemInDarkTheme: Boolean,
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
+    isSystemInDarkTheme: Boolean = false,
 ) {
     setSystemBarsColor(systemUiController, isSystemInDarkTheme)
 
@@ -148,11 +148,7 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
 @Composable
 fun ContactsListScreenPreview() {
     KeepLinkAppTheme {
-        ContactsListScreen(
-            rememberNavController(),
-            rememberSystemUiController(),
-            false
-        )
+        ContactsListScreen()
     }
 }
 

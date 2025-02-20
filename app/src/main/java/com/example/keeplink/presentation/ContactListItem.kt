@@ -3,6 +3,7 @@ package com.example.keeplink.presentation
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,9 +54,13 @@ fun ContactListItem(
 ) {
     Surface(
         color = Color.White,
-        modifier = modifier.fillMaxWidth()
-            .padding(all = 10.dp),
-        shape = RoundedCornerShape(percent = 20)
+        shape = RoundedCornerShape(percent = 20),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(all = 10.dp)
+            .clickable {
+                onContactInfoClicked()
+            }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
