@@ -9,6 +9,7 @@ import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -17,9 +18,20 @@ import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 @Composable
-fun GreetingScreen(navController: NavController) {
+fun GreetingScreen(
+    navController: NavController,
+    systemUiController: SystemUiController,
+    isSystemInDarkTheme: Boolean
+) {
+    systemUiController.setSystemBarsColor(
+        color = if (isSystemInDarkTheme) Color.Black else Color.White,
+        darkIcons = !isSystemInDarkTheme
+    )
+
     Scaffold(
         floatingActionButton = { FloatingActionButton(onClick = {
             navController.navigate(Screen.WelcomeScreen.route)
@@ -54,6 +66,10 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun GreetingScreenPreview() {
     KeepLinkAppTheme {
-        GreetingScreen(rememberNavController())
+        GreetingScreen(
+            rememberNavController(),
+            rememberSystemUiController(),
+            false
+        )
     }
 }

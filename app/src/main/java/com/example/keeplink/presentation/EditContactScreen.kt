@@ -1,12 +1,6 @@
 package com.example.keeplink.presentation
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
-import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
-import android.util.Log
+import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -14,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.content.MediaType.Companion.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +23,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ExposedDropdownMenuBox
 import androidx.compose.material.ExposedDropdownMenuDefaults
-import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
+import androidx.compose.material.OutlinedButton
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
@@ -44,10 +38,7 @@ import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,10 +48,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -68,17 +59,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import coil.compose.AsyncImage
-import coil.compose.AsyncImagePainter
-import coil.request.ImageRequest
-import com.canhub.cropper.CropImageContract
-import com.canhub.cropper.CropImageContractOptions
-import com.canhub.cropper.CropImageOptions
 import com.example.keeplink.R
+import com.example.keeplink.Screen
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -86,29 +73,29 @@ import com.example.keeplink.model.ProfessionUI
 import com.example.keeplink.model.SocialNetworkTypeUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.EditContactViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import org.mongodb.kbson.ObjectId
-import java.io.InputStream
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalEncodingApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun EditContactScreen(navController: NavController) {
-    val viewModel: EditContactViewModel = hiltViewModel()
-    val bitmap =  if(viewModel.photoPath.value != ""){
-        val decodedBytes = android.util.Base64.decode(viewModel.photoPath.value,0)
-        val decodedString = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
-        remember { mutableStateOf<Bitmap?>(decodedString) }
-    }
-    else remember { mutableStateOf<Bitmap?>(null) }
+fun EditContactScreen(
+    navController: NavController,
+    systemUiController: SystemUiController,
+    isSystemInDarkTheme: Boolean
+) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
 
-    val imageUri = remember { mutableStateOf<Uri?>(null) }
-    val context = LocalContext.current
+    val viewModel: EditContactViewModel = hiltViewModel()
+//    val bitmap =  if(viewModel.photoPath.value != ""){
+//        val decodedBytes = android.util.Base64.decode(viewModel.photoPath.value,0)
+//        val decodedString = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+//        remember { mutableStateOf<Bitmap?>(decodedString) }
+//    } else remember { mutableStateOf<Bitmap?>(null) }
+
+//    val imageUri = remember { mutableStateOf<Uri?>(null) }
+//    val context = LocalContext.current
 
 
     Scaffold(
@@ -123,6 +110,14 @@ fun EditContactScreen(navController: NavController) {
                 .padding(horizontal = 8.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            val context = LocalContext.current
+            val launcher = rememberLauncherForActivityResult(
+                ActivityResultContracts.PickVisualMedia()
+            ) { uri ->
+                if (uri != null) {
+                    navController.navigate(Screen.AvatarCropScreen.route + "?avatarImageUri=$uri")
+                }
+            }
             var deleteButtonClicked = false
 
             Row(
@@ -134,7 +129,9 @@ fun EditContactScreen(navController: NavController) {
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
-                    CancelTopBarButton(navController = navController)
+                    CancelTopBarButton {
+                        navController.popBackStack()
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -153,18 +150,9 @@ fun EditContactScreen(navController: NavController) {
                         .weight(0.3f),
                     contentAlignment = Alignment.Center
                 ) {
-                    var isClickable by remember { mutableStateOf(true) }
-                    TextButton(
-                        onClick = {
-                            if (isClickable) {
-                                isClickable = false
-                                viewModel.updateContactInDatabase()
-                                navController.popBackStack()
-                            }
-                        },
-
-                        ) {
-                        Text("Сохранить", color = Color("#00BFFF".toColorInt()))
+                    SaveButton {
+                        viewModel.updateContactInDatabase()
+                        navController.popBackStack()
                     }
                 }
             }
@@ -175,40 +163,39 @@ fun EditContactScreen(navController: NavController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                val imageCropLauncher =
-                    rememberLauncherForActivityResult(CropImageContract()) { result ->
-                        if (result.isSuccessful) {
-                            imageUri.value = result.uriContent
-                        } else {
-                            val msg = result.error?.toString() ?: "message from crop launcher"
-                            Log.d("EditContactScreen", msg)
-                        }
-                    }
+//                val imageCropLauncher =
+//                    rememberLauncherForActivityResult(CropImageContract()) { result ->
+//                        if (result.isSuccessful) {
+//                            imageUri.value = result.uriContent
+//                        } else {
+//                            val msg = result.error?.toString() ?: "message from crop launcher"
+//                            Log.d("EditContactScreen", msg)
+//                        }
+//                    }
 
-                imageUri.value?.let { image ->
-                    if (Build.VERSION.SDK_INT < 28) {
-                        bitmap.value = MediaStore.Images.Media.getBitmap(context.contentResolver, image)
-                    } else {
-                        val source = ImageDecoder.createSource(context.contentResolver, image)
-                        bitmap.value = ImageDecoder.decodeBitmap(source)
-                    }
-                }
-                val photoPickerLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.PickVisualMedia()
-                )
-                {
-                    val cropOption = CropImageContractOptions(uri = it, CropImageOptions())
-                    imageCropLauncher.launch(cropOption)
-                }
-                bitmap.value?.let {
-                    viewModel.updatePhotoPath(it.toString())
-                }
-
+//                imageUri.value?.let { image ->
+//                    if (Build.VERSION.SDK_INT < 28) {
+//                        bitmap.value = MediaStore.Images.Media.getBitmap(context.contentResolver, image)
+//                    } else {
+//                        val source = ImageDecoder.createSource(context.contentResolver, image)
+//                        bitmap.value = ImageDecoder.decodeBitmap(source)
+//                    }
+//                }
+//                val photoPickerLauncher = rememberLauncherForActivityResult(
+//                    contract = ActivityResultContracts.PickVisualMedia()
+//                ) {
+//                    val cropOption = CropImageContractOptions(uri = it, CropImageOptions())
+//                    imageCropLauncher.launch(cropOption)
+//                }
+//                bitmap.value?.let {
+//                    viewModel.updatePhotoPath(it.toString())
+//                }
 
 
-                if (bitmap.value != null && viewModel.photoPath.value != ""){
+
+//                if (bitmap.value != null && viewModel.photoPath.value != ""){
                     Image(
-                        bitmap = bitmap.value?.asImageBitmap()!!,
+                        painter = painterResource(R.drawable.ic_person),
                         modifier = Modifier
                             .size(50.dp)
                             .clip(shape = CircleShape),
@@ -217,14 +204,16 @@ fun EditContactScreen(navController: NavController) {
                         contentDescription = "Add photo from gallery"
                     )
                     Spacer(Modifier.size(10.dp))
-                }
+//                }
 
 
                 androidx.compose.material3.ExtendedFloatingActionButton(
                     onClick = {
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                        if (ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, android.Manifest.permission.READ_MEDIA_IMAGES)) {
+                            // Show rationale if needed
+                        } else {
+                            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
                     },
                     icon = { Icon(Icons.Filled.Add, "Add photo.") },
                     text = { androidx.compose.material3.Text(text = "Add photo") },
@@ -407,17 +396,19 @@ fun EditContactScreen(navController: NavController) {
 }
 
 @Composable
-fun CancelTopBarButton(navController: NavController) {
+fun CancelTopBarButton(
+    onClick: () -> Unit,
+) {
     var isClickable by remember { mutableStateOf(true) }
     TextButton(
         onClick = {
             if (isClickable) {
                 isClickable = false
-                navController.popBackStack()
+                onClick()
             }
         },
     ) {
-        Text("Закрыть", color = Color("#A9A9A9".toColorInt()))
+        Text("Отмена", color = Color("#A9A9A9".toColorInt()))
     }
 }
 
@@ -541,6 +532,11 @@ fun DeleteButtonPreview() {
 fun EditContactScreenPreview() {
     KeepLinkAppTheme {
         val navController = rememberNavController()
-        EditContactScreen(navController)
+        val systemUiController = rememberSystemUiController()
+        EditContactScreen(
+            navController,
+            systemUiController,
+            false
+        )
     }
 }

@@ -74,11 +74,12 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
+    implementation(libs.accompanist.systemuicontroller)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(project(":database"))
 
-    implementation(libs.android.image.cropper)
+    implementation(libs.imagecropview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

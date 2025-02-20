@@ -26,6 +26,7 @@ import io.realm.kotlin.ext.realmListOf
 import io.realm.kotlin.ext.toRealmList
 import io.realm.kotlin.types.RealmList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.mongodb.kbson.ObjectId
@@ -40,7 +41,6 @@ class EditContactViewModel @Inject constructor(
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
     val patronymic = mutableStateOf("")
-    val photoPath = mutableStateOf("")
     val placeOfMeetingUI: MutableState<PlaceOfMeetingUI> = mutableStateOf(PlaceOfMeetingUI())
     val numbers: MutableState<List<PhoneNumberUI>> = mutableStateOf(emptyList())
     val dates: MutableState<List<DateUI>> = mutableStateOf(emptyList())
@@ -56,7 +56,7 @@ class EditContactViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
-
+    private val _photoPath = savedStateHandle.getStateFlow<String?>("photoPath", null)
 
     init {
         viewModelScope.launch {
@@ -66,7 +66,6 @@ class EditContactViewModel @Inject constructor(
                     this@EditContactViewModel.name.value = foundContact.name ?: ""
                     this@EditContactViewModel.surname.value = foundContact.surname ?: ""
                     this@EditContactViewModel.patronymic.value = foundContact.patronymic ?: ""
-                    this@EditContactViewModel.photoPath.value = foundContact.photoPath ?: ""
                     this@EditContactViewModel.placeOfMeetingUI.value = foundContact.placeOfMeetingUI ?: PlaceOfMeetingUI()
                     this@EditContactViewModel.numbers.value = foundContact.numbers
                     this@EditContactViewModel.dates.value = foundContact.dateUIS
@@ -101,12 +100,6 @@ class EditContactViewModel @Inject constructor(
 
     fun updatePatronymic(patronymic: String) {
         this.patronymic.value = patronymic
-    }
-
-    fun updatePhotoPath(photoPath: String)
-    {
-        Log.d("EditContactViewModel", photoPath)
-        this.photoPath.value = photoPath
     }
 
     fun updatePlaceOfMeetingUI(placeOfMeetingUI: PlaceOfMeetingUI) {
@@ -178,7 +171,7 @@ class EditContactViewModel @Inject constructor(
                         name = this@EditContactViewModel.name.value
                         surname = this@EditContactViewModel.surname.value
                         patronymic = this@EditContactViewModel.patronymic.value
-                        photoPath = this@EditContactViewModel.photoPath.value
+                        photoPath = this@EditContactViewModel._photoPath.value ?: "none" // todo default image
                         placeOfMeeting = this@EditContactViewModel.placeOfMeetingUI.value.toRealmModel()
                         numbers = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                         dates = this@EditContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
