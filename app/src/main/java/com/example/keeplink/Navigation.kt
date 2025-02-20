@@ -15,7 +15,6 @@ import com.example.keeplink.presentation.ContactsListScreen
 import com.example.keeplink.presentation.EditContactScreen
 import com.example.keeplink.presentation.GreetingScreen
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
-import kotlinx.serialization.Serializable
 
 @Composable
 fun Navigation() {
@@ -50,16 +49,12 @@ fun Navigation() {
             )
         }
         composable(
-            route = Screen.EditContactScreen.route + "?contactIdHexString={contactIdHexString}&avatarImageURI={avatarImageURI}",
+            route = Screen.EditContactScreen.route + "?contactIdHexString={contactIdHexString}",
             arguments = listOf(
                 navArgument("contactIdHexString") {
                     type = NavType.StringType
                     nullable = false
                 },
-                navArgument("avatarImageURI") {
-                    type = NavType.StringType
-                    nullable = true
-                }
             )
         ) {
             EditContactScreen(
@@ -69,24 +64,12 @@ fun Navigation() {
             )
         }
         composable(
-            route = Screen.AvatarCropScreen.route +
-                    "?avatarImageUri={avatarImageUri}" +
-                    "&sourceScreen={sourceScreen}" +
-                    "&contactIdHexString={contactIdHexString}",
+            route = Screen.AvatarCropScreen.route + "?avatarImageUri={avatarImageUri}",
             arguments = listOf(
                 navArgument("avatarImageURI") {
                     type = NavType.StringType
                     nullable = false
                 },
-                navArgument("sourceScreen") {
-                    // name of screen in Screen enum from which user has navigated
-                    type = NavType.StringType
-                    nullable = false
-                },
-                navArgument("contactIdHexString") {
-                    type = NavType.StringType
-                    nullable = false
-                }
             )
         ) {
             AvatarCropScreen(
@@ -97,6 +80,3 @@ fun Navigation() {
         }
     }
 }
-
-@Serializable
-data class ObjectIdWrapper(val objectIdString: String)

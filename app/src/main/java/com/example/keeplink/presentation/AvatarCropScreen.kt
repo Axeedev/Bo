@@ -122,7 +122,11 @@ fun AvatarCropScreen(
                                 context = context,
                                 viewModel = viewModel
                             )
-                            navController.navigate("${viewModel.sourceScreen}?contactIdHexString={${viewModel.contactIdHexString}}&avatarImageURI={avatarImageURI}")
+                            navController.previousBackStackEntry?.savedStateHandle?.set(
+                                "photoPath",
+                                cachedBitmapUri
+                            )
+                            navController.popBackStack()
                         }
                     }
                 }

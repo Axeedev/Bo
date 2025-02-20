@@ -90,10 +90,7 @@ fun AddContactScreen(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            navController.navigate(Screen.AvatarCropScreen.route +
-                    "?avatarImageUri=$uri" +
-                    "&sourceScreen=${Screen.EditContactScreen}"
-            )
+            navController.navigate(Screen.AvatarCropScreen.route + "?avatarImageUri=$uri")
         }
     }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }

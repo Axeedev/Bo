@@ -115,11 +115,7 @@ fun EditContactScreen(
                 ActivityResultContracts.PickVisualMedia()
             ) { uri ->
                 if (uri != null) {
-                    navController.navigate(Screen.AvatarCropScreen.route +
-                            "?avatarImageUri=$uri" +
-                            "&sourceScreen=${Screen.EditContactScreen}" +
-                            "&contactIdHexString=${viewModel.contactIdHexString}"
-                    )
+                    navController.navigate(Screen.AvatarCropScreen.route + "?avatarImageUri=$uri")
                 }
             }
             var deleteButtonClicked = false
