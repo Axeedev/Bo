@@ -3,25 +3,22 @@ package com.example.keeplink
 import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.keeplink.presentation.AddContactScreen
-import com.example.keeplink.presentation.ContactInfoScreen
+import com.example.keeplink.presentation.contact.AddContactScreen
+import com.example.keeplink.presentation.contact.ContactInfoScreen
 import com.example.keeplink.presentation.AvatarCropScreen
-import com.example.keeplink.presentation.ContactsListScreen
-import com.example.keeplink.presentation.EditContactScreen
-import com.example.keeplink.presentation.GreetingScreen
+import com.example.keeplink.presentation.contact.ContactsListScreen
+import com.example.keeplink.presentation.contact.EditContactScreen
+import com.example.keeplink.presentation.auth.GreetingScreen
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
-import com.example.keeplink.presentation.NewUserRegistrationScreen
-import com.example.keeplink.presentation.PhoneNumberScreen
-import com.example.keeplink.presentation.WelcomeBackScreen
-import com.example.keeplink.presentation.WelcomeScreen
-import kotlinx.serialization.Serializable
-import org.mongodb.kbson.ObjectId
+import com.example.keeplink.presentation.auth.NewUserRegistrationScreen
+import com.example.keeplink.presentation.auth.PhoneNumberScreen
+import com.example.keeplink.presentation.auth.WelcomeBackScreen
+import com.example.keeplink.presentation.auth.WelcomeScreen
 
 @Composable
 fun Navigation() {

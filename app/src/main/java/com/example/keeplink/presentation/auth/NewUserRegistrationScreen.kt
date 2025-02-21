@@ -1,4 +1,4 @@
-package com.example.keeplink.presentation
+package com.example.keeplink.presentation.auth
 
 
 import androidx.compose.foundation.BorderStroke

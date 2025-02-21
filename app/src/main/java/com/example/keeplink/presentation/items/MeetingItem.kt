@@ -1,6 +1,5 @@
-package com.example.keeplink.presentation
+package com.example.keeplink.presentation.items
 
-import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
