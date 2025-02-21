@@ -223,17 +223,17 @@ fun EditContactScreen(
             EditMenuWithScrollStateSample()
             EditCreateField(
                 label = "Имя",
-                value = viewModel.name.value ?: "",
+                value = viewModel.name.value,
                 onValueChange = { viewModel.updateName(it) }
             )
             EditCreateField(
                 label = "Фамилия",
-                value = viewModel.surname.value ?: "",
+                value = viewModel.surname.value,
                 onValueChange = { viewModel.updateSurname(it) }
             )
             EditCreateField(
                 label = "Отчество",
-                value = viewModel.patronymic.value ?: "",
+                value = viewModel.patronymic.value,
                 onValueChange = { viewModel.updatePatronymic(it) }
             )
             Spacer(Modifier.padding(all = 5.dp))
@@ -244,7 +244,7 @@ fun EditContactScreen(
             )
             EditCreateField(
                 label = "Как узнать этого человека",
-                value = viewModel.appearance.value ?: "",
+                value = viewModel.appearance.value,
                 onValueChange = { viewModel.updateAppearance(it) }
             )
             Spacer(Modifier.padding(all = 5.dp))

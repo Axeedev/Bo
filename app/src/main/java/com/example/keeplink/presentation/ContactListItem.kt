@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,7 +49,6 @@ fun ContactListItem(
     name: String,
     surname: String,
     patronymic: String,
-    onEditContactClicked: () -> Unit,
     onContactInfoClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -82,9 +82,9 @@ fun ContactListItem(
 
             }
 
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start,
                 modifier = Modifier.fillMaxSize()
             ) {
                 val text = when {
@@ -105,60 +105,7 @@ fun ContactListItem(
                     fontFamily = fontFamily
                 )
 
-                Row(modifier = Modifier.padding(end = 6.dp)) {
-                    IconButton(
-                        onClick = {},
-                        modifier = Modifier
-                            .background(
-                                color = Color("#FAF0E6".toColorInt()),
-                                shape = RoundedCornerShape(percent = 25)
-                            )
-                            .size(35.dp)
-                            .padding(5.dp)
 
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.baseline_phone_24),
-                            contentDescription = "Call a contact"
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.padding(4.dp))
-
-                    IconButton(
-                        onClick = { onEditContactClicked() },
-                        modifier = Modifier
-                            .background(
-                                color = Color("#FAF0E6".toColorInt()),
-                                shape = RoundedCornerShape(percent = 25)
-                            )
-                            .size(35.dp)
-                            .padding(5.dp)
-
-                    ) {
-                        Icon(
-                            Icons.Outlined.Edit,
-                            contentDescription = "Edit contact"
-                        )
-                    }
-                    Spacer(modifier = Modifier.padding(4.dp))
-                    IconButton(
-                        onClick = { onContactInfoClicked() },
-                        modifier = Modifier
-                            .background(
-                                color = Color("#FAF0E6".toColorInt()),
-                                shape = RoundedCornerShape(percent = 25)
-                            )
-                            .size(35.dp)
-                            .padding(5.dp)
-
-                    ) {
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = "Info contact"
-                        )
-                    }
-                }
             }
         }
     }
@@ -173,9 +120,6 @@ fun ContactsListItemPreview() {
             "Ivan",
             "f",
             "f",
-            onEditContactClicked = {
-                Log.v("ContactListItem", "Edit icon clicked")
-            },
             onContactInfoClicked = {Log.d("ContactListItem", "Contact info clicked")}
         )
     }

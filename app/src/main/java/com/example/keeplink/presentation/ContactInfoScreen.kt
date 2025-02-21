@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation
 
 import android.media.Image
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -78,14 +79,22 @@ import com.example.keeplink.model.MeetingStatus
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
+import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.ContactInfoViewModel
 import com.example.keeplink.view_models.EditContactViewModel
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
-
 @Composable
-fun ContactInfoScreen(navController: NavController) {
-    val viewModel: EditContactViewModel = hiltViewModel()
+fun ContactInfoScreen(
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
+    isSystemInDarkTheme: Boolean = false,
+) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
+    val viewModel: ContactInfoViewModel = hiltViewModel()
     val context = LocalContext.current
     var isClickable by remember { mutableStateOf(true) }
     var selectedTab by remember { mutableStateOf("О контакте") }
@@ -147,7 +156,8 @@ fun ContactInfoScreen(navController: NavController) {
             actions = {
                 IconButton(
                     onClick = {
-                        navController.navigate(Screen.EditContactScreen.route)
+                        val contactIdHexString = viewModel.contactIdHexString
+                        navController.navigate("${Screen.EditContactScreen.route}?contactIdHexString=$contactIdHexString")
                     }
                 ) {
                     Icon(Icons.Filled.Edit, contentDescription = "edit")
@@ -164,7 +174,8 @@ fun ContactInfoScreen(navController: NavController) {
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_folder_light),
-                    modifier = Modifier.size(100.dp)
+                    modifier = Modifier
+                        .size(100.dp)
                         .padding(all = 10.dp)
                         .clip(shape = CircleShape),
                     contentDescription = "User's photo"
@@ -261,7 +272,7 @@ fun ContactInfoScreen(navController: NavController) {
                 "О контакте" -> ShowContactInfo(
                     contextOfMeeting = viewModel.contextOfMeeting.value,
                     appearance = viewModel.appearance.value,
-                    place = viewModel.placeOfMeetingUI.value.toString(),
+                    place = viewModel.placeOfMeetingUI.value.name.toString(),
                     date = viewModel.dates.value.toString(),
                     phoneNumber = if (numbers.isEmpty()) "Phone number" else numbers.toString(),//TODO переделать
                     socialNetwork = viewModel.socialNetworks.value.toString(),
@@ -506,6 +517,6 @@ fun ShowContactInfo(
 @Composable
 fun Preview() {
     KeepLinkAppTheme {
-        ContactInfoScreen(rememberNavController())
+        ContactInfoScreen()
     }
 }

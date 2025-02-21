@@ -37,7 +37,7 @@ class EditContactViewModel @Inject constructor(
     private val repository: MongoRepository,
     savedStateHandle: SavedStateHandle,
 ): ViewModel() {
-    val contactIdHexString: String? = savedStateHandle.get<String>("contactId")
+    val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
     val patronymic = mutableStateOf("")

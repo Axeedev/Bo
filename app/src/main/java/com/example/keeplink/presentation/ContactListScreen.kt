@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Scaffold
@@ -108,7 +110,14 @@ fun ContactsListScreen(
 @Composable
 fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
-        items(items = contacts) { contact ->
+        item {
+            Divider(
+                color = Color.Black.copy(alpha = 0.2f),
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
+
+        itemsIndexed(items = contacts) { index, contact ->
             if (contact._id == null) {
                 Log.e("ContactList", "Got contact with _id null")
             } else {
@@ -127,14 +136,11 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                             val contactIdHexString = contactId.toHexString()
                             navController.navigate("${Screen.ContactInfoScreen.route}?contactIdHexString=${contactIdHexString}")
                         }
-                    },
-                    onEditContactClicked = {
-                        val contactId = contact._id
-                        if (contactId != null) {
-                            val contactIdHexString = contactId.toHexString()
-                            navController.navigate("${Screen.EditContactScreen.route}?contactIdHexString=${contactIdHexString}")
-                        }
                     }
+                )
+                Divider(
+                    color = Color.Black.copy(alpha = 0.2f),
+                    modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
         }
