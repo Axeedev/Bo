@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,8 +48,8 @@ import com.example.keeplink.Screen
 
 @Composable
 fun PhoneNumberScreen(navController: NavController) {
-    var checkedState by remember { mutableStateOf(false) }
-    var phone by remember { mutableStateOf("") }
+    var checkedState by rememberSaveable { mutableStateOf(false) }
+    var phone by rememberSaveable { mutableStateOf("") }
 
     val button = @Composable {
         Button(
@@ -103,7 +104,7 @@ fun PhoneNumberScreen(navController: NavController) {
                     ),
                     shape = RoundedCornerShape(percent = 20)
                 ),
-//                visualTransformation = RussianPhoneVisualTransformation(),
+                visualTransformation = RussianVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 placeholder = {
                     Text(
@@ -161,7 +162,7 @@ fun PreviewPhone() {
     KeepLinkAppTheme { PhoneNumberScreen(navController = rememberNavController()) }
 }
 
-class RussianPhoneVisualTransformation : VisualTransformation {
+class RussianVisualTransformation : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {
         val trimmed = if (text.text.length >= 11) text.text.substring(0..10) else text.text
@@ -169,32 +170,33 @@ class RussianPhoneVisualTransformation : VisualTransformation {
         var out = if (trimmed.isNotEmpty()) "+7 (" else ""
 
         for (i in trimmed.indices) {
-            if (i == 1) out += "(" // После +7
-            if (i == 4) out += ") " // После кода региона
-            if (i == 7) out += "-" // После первой тройки цифр
-            if (i == 9) out += "-" // После второй двойки цифр
+            if (i == 3) out += ") "
+            if (i == 6) out += "-"
+            if (i == 8) out += "-"
             out += trimmed[i]
         }
         return TransformedText(AnnotatedString(out), phoneNumberOffsetTranslator)
     }
 
     private val phoneNumberOffsetTranslator = object : OffsetMapping {
+
         override fun originalToTransformed(offset: Int): Int =
             when (offset) {
-                0 -> offset + 3 // +7 (
-                in 1..3 -> offset + 4 // Код региона (XXX)
-                in 4..6 -> offset + 6 // XXX-
-                in 7..8 -> offset + 7 // XX-
-                else -> offset + 8
+                0 -> offset
+                in 1..3 -> offset + 3
+                in 4..6 -> offset + 4
+                in 7..8 -> offset + 5
+                in 9..10 -> offset + 6
+                else -> 0
             }
 
         override fun transformedToOriginal(offset: Int): Int =
             when (offset) {
-                in 0..3 -> 0 // +7 (
-                in 4..7 -> offset - 4 // Код региона
-                in 8..10 -> offset - 6 // XXX-
-                in 11..12 -> offset - 7 // XX-
+                in 0.. 3 -> 0 // В пределах "+7 ("
+                in 4 .. 6 -> offset - 4
+                in 7..8 -> offset-7
                 else -> offset - 8
             }
     }
 }
+

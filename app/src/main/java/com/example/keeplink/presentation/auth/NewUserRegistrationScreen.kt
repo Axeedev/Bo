@@ -97,7 +97,7 @@ fun NewUserRegistrationScreen(
             )
             Spacer(Modifier.height(15.dp))
             OutlinedTextField(
-                value = phone,
+                value = formatRussianPhoneNumber(num),
                 onValueChange = {phone = it},
                 modifier = Modifier.border(
                     border = BorderStroke(

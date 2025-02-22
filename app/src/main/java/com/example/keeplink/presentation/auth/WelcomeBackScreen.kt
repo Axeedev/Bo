@@ -86,7 +86,7 @@ fun WelcomeBackScreen(
             )
             Spacer(Modifier.height(15.dp))
             Text(
-                text = num,
+                text = formatRussianPhoneNumber(num),
                 color = Color("#B0B0B0".toColorInt()),
                 fontSize = 18.sp
             )
@@ -145,7 +145,12 @@ fun WelcomeBackScreen(
 
 
 }
+fun formatRussianPhoneNumber(phoneNumber: String): String {
+    val cleaned = phoneNumber.filter { it.isDigit() }
+    if (cleaned.length != 10) return phoneNumber
 
+    return "+7 (${cleaned.substring(0, 3)}) ${cleaned.substring(3, 6)} ${cleaned.substring(6, 8)}-${cleaned.substring(8, 10)}"
+}
 @Composable
 @Preview
 fun PreviewWelcomeBack() {
