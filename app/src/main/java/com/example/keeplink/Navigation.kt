@@ -3,6 +3,7 @@ package com.example.keeplink
 import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,31 +14,25 @@ import com.example.keeplink.presentation.contact.ContactInfoScreen
 import com.example.keeplink.presentation.AvatarCropScreen
 import com.example.keeplink.presentation.contact.ContactsListScreen
 import com.example.keeplink.presentation.contact.EditContactScreen
-import com.example.keeplink.presentation.auth.GreetingScreen
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.example.keeplink.presentation.auth.NewUserRegistrationScreen
 import com.example.keeplink.presentation.auth.PhoneNumberScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
+import com.example.keeplink.view_models.AuthViewModel
 
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
     val systemUiController = rememberSystemUiController()
     val isSystemInDarkTheme = isSystemInDarkTheme()
+    val authViewModel: AuthViewModel = hiltViewModel()
     Log.d("Navigation", "isSystemInDarkTheme: $isSystemInDarkTheme")
 
     NavHost(
         navController = navController,
         startDestination = Screen.WelcomeScreen.route
     ) {
-        composable(route = Screen.GreetingScreen.route) {
-            GreetingScreen(
-                navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
-            )
-        }
         composable(route = Screen.ContactsListScreen.route) {
             ContactsListScreen(
                 navController = navController,
@@ -53,21 +48,30 @@ fun Navigation() {
             )
         }
         composable(route = Screen.WelcomeScreen.route) {
-            WelcomeScreen(navController)
+            WelcomeScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
         }
-
         composable(route = Screen.PhoneNumberScreen.route) {
-            PhoneNumberScreen(navController)
+            PhoneNumberScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
         }
-
         composable(route = Screen.WelcomeBackScreen.route+"/{phone_number}" ) {
             val num = it.arguments?.getString("phone_number") ?: ""
-            WelcomeBackScreen(navController, num)
+            WelcomeBackScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
         }
 
-        composable(route = Screen.NewUserRegistrationScreen.route+ "/{phone_number}") {
-            val num = it.arguments?.getString("phone_number")?: ""
-            NewUserRegistrationScreen(navController, num)
+        composable(route = Screen.NewUserRegistrationScreen.route) {
+            NewUserRegistrationScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
         }
 
         composable(route = Screen.ContactInfoScreen.route + "?contactIdHexString={contactIdHexString}",

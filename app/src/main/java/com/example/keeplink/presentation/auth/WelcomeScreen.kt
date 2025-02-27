@@ -1,6 +1,8 @@
 package com.example.keeplink.presentation.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -22,28 +26,62 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
+import com.example.keeplink.view_models.AuthViewModel
 
 @Composable
-fun WelcomeScreen(navController: NavController) {
+fun WelcomeScreen(
+    navController: NavController,
+    viewModel: AuthViewModel
+) {
+    val context = LocalContext.current
+    LaunchedEffect(viewModel, context) {
+        viewModel.authResults.collect { result ->
+            when(result) {
+                is AuthResult.Authorized -> {
+                    navController.navigate(Screen.ContactsListScreen)
+                }
+                is AuthResult.Unauthorized -> {
+                    Toast.makeText(
+                        context,
+                        "You are not authorized",
+                        Toast.LENGTH_LONG
+                    ).show() // todo make some popup showing that unknown auth error occurred
+                }
+                is AuthResult.UnknownError -> {
+                    Toast.makeText(
+                        context,
+                        "An unknown auth error occurred",
+                        Toast.LENGTH_LONG
+                    ).show() // todo make some popup showing that unknown auth error occurred
+                }
+            }
+        }
+    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         Image(
             painter = painterResource(id = R.drawable.w_s),
             contentDescription = "Background Image",
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .height(700.dp)
                 .drawWithContent {
                     drawContent()
                     drawRect(
@@ -57,8 +95,7 @@ fun WelcomeScreen(navController: NavController) {
                         ),
                         blendMode = BlendMode.Darken
                     )
-                },
-            contentScale = ContentScale.Crop
+                }
         )
 
         Column(
@@ -82,16 +119,17 @@ fun WelcomeScreen(navController: NavController) {
                 color = Color("#B5B5B5".toColorInt()),
                 fontSize = 18.sp
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(30.dp))
             Button(
                 onClick = {navController.navigate(Screen.PhoneNumberScreen.route)},
-                colors = ButtonDefaults.buttonColors(backgroundColor = Color("#1C1C1C".toColorInt())),
+                colors = ButtonDefaults.buttonColors(backgroundColor = Color("#363636".toColorInt())),
                 shape = RoundedCornerShape(percent = 50),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 30.dp, end = 30.dp)
+                    .height(50.dp)
             ) { Text("Продолжить с номером телефона", color = Color.White) }
-            Spacer(Modifier.height(15.dp))
+            Spacer(Modifier.height(50.dp))
             Row (Modifier.fillMaxWidth()){
                 Button(
                     onClick = {},
@@ -124,6 +162,6 @@ fun WelcomeScreen(navController: NavController) {
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview2() {
-    KeepLinkAppTheme { WelcomeScreen(rememberNavController()) }
+    KeepLinkAppTheme { WelcomeScreen(rememberNavController(), hiltViewModel()) }
 
 }

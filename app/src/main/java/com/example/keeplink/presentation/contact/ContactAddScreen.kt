@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
+import coil.compose.rememberImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.model.DateUI
@@ -68,6 +70,7 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.AddContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import java.io.File
 
 @Composable
 fun AddContactScreen(
@@ -87,12 +90,15 @@ fun AddContactScreen(
         }
     }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = { it ->
-            selectedImageUri = it
-        }
-    )
+//    val avatarPath by viewModel.photoPath.collectAsState()
+
+    // Отображение аватарки, если она есть
+//    if (avatarPath != null) {
+//        Image(
+//            painter = rememberImagePainter(data = File(avatarPath)),
+//            contentDescription = "User Avatar"
+//        )
+//    }
 
     Scaffold(
         modifier = Modifier

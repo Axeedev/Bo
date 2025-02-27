@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,14 +13,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,125 +46,163 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.AuthResult
+import com.example.keeplink.util.AuthUiEvent
+import com.example.keeplink.view_models.AuthViewModel
 
 
 @Composable
-fun PhoneNumberScreen(navController: NavController) {
+fun PhoneNumberScreen(
+    navController: NavController = rememberNavController(),
+    viewModel: AuthViewModel = hiltViewModel()
+) {
     var checkedState by remember { mutableStateOf(false) }
     var phone by remember { mutableStateOf("") }
 
-    val button = @Composable {
-        Button(
-            onClick = {navController.popBackStack()},
-            colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.Transparent)
+    Scaffold(modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .systemBarsPadding()
+    ) { innerPadding ->
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
         ) {
-            Text(
-                text = "‹ Вернуться назад",
-                color = Color.White,
-                fontWeight = FontWeight.ExtraLight,
-                fontSize = 17.sp
-            )
-        }
-    }
-    Box(Modifier.fillMaxSize()) {
-        Box {
-            button()
-        }
+            LaunchedEffect(Unit) {
+                viewModel.userCheckResults.collect { result ->
+                    when (result) {
+                        true -> {
+                            navController.navigate(Screen.WELCOME_BACK_SCREEN_ROUTE)
+                        }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Image(
-                painter = painterResource(R.drawable.icon_app),
-                contentDescription = "App icon"
-            )
-            Spacer(Modifier.height(5.dp))
-            Text(
-                text = "FlowLink",
-                color = Color.White,
-                fontSize = 40.sp
-            )
-            Spacer(Modifier.height(15.dp))
-            Text(
-                text = "Введите ваш номер телефона",
-                color = Color("#B0B0B0".toColorInt()),
-                fontSize = 18.sp
-            )
-            Spacer(Modifier.height(15.dp))
-            OutlinedTextField(
-                value = phone,
-                onValueChange = { phone = it },
-                modifier = Modifier.border(
-                    border = BorderStroke(
-                        0.5.dp,
-                        color = Color.White
-                    ),
-                    shape = RoundedCornerShape(percent = 20)
-                ),
-//                visualTransformation = RussianPhoneVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                placeholder = {
-                    Text(
-                        text = "+_(___) ___ - __ - __",
-                        fontSize = 20.sp,
-                        color = Color("#3A3A3A".toColorInt())
-                    )
-                },
-                singleLine = true,
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color("#181818".toColorInt()),
-                    textColor = Color.White
-                )
-            )
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 25.dp),
-                onClick = {
-                    if (checkedState) {
-                        navController.navigate(Screen.NewUserRegistrationScreen.route + "/$phone")
-                    } else {
-                        navController.navigate(Screen.WelcomeBackScreen.route + "/$phone")
+                        false -> {
+                            navController.navigate(Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE)
+                        }
                     }
-                },
-                shape = RoundedCornerShape(percent = 50),
-                colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
-            )
-            {
-                Text("Продолжить", fontSize = 16.sp)
+                }
+            }
+            if (viewModel.state.isLoading) {
+                CircularProgressIndicator()
             }
 
-            Checkbox(
-                checked = checkedState,
-                onCheckedChange = { checkedState = !checkedState },
-                enabled = true
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
-            )
+                Image(
+                    painter = painterResource(R.drawable.icon_app),
+                    contentDescription = "App icon"
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = "FlowLink",
+                    color = Color.White,
+                    fontSize = 40.sp
+                )
+                Spacer(Modifier.height(15.dp))
+                Text(
+                    text = "Введите ваш номер телефона",
+                    color = Color("#B0B0B0".toColorInt()),
+                    fontSize = 18.sp
+                )
+                Spacer(Modifier.height(15.dp))
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = {
+                        phone = it
+                        viewModel.state = viewModel.state.copy(phoneNumber = it)
+                    },
+                    modifier = Modifier.border(
+                        border = BorderStroke(
+                            0.5.dp,
+                            color = Color.White
+                        ),
+                        shape = RoundedCornerShape(percent = 20)
+                    ),
+//                visualTransformation = RussianPhoneVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    placeholder = {
+                        Text(
+                            text = "+_(___) ___ - __ - __",
+                            fontSize = 20.sp,
+                            color = Color("#3A3A3A".toColorInt())
+                        )
+                    },
+                    singleLine = true,
+                    colors = TextFieldDefaults.textFieldColors(
+                        backgroundColor = Color("#181818".toColorInt()),
+                        textColor = Color.White
+                    )
+                )
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(all = 25.dp),
+                    onClick = {
+                        viewModel.onEvent(AuthUiEvent.CheckPhoneNumber)
+                        if (checkedState) {
+                            navController.navigate(Screen.NewUserRegistrationScreen.route + "/$phone")
+                        } else {
+                            navController.navigate(Screen.WelcomeBackScreen.route + "/$phone")
+                        }
+                    },
+                    shape = RoundedCornerShape(percent = 50),
+                    colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
+                ) {
+                    Text("Продолжить", fontSize = 16.sp)
+                }
 
-        }
+                Checkbox(
+                    checked = checkedState,
+                    onCheckedChange = { checkedState = !checkedState },
+                    enabled = true
 
-        Box(modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(top = 10.dp)) {
-            button()
+                )
+
+            }
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 10.dp)
+            ) {
+                BackButton(navController)
+            }
         }
     }
-
-
 }
 
 @Composable
-@Preview
+fun BackButton(
+    navController: NavController,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = { navController.popBackStack() },
+        colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.Transparent)
+    ) {
+        Text(
+            text = "‹ Вернуться назад",
+            color = Color.White,
+            fontWeight = FontWeight.ExtraLight,
+            fontSize = 17.sp
+        )
+    }
+}
+
+@Composable
+@Preview(showSystemUi = true)
 fun PreviewPhone() {
-    KeepLinkAppTheme { PhoneNumberScreen(navController = rememberNavController()) }
+    val viewModel: AuthViewModel = hiltViewModel()
+    PhoneNumberScreen()
 }
 
 class RussianPhoneVisualTransformation : VisualTransformation {

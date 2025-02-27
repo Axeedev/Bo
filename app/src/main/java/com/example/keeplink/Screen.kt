@@ -2,7 +2,6 @@ package com.example.keeplink
 
 sealed class Screen(val route: String) {
     data object AvatarCropScreen : Screen(AVATAR_CROP_SCREEN_ROUTE)
-    data object GreetingScreen : Screen(GREETING_SCREEN_ROUTE)
     data object ContactsListScreen : Screen(CONTACTS_LIST_SCREEN_ROUTE)
     data object AddContactScreen : Screen(ADD_CONTACT_SCREEN_ROUTE)
     data object EditContactScreen : Screen(EDIT_CONTACT_SCREEN_ROUTE)
@@ -12,8 +11,7 @@ sealed class Screen(val route: String) {
     data object WelcomeBackScreen : Screen(WELCOME_BACK_SCREEN_ROUTE)
     data object NewUserRegistrationScreen : Screen(NEW_USER_REGISTRATION_SCREEN_ROUTE)
 
-    companion object{
-        const val GREETING_SCREEN_ROUTE = "greeting_screen"
+    companion object {
         const val CONTACTS_LIST_SCREEN_ROUTE = "contacts_list_screen"
         const val ADD_CONTACT_SCREEN_ROUTE = "add_contact_screen"
         const val EDIT_CONTACT_SCREEN_ROUTE = "edit_contact_screen"
