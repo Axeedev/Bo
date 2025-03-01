@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.auth
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
@@ -77,10 +79,14 @@ fun PhoneNumberScreen(
                     when (result) {
                         true -> {
                             navController.navigate(Screen.WELCOME_BACK_SCREEN_ROUTE)
+                            Log.d("PhoneNumberScreen", "Exists: true")
                         }
-
                         false -> {
                             navController.navigate(Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE)
+                            Log.d("PhoneNumberScreen", "Exists: false")
+                        }
+                        null -> {
+
                         }
                     }
                 }
@@ -148,11 +154,6 @@ fun PhoneNumberScreen(
                         .padding(all = 25.dp),
                     onClick = {
                         viewModel.onEvent(AuthUiEvent.CheckPhoneNumber)
-                        if (checkedState) {
-                            navController.navigate(Screen.NewUserRegistrationScreen.route + "/$phone")
-                        } else {
-                            navController.navigate(Screen.WelcomeBackScreen.route + "/$phone")
-                        }
                     },
                     shape = RoundedCornerShape(percent = 50),
                     colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)

@@ -31,50 +31,49 @@ fun Navigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.WelcomeScreen.route
+        startDestination = Screen.WELCOME_SCREEN_ROUTE
     ) {
-        composable(route = Screen.ContactsListScreen.route) {
+        composable(route = Screen.CONTACTS_LIST_SCREEN_ROUTE) {
             ContactsListScreen(
                 navController = navController,
                 systemUiController = systemUiController,
                 isSystemInDarkTheme = isSystemInDarkTheme
             )
         }
-        composable(route = Screen.AddContactScreen.route) {
+        composable(route = Screen.ADD_CONTACT_SCREEN_ROUTE) {
             AddContactScreen(
                 navController = navController,
                 systemUiController = systemUiController,
                 isSystemInDarkTheme = isSystemInDarkTheme
             )
         }
-        composable(route = Screen.WelcomeScreen.route) {
+        composable(route = Screen.WELCOME_SCREEN_ROUTE) {
             WelcomeScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
-        composable(route = Screen.PhoneNumberScreen.route) {
+        composable(route = Screen.PHONE_NUMBER_SCREEN_ROUTE) {
             PhoneNumberScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
-        composable(route = Screen.WelcomeBackScreen.route+"/{phone_number}" ) {
-            val num = it.arguments?.getString("phone_number") ?: ""
+        composable(route = Screen.WELCOME_BACK_SCREEN_ROUTE) {
             WelcomeBackScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
 
-        composable(route = Screen.NewUserRegistrationScreen.route) {
+        composable(route = Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE) {
             NewUserRegistrationScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
 
-        composable(route = Screen.ContactInfoScreen.route + "?contactIdHexString={contactIdHexString}",
+        composable(route = Screen.CONTACT_INFO_SCREEN_ROUTE + "?contactIdHexString={contactIdHexString}",
             arguments = listOf(
                 navArgument("contactIdHexString") {
                     type = NavType.StringType
@@ -85,7 +84,7 @@ fun Navigation() {
             ContactInfoScreen(navController = navController)
         }
         composable(
-            route = Screen.EditContactScreen.route + "?contactIdHexString={contactIdHexString}",
+            route = Screen.EDIT_CONTACT_SCREEN_ROUTE + "?contactIdHexString={contactIdHexString}",
             arguments = listOf(
                 navArgument("contactIdHexString") {
                     type = NavType.StringType
@@ -100,7 +99,7 @@ fun Navigation() {
             )
         }
         composable(
-            route = Screen.AvatarCropScreen.route + "?avatarImageUri={avatarImageUri}",
+            route = Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri={avatarImageUri}",
             arguments = listOf(
                 navArgument("avatarImageUri") {
                     type = NavType.StringType

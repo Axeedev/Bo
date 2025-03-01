@@ -147,7 +147,7 @@ fun ContactInfoScreen(
                 IconButton(
                     onClick = {
                         val contactIdHexString = viewModel.contactIdHexString
-                        navController.navigate("${Screen.EditContactScreen.route}?contactIdHexString=$contactIdHexString")
+                        navController.navigate("${Screen.EDIT_CONTACT_SCREEN_ROUTE}?contactIdHexString=$contactIdHexString")
                     }
                 ) {
                     Icon(Icons.Filled.Edit, contentDescription = "edit")
@@ -240,8 +240,6 @@ fun ContactInfoScreen(
                     timestamp = Instant.now()
                     status = MeetingStatus.OVER
                 },
-
-
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
@@ -258,6 +256,7 @@ fun ContactInfoScreen(
                     status = MeetingStatus.PLANNED
                 }
             )
+            Spacer(modifier = Modifier.padding(vertical = 10.dp))
             when (selectedTab) {
                 "О контакте" -> ShowContactInfo(
                     contextOfMeeting = viewModel.contextOfMeeting.value,
@@ -275,7 +274,6 @@ fun ContactInfoScreen(
                     notes = viewModel.otherNotes.value
                 )
                 "Встречи" -> ShowMeetingList(meetingList, modifier = Modifier.fillMaxSize())
-
             }
         }
 
@@ -318,28 +316,11 @@ fun ShowMeetingList(
 ) {
     Column(
         modifier = modifier
-    )
-    {
+    ) {
         meetings.forEach {
             MeetingItem(meeting = it)
         }
     }
-
-
-
-
-
-
-//    LazyColumn(
-//        modifier = modifier
-//    ) {
-//        items(items = meetings) { meeting ->
-//            MeetingItem(
-//                meeting = meeting
-//            )
-//
-//        }
-//    }
 }
 
 @Composable
@@ -360,20 +341,18 @@ fun ShowContactInfo(
 ) {
 
     Surface(
+        elevation = 1.dp,
         modifier = Modifier.padding(all = 10.dp),
         shape = RoundedCornerShape(percent = 10),
-        color = Color("#F5FFFA".toColorInt())
-    )
-    {
+        color = Color("#FFFFFF".toColorInt())
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-
                 .padding(all = 10.dp)
-        )
-        {
+        ) {
             Text(
-                text = "О контакте Name",
+                text = "О контакте",
                 fontFamily = fontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 18.sp,
@@ -411,13 +390,14 @@ fun ShowContactInfo(
     }
     Surface(
         modifier = Modifier.padding(all = 10.dp),
-        shape = RoundedCornerShape(percent = 10)
+        shape = RoundedCornerShape(percent = 10),
+        elevation = 1.dp,
+        color = Color("#FFFFFF".toColorInt())
     )
     {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-
                 .padding(all = 10.dp)
         )
         {
@@ -463,7 +443,9 @@ fun ShowContactInfo(
     }
     Surface(
         modifier = Modifier.padding(all = 10.dp),
-        shape = RoundedCornerShape(percent = 10)
+        shape = RoundedCornerShape(percent = 10),
+        elevation = 1.dp,
+        color = Color("#FFFFFF".toColorInt())
     )
     {
         Column(

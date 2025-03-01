@@ -116,7 +116,7 @@ fun EditContactScreen(
                 ActivityResultContracts.PickVisualMedia()
             ) { uri ->
                 if (uri != null) {
-                    navController.navigate(Screen.AvatarCropScreen.route + "?avatarImageUri=$uri")
+                    navController.navigate(Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri=$uri")
                 }
             }
             var deleteButtonClicked = false
@@ -373,7 +373,10 @@ fun EditContactScreen(
                     if (!deleteButtonClicked) {
                         deleteButtonClicked = true
                         if (viewModel.deleteContact()) {
-                            navController.popBackStack()
+                            navController.popBackStack(
+                                route = Screen.CONTACTS_LIST_SCREEN_ROUTE,
+                                inclusive = false
+                            )
                             Toast.makeText(
                                 context,
                                 "Successfully deleted a contact",

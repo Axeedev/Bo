@@ -53,7 +53,7 @@ fun WelcomeScreen(
         viewModel.authResults.collect { result ->
             when(result) {
                 is AuthResult.Authorized -> {
-                    navController.navigate(Screen.ContactsListScreen)
+                    navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
                 }
                 is AuthResult.Unauthorized -> {
                     Toast.makeText(
@@ -121,7 +121,7 @@ fun WelcomeScreen(
             )
             Spacer(Modifier.height(30.dp))
             Button(
-                onClick = {navController.navigate(Screen.PhoneNumberScreen.route)},
+                onClick = {navController.navigate(Screen.PHONE_NUMBER_SCREEN_ROUTE)},
                 colors = ButtonDefaults.buttonColors(backgroundColor = Color("#363636".toColorInt())),
                 shape = RoundedCornerShape(percent = 50),
                 modifier = Modifier

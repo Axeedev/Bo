@@ -26,6 +26,8 @@ import androidx.core.graphics.toColorInt
 import com.example.keeplink.model.MeetingStatus
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.ui.theme.purple
+import com.example.keeplink.ui.theme.purpleDark
 import java.time.Instant
 
 
@@ -45,8 +47,8 @@ fun MeetingItem(
             .fillMaxWidth(),
         elevation = 4.dp,
         shape = RoundedCornerShape(percent = 20),
-        border = BorderStroke(0.5.dp, Color.Black),
-        color = Color("#F5FFFA".toColorInt())
+//        border = BorderStroke(0.1.dp, Color.Black),
+        color = Color("#FFFFFF".toColorInt())
 
     )
     {
@@ -67,10 +69,10 @@ fun MeetingItem(
         }
         val textColor = when(meeting.status) {
             MeetingStatus.OVER -> {
-                Color("#BC8F8F".toColorInt())
+                Color("#a7a7a7".toColorInt())
             }
             MeetingStatus.PLANNED -> {
-                Color("#BA55D3".toColorInt())
+                purpleDark
             }
             MeetingStatus.JUST_NOW -> {
                 Color("#32CD32".toColorInt())

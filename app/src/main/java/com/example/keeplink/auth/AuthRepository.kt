@@ -4,7 +4,7 @@ interface AuthRepository {
     suspend fun signUp(
         phoneNumber: String,
         password: String,
-        userName: String
+        username: String
     ): AuthResult<Unit>
 
     suspend fun signIn(

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.util.AuthUiEvent
 import com.example.keeplink.view_models.AuthViewModel
 
 
@@ -178,7 +178,10 @@ fun NewUserRegistrationScreen(
                 Spacer(Modifier.height(20.dp))
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = {
+                        viewModel.state = viewModel.state.copy(signUpUsername = it)
+                        name = it
+                    },
                     modifier = Modifier.border(
                         border = BorderStroke(
                             0.5.dp,
@@ -207,6 +210,7 @@ fun NewUserRegistrationScreen(
                         .fillMaxWidth()
                         .padding(all = 25.dp),
                     onClick = {
+                        viewModel.onEvent(AuthUiEvent.SignUp)
                         navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
                     },
                     shape = RoundedCornerShape(percent = 50),

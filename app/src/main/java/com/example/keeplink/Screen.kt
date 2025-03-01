@@ -1,15 +1,15 @@
 package com.example.keeplink
 
 sealed class Screen(val route: String) {
-    data object AvatarCropScreen : Screen(AVATAR_CROP_SCREEN_ROUTE)
-    data object ContactsListScreen : Screen(CONTACTS_LIST_SCREEN_ROUTE)
-    data object AddContactScreen : Screen(ADD_CONTACT_SCREEN_ROUTE)
-    data object EditContactScreen : Screen(EDIT_CONTACT_SCREEN_ROUTE)
-    data object ContactInfoScreen : Screen(CONTACT_INFO_SCREEN_ROUTE)
-    data object WelcomeScreen : Screen(WELCOME_SCREEN_ROUTE)
-    data object PhoneNumberScreen : Screen(PHONE_NUMBER_SCREEN_ROUTE)
-    data object WelcomeBackScreen : Screen(WELCOME_BACK_SCREEN_ROUTE)
-    data object NewUserRegistrationScreen : Screen(NEW_USER_REGISTRATION_SCREEN_ROUTE)
+    private data object AvatarCropScreen : Screen(AVATAR_CROP_SCREEN_ROUTE)
+    private data object ContactsListScreen : Screen(CONTACTS_LIST_SCREEN_ROUTE)
+    private data object AddContactScreen : Screen(ADD_CONTACT_SCREEN_ROUTE)
+    private data object EditContactScreen : Screen(EDIT_CONTACT_SCREEN_ROUTE)
+    private data object ContactInfoScreen : Screen(CONTACT_INFO_SCREEN_ROUTE)
+    private data object WelcomeScreen : Screen(WELCOME_SCREEN_ROUTE)
+    private data object PhoneNumberScreen : Screen(PHONE_NUMBER_SCREEN_ROUTE)
+    private data object WelcomeBackScreen : Screen(WELCOME_BACK_SCREEN_ROUTE)
+    private data object NewUserRegistrationScreen : Screen(NEW_USER_REGISTRATION_SCREEN_ROUTE)
 
     companion object {
         const val CONTACTS_LIST_SCREEN_ROUTE = "contacts_list_screen"

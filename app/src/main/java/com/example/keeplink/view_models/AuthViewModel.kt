@@ -25,7 +25,7 @@ class AuthViewModel @Inject constructor(
     private val resultChannel = Channel<AuthResult<Unit>>()
     val authResults = resultChannel.receiveAsFlow()
 
-    private val isUserRegisteredChannel = Channel<Boolean>()
+    private val isUserRegisteredChannel = Channel<Boolean?>()
     val userCheckResults = isUserRegisteredChannel.receiveAsFlow()
 
     init {
@@ -46,8 +46,8 @@ class AuthViewModel @Inject constructor(
             is AuthUiEvent.SignUpPasswordChanged -> {
                 state = state.copy(signUpPassword = event.value)
             }
-            is AuthUiEvent.SignUpUserNameChanged -> {
-                state = state.copy(signUpUserName = event.value)
+            is AuthUiEvent.SignUpUsernameChanged -> {
+                state = state.copy(signUpUsername = event.value)
             }
             is AuthUiEvent.SignUp -> {
                 signUp()
@@ -61,10 +61,11 @@ class AuthViewModel @Inject constructor(
     private fun signUp() {
         viewModelScope.launch {
             state = state.copy(isLoading = true)
+            Log.d("AuthViewModel", "Sign UP called")
             val result = repository.signUp(
                 phoneNumber = state.phoneNumber,
                 password = state.signUpPassword,
-                userName = state.signUpUserName
+                username = state.signUpUsername
             )
             resultChannel.send(result)
             state = state.copy(isLoading = false)

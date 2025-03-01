@@ -43,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.util.AuthUiEvent
 import com.example.keeplink.view_models.AuthViewModel
 
 
@@ -124,6 +125,7 @@ fun WelcomeBackScreen(
                         .fillMaxWidth()
                         .padding(all = 25.dp),
                     onClick = {
+                        viewModel.onEvent(AuthUiEvent.SignIn)
                         navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
                     },
                     shape = RoundedCornerShape(percent = 50),

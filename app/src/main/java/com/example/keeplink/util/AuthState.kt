@@ -4,6 +4,6 @@ data class AuthState(
     val isLoading: Boolean = false,
     val phoneNumber: String = "",
     val signUpPassword: String = "",
-    val signUpUserName: String = "",
+    val signUpUsername: String = "",
     val signInPassword: String = "",
 )

@@ -128,11 +128,11 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
                         val contactId = contact._id
                         Log.d(
                             "ContactInfoScreen",
-                            "Passed route ${Screen.ContactInfoScreen.route} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
+                            "Passed route ${Screen.CONTACT_INFO_SCREEN_ROUTE} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
                         )
                         if (contactId != null) {
                             val contactIdHexString = contactId.toHexString()
-                            navController.navigate("${Screen.ContactInfoScreen.route}?contactIdHexString=${contactIdHexString}")
+                            navController.navigate("${Screen.CONTACT_INFO_SCREEN_ROUTE}?contactIdHexString=${contactIdHexString}")
                         }
                     }
                 )
@@ -249,7 +249,7 @@ fun MenuRolesContactsList(){
 @Composable
 fun Fab(navController: NavController){
     SmallFloatingActionButton(
-        onClick = { navController.navigate(Screen.AddContactScreen.route) }
+        onClick = { navController.navigate(Screen.ADD_CONTACT_SCREEN_ROUTE) }
     ) {
         Icon(Icons.Filled.Add, contentDescription = "Add contact")
     }
