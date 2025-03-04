@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.contact
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.Button
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -44,12 +46,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.TokensKeys
+import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.presentation.items.ContactListItem
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
@@ -70,6 +75,11 @@ fun ContactsListScreen(
 
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
+
+    val context = LocalContext.current
+    val sharedPreferences = remember {
+        context.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
+    }
 
     Scaffold(
         modifier = Modifier
@@ -92,6 +102,23 @@ fun ContactsListScreen(
     ) { innerPadding ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MenuRolesContactsList()
+            Button(
+                onClick = {
+                    sharedPreferences.edit()
+                        .remove(TokensKeys.KEY_ACCESS_TOKEN)
+                        .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
+                        .remove(TokensKeys.KEY_REFRESH_TOKEN)
+                        .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
+                        .apply()
+                    navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
+                        popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                            inclusive = true
+                        }
+                    }
+                }
+            ) {
+                Text("Logout")
+            }
             SearchBarContact()
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
             ContactsList(
@@ -151,9 +178,7 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
 )
 @Composable
 fun ContactsListScreenPreview() {
-    KeepLinkAppTheme {
-        ContactsListScreen()
-    }
+    ContactsListScreen()
 }
 
 @Composable

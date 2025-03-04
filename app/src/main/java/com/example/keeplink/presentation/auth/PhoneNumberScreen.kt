@@ -1,7 +1,6 @@
 package com.example.keeplink.presentation.auth
 
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,13 +13,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
+import androidx.compose.material.Surface
 import androidx.compose.material.TextFieldDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SignalWifiConnectedNoInternet4
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,9 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
@@ -43,17 +53,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.example.keeplink.R
-import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
-import com.example.keeplink.auth.AuthResult
+import com.example.keeplink.auth.IsUserRegisteredResult
 import com.example.keeplink.util.AuthUiEvent
+import com.example.keeplink.util.isInternetAvailable
 import com.example.keeplink.view_models.AuthViewModel
 
 
@@ -62,13 +73,23 @@ fun PhoneNumberScreen(
     navController: NavController = rememberNavController(),
     viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var checkedState by remember { mutableStateOf(false) }
     var phone by remember { mutableStateOf("") }
+    var backgroundAlpha by remember { mutableStateOf(1.0f) }
+    var showNoInternetDialog by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+
+    if (showNoInternetDialog) {
+        NoInternetDialog(
+            onDismiss = { showNoInternetDialog = false }
+        )
+    }
 
     Scaffold(modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .systemBarsPadding()
+        .fillMaxSize()
+        .background(Color.Black)
+        .alpha(backgroundAlpha)
+        .systemBarsPadding()
     ) { innerPadding ->
         Box(modifier = Modifier
             .fillMaxSize()
@@ -77,22 +98,24 @@ fun PhoneNumberScreen(
             LaunchedEffect(Unit) {
                 viewModel.userCheckResults.collect { result ->
                     when (result) {
-                        true -> {
+                        is IsUserRegisteredResult.IsRegistered -> {
                             navController.navigate(Screen.WELCOME_BACK_SCREEN_ROUTE)
+                            errorMessage = null
                             Log.d("PhoneNumberScreen", "Exists: true")
                         }
-                        false -> {
+                        is IsUserRegisteredResult.IsNotRegistered -> {
                             navController.navigate(Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE)
+                            errorMessage = null
                             Log.d("PhoneNumberScreen", "Exists: false")
                         }
+                        is IsUserRegisteredResult.UnknownError -> {
+                            errorMessage = "Ошибка при подключении к серверу. Повторите попытку позже."
+                        }
                         null -> {
-
+                            errorMessage = null
                         }
                     }
                 }
-            }
-            if (viewModel.state.isLoading) {
-                CircularProgressIndicator()
             }
 
             Column(
@@ -102,7 +125,6 @@ fun PhoneNumberScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Image(
                     painter = painterResource(R.drawable.icon_app),
                     contentDescription = "App icon"
@@ -148,26 +170,32 @@ fun PhoneNumberScreen(
                         textColor = Color.White
                     )
                 )
+
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage!!,
+                        color = Color.Red,
+                        modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
+                    )
+                    Spacer(Modifier.padding(bottom = 10.dp))
+                } else {
+                    Spacer(Modifier.padding(bottom = 25.dp))
+                }
+
                 Button(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(all = 25.dp),
+                    modifier = Modifier.fillMaxWidth().padding(0.dp),
                     onClick = {
-                        viewModel.onEvent(AuthUiEvent.CheckPhoneNumber)
+                        if (!isInternetAvailable(context)) {
+                            showNoInternetDialog = true
+                        } else {
+                            viewModel.onEvent(AuthUiEvent.CheckPhoneNumber)
+                        }
                     },
                     shape = RoundedCornerShape(percent = 50),
-                    colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(backgroundColor = Color.White)
                 ) {
                     Text("Продолжить", fontSize = 16.sp)
                 }
-
-                Checkbox(
-                    checked = checkedState,
-                    onCheckedChange = { checkedState = !checkedState },
-                    enabled = true
-
-                )
-
             }
 
             Box(
@@ -176,6 +204,98 @@ fun PhoneNumberScreen(
                     .padding(top = 10.dp)
             ) {
                 BackButton(navController)
+            }
+
+            if (viewModel.state.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                )
+
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(48.dp)
+                )
+                Log.d("PhoneNumberScreen", "is loading")
+            } else {
+                backgroundAlpha = 1f
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewLoading() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Preview
+@Composable
+fun NoInternetDialog(
+    iconVector: ImageVector = Icons.Default.SignalWifiConnectedNoInternet4,
+    headerMessage: String = stringResource(R.string.no_internet_message),
+    adviceMessage: String = stringResource(R.string.no_internet_advice),
+    onDismiss: () -> Unit = {}
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier
+                .width(280.dp)
+                .wrapContentHeight(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colors.surface,
+            elevation = 8.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = iconVector,
+                    contentDescription = "Warning",
+                    tint = MaterialTheme.colors.error,
+                    modifier = Modifier.size(48.dp)
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = headerMessage,
+                    style = MaterialTheme.typography.h6.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colors.onSurface // Цвет текста из темы
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = adviceMessage,
+                    style = MaterialTheme.typography.body1,
+                    color = MaterialTheme.colors.onSurface.copy(alpha = 0.8f), // Полупрозрачный текст
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = MaterialTheme.colors.primary,
+                        contentColor = MaterialTheme.colors.onPrimary
+                    )
+                ) {
+                    Text(text = "OK", color = Color.White)
+                }
             }
         }
     }

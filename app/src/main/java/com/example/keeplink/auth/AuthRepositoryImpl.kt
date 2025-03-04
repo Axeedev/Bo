@@ -6,6 +6,8 @@ import okhttp3.Headers
 import retrofit2.HttpException
 import retrofit2.Response
 
+const val AUTH_REPOSITORY_IMPL_TAG = "AuthRepositoryImpl"
+
 class AuthRepositoryImpl(
     private val api: AuthApi,
     private val preferences: SharedPreferences
@@ -26,12 +28,16 @@ class AuthRepositoryImpl(
             saveTokens(response)
             AuthResult.Authorized()
         } catch (exception: HttpException) {
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "Caught Http exception $exception")
             if (exception.code() == 401) {
-                AuthResult.Unauthorized()
+                AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
+            } else if (exception.code() in 500..599) {
+                AuthResult.Unauthorized(UnauthorizedReason.SERVER_ERROR)
             } else {
                 AuthResult.UnknownError()
             }
         } catch (exception: Exception) {
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "Caught unknown exception $exception")
             AuthResult.UnknownError()
         }
     }
@@ -44,11 +50,21 @@ class AuthRepositoryImpl(
                     password = password
                 )
             )
-            saveTokens(response)
-            AuthResult.Authorized()
+            if (response.code() in 200..299) {
+                saveTokens(response)
+                AuthResult.Authorized()
+            } else if (response.code() == 401) {
+                AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
+            } else if (response.code() in 500..599) {
+                AuthResult.Unauthorized(UnauthorizedReason.SERVER_ERROR)
+            } else {
+                AuthResult.UnknownError()
+            }
         } catch (exception: HttpException) {
             if (exception.code() == 401) {
-                AuthResult.Unauthorized()
+                AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
+            } else if (exception.code() in 500..599) {
+                AuthResult.Unauthorized(UnauthorizedReason.SERVER_ERROR)
             } else {
                 AuthResult.UnknownError()
             }
@@ -59,39 +75,42 @@ class AuthRepositoryImpl(
 
     override suspend fun authenticate(): AuthResult<Unit> {
         return try {
-            Log.d("AuthRepositoryImpl", "Auth check")
+            // todo implement logic
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Auth check")
             val refreshTokenExpiration = preferences.getLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, 0L);
             if (refreshTokenExpiration < System.currentTimeMillis()) {
-                Log.d("AuthRepositoryImpl", "Outdated refresh token, unauth")
-                return AuthResult.Unauthorized()
+                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated refresh token, unauth")
+                return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
 
             val accessTokenExpiration = preferences.getLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, 0L);
             if (accessTokenExpiration < System.currentTimeMillis()) {
-                Log.d("AuthRepositoryImpl", "Outdated access token, lets refresh")
+                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, lets refresh")
                 val refreshToken = preferences.getString(TokensKeys.KEY_REFRESH_TOKEN, null)
                 if (refreshToken != null) {
-                    Log.d("AuthRepositoryImpl", "Outdated access token, refresh")
+                    Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, refresh")
                     val response = api.refreshToken(refreshToken)
                     saveTokens(response)
                     return AuthResult.Authorized()
                 } else {
-                    Log.d("AuthRepositoryImpl", "Outdated access token, unauth")
-                    return AuthResult.Unauthorized()
+                    Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, unauth")
+                    return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
                 }
             }
 
-            Log.d("AuthRepositoryImpl", "All tokens are OK, do auth")
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "All tokens are OK, do auth")
             val accessToken = preferences.getString(TokensKeys.KEY_ACCESS_TOKEN, null)
             if (accessToken != null) {
-                api.authenticate(accessToken)
+//                api.authenticate(accessToken)
                 return AuthResult.Authorized()
             } else {
-                return AuthResult.Unauthorized()
+                return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
         } catch (exception: HttpException) {
             if (exception.code() == 401) {
-                AuthResult.Unauthorized()
+                AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
+            } else if (exception.code() in 500..599) {
+                AuthResult.Unauthorized(UnauthorizedReason.SERVER_ERROR)
             } else {
                 AuthResult.UnknownError()
             }
@@ -102,54 +121,80 @@ class AuthRepositoryImpl(
 
     override suspend fun checkPhoneNumber(
         phoneNumber: String
-    ): Boolean {
-        Log.d("AuthRepositoryImpl", "Started checkPhoneNumber")
-        return try {
-            Log.d("AuthRepositoryImpl", "Got phone number $phoneNumber")
+    ): IsUserRegisteredResult<Unit> {
+        Log.d(AUTH_REPOSITORY_IMPL_TAG, "Started checkPhoneNumber")
+        try {
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Got phone number $phoneNumber")
             val response = api.isUserRegistered(
                 request = IsUserRegisteredRequest(
                     phoneNumber = phoneNumber
                 )
             )
-            Log.d("AuthRepositoryImpl", "Before accessing field flag")
-            response.exists
+            if (response.exists) {
+                return IsUserRegisteredResult.IsRegistered()
+            } else {
+                return IsUserRegisteredResult.IsNotRegistered()
+            }
         } catch (exception: HttpException) {
-            Log.e("AuthRepositoryImpl", "HttpException caught ${exception.message()}")
-            false
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "HttpException caught ${exception.message()}")
+            return IsUserRegisteredResult.UnknownError()
         } catch (exception: Exception) {
-            Log.e("AuthRepositoryImpl", "Exception caught ${exception}")
-            false
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "Exception caught ${exception}")
+            return IsUserRegisteredResult.UnknownError()
         }
     }
 
     private fun saveTokens(response: Response<AuthResponse>) {
         val authResponse: AuthResponse = response.body() ?: return
 
-        val accessToken = authResponse.accessToken
-        val accessTokenExpiration = System.currentTimeMillis() + (authResponse.accessTokenDuration * 1000L)
+        try {
+            val (refreshToken, refreshTokenDuration) = extractRefreshTokenFromHeaders(response.headers())
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh: $refreshToken, $refreshTokenDuration")
+            if (refreshToken == null || refreshTokenDuration == null) {
+                Log.e(AUTH_REPOSITORY_IMPL_TAG, "Got null refreshToken or its duration, auth failed")
+                return
+            }
+            val refreshTokenExpiration =
+                System.currentTimeMillis() + refreshTokenDuration.toLong() * 1000
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
 
-        val refreshToken = extractRefreshTokenFromHeaders(response.headers())
-        val refreshTokenExpiration = System.currentTimeMillis() + (authResponse.refreshTokenDuration * 1000L)
+            val accessToken = authResponse.accessToken
+            val responseBody = response.body()
+            val accessTokenExpiration: Long
+            if (responseBody != null) {
+                accessTokenExpiration =
+                    System.currentTimeMillis() + responseBody.accessTokenDuration.toLong() * 1000
+            } else {
+                Log.e(AUTH_REPOSITORY_IMPL_TAG, "Got null response body")
+                return
+            }
 
-        preferences.edit().apply {
-            putString(TokensKeys.KEY_ACCESS_TOKEN, accessToken)
-            putLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, accessTokenExpiration)
-            if (refreshToken != null) {
+            preferences.edit().apply {
+                putString(TokensKeys.KEY_ACCESS_TOKEN, accessToken)
+                putLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, accessTokenExpiration)
                 putString(TokensKeys.KEY_REFRESH_TOKEN, refreshToken)
                 putLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, refreshTokenExpiration)
-            } else {
-                Log.e("AuthRepositoryImpl", "Got null refresh token, so it was not saved.")
-            }
-        }.apply()
+            }.apply()
+        } catch (exception: Exception) {
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "Exception while saving tokens from server: $exception")
+        }
     }
 
-    private fun extractRefreshTokenFromHeaders(headers: Headers): String? {
+    private fun extractRefreshTokenFromHeaders(headers: Headers): Pair<String?, String?> {
+        var refreshToken: String? = null
+        var refreshTokenDuration: String? = null
         val cookies = headers.values("Set-Cookie")
         for (cookie in cookies) {
             if (cookie.startsWith("refreshToken=")) {
-                return cookie.substringAfter("refreshToken=").substringBefore(";")
+                refreshToken = cookie.substringAfter("refreshToken=").substringBefore(";")
+                refreshTokenDuration = cookie
+                    .substringAfter("Max-Age=", "")
+                    .substringBefore(";")
             }
         }
-        return null
+        if (refreshTokenDuration == null) {
+            Log.e(AUTH_REPOSITORY_IMPL_TAG, "refresh duration not found in cookie")
+        }
+        return Pair(refreshToken, refreshTokenDuration)
     }
 }

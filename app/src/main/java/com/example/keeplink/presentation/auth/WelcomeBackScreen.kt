@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation.auth
 
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,15 +14,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,8 +47,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.AuthResult
+import com.example.keeplink.auth.IsUserRegisteredResult
+import com.example.keeplink.auth.UnauthorizedReason
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.util.AuthUiEvent
+import com.example.keeplink.util.isInternetAvailable
 import com.example.keeplink.view_models.AuthViewModel
 
 
@@ -52,13 +61,60 @@ fun WelcomeBackScreen(
     navController: NavController,
     viewModel: AuthViewModel
 ) {
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var backgroundAlpha by remember { mutableStateOf(1.0f) }
+    var showNoInternetDialog by remember { mutableStateOf(false) }
     var password by remember{ mutableStateOf("") }
+    val context = LocalContext.current
+
+    if (showNoInternetDialog) {
+        NoInternetDialog(
+            onDismiss = { showNoInternetDialog = false }
+        )
+    }
 
     Scaffold(modifier = Modifier
         .fillMaxSize()
         .background(Color.Black)
         .systemBarsPadding()
     ) { innerPadding ->
+        LaunchedEffect(Unit) {
+            viewModel.authResults.collect { result ->
+                when (result) {
+                    is AuthResult.Authorized -> {
+                        navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                            popUpTo(0) {
+                                inclusive = true
+                            }
+                        }
+                        errorMessage = null
+                    }
+                    is AuthResult.Unauthorized -> {
+                        errorMessage = when (result.reason) {
+                            UnauthorizedReason.WRONG_PASSWORD -> {
+                                "Неверный пароль. Попробуйте снова."
+                            }
+
+                            UnauthorizedReason.SERVER_ERROR -> {
+                                "Ошибка сервера. Попробуйте позже."
+                            }
+
+                            UnauthorizedReason.NETWORK_ERROR -> {
+                                "Ошибка сети, проверьте соединение."
+                            }
+
+                            UnauthorizedReason.NOT_AUTHENTICATED -> {
+                                null
+                            }
+                        }
+                    }
+                    is AuthResult.UnknownError -> {
+                        errorMessage = "Неизвестная ошибка. Попробуйте позже."
+                    }
+                }
+            }
+        }
+
         Box(modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
@@ -120,13 +176,29 @@ fun WelcomeBackScreen(
                         textColor = Color.White
                     )
                 )
+
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage!!,
+                        color = Color.Red,
+                        modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
+                    )
+                    Spacer(Modifier.padding(bottom = 10.dp))
+                } else {
+                    Spacer(Modifier.padding(bottom = 25.dp))
+                }
+
                 Button(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(all = 25.dp),
                     onClick = {
                         viewModel.onEvent(AuthUiEvent.SignIn)
-                        navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
+                        if (!isInternetAvailable(context)) {
+                            showNoInternetDialog = true
+                        } else {
+                            viewModel.onEvent(AuthUiEvent.SignIn)
+                        }
                     },
                     shape = RoundedCornerShape(percent = 50),
                     colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)
@@ -145,6 +217,23 @@ fun WelcomeBackScreen(
                         start = 15.dp
                     )
                 )
+            }
+
+            if (viewModel.state.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                )
+
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(48.dp)
+                )
+                Log.d("PhoneNumberScreen", "is loading")
+            } else {
+                backgroundAlpha = 1f
             }
         }
     }

@@ -3,12 +3,15 @@ package com.example.keeplink
 import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.presentation.contact.AddContactScreen
 import com.example.keeplink.presentation.contact.ContactInfoScreen
 import com.example.keeplink.presentation.AvatarCropScreen
@@ -17,6 +20,7 @@ import com.example.keeplink.presentation.contact.EditContactScreen
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.example.keeplink.presentation.auth.NewUserRegistrationScreen
 import com.example.keeplink.presentation.auth.PhoneNumberScreen
+import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
 import com.example.keeplink.view_models.AuthViewModel
@@ -31,8 +35,15 @@ fun Navigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.WELCOME_SCREEN_ROUTE
+        startDestination = Screen.SPLASH_SCREEN_ROUTE
     ) {
+        composable(route = Screen.SPLASH_SCREEN_ROUTE) {
+            SplashScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
+        }
+
         composable(route = Screen.CONTACTS_LIST_SCREEN_ROUTE) {
             ContactsListScreen(
                 navController = navController,
@@ -40,6 +51,7 @@ fun Navigation() {
                 isSystemInDarkTheme = isSystemInDarkTheme
             )
         }
+
         composable(route = Screen.ADD_CONTACT_SCREEN_ROUTE) {
             AddContactScreen(
                 navController = navController,
@@ -47,18 +59,21 @@ fun Navigation() {
                 isSystemInDarkTheme = isSystemInDarkTheme
             )
         }
+
         composable(route = Screen.WELCOME_SCREEN_ROUTE) {
             WelcomeScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
+
         composable(route = Screen.PHONE_NUMBER_SCREEN_ROUTE) {
             PhoneNumberScreen(
                 navController = navController,
                 viewModel = authViewModel
             )
         }
+
         composable(route = Screen.WELCOME_BACK_SCREEN_ROUTE) {
             WelcomeBackScreen(
                 navController = navController,
@@ -83,6 +98,7 @@ fun Navigation() {
         ) {
             ContactInfoScreen(navController = navController)
         }
+
         composable(
             route = Screen.EDIT_CONTACT_SCREEN_ROUTE + "?contactIdHexString={contactIdHexString}",
             arguments = listOf(
@@ -98,6 +114,7 @@ fun Navigation() {
                 isSystemInDarkTheme = isSystemInDarkTheme
             )
         }
+
         composable(
             route = Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri={avatarImageUri}",
             arguments = listOf(

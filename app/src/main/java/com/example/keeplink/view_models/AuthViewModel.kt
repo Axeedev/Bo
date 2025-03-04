@@ -10,6 +10,7 @@ import com.example.keeplink.auth.AuthRepository
 import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.util.AuthState
 import com.example.keeplink.util.AuthUiEvent
+import com.example.keeplink.auth.IsUserRegisteredResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -25,7 +26,7 @@ class AuthViewModel @Inject constructor(
     private val resultChannel = Channel<AuthResult<Unit>>()
     val authResults = resultChannel.receiveAsFlow()
 
-    private val isUserRegisteredChannel = Channel<Boolean?>()
+    private val isUserRegisteredChannel = Channel<IsUserRegisteredResult<Unit>?>()
     val userCheckResults = isUserRegisteredChannel.receiveAsFlow()
 
     init {

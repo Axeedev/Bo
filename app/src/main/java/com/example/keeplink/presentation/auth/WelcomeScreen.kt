@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.auth
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

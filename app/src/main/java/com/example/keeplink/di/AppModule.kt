@@ -7,7 +7,6 @@ import android.content.SharedPreferences
 import com.example.keeplink.auth.AuthApi
 import com.example.keeplink.auth.AuthRepository
 import com.example.keeplink.auth.AuthRepositoryImpl
-import com.example.keeplink.auth.RefreshTokenInterceptor
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -22,26 +21,20 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.create
 import javax.inject.Singleton
 
-const val SHARED_PREFERENCES_KEY = "shared_preferences"
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    @Provides
-    @Singleton
-    fun provideRefreshTokenInterceptor(@ApplicationContext context: Context): RefreshTokenInterceptor {
-        return RefreshTokenInterceptor(context)
-    }
+    const val SHARED_PREFERENCES_KEY = "shared_preferences"
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(refreshTokenInterceptor: RefreshTokenInterceptor): OkHttpClient {
+    fun provideOkHttpClient(): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         return OkHttpClient.Builder()
-            .addInterceptor(refreshTokenInterceptor)
             .addInterceptor(logging)
             .build()
     }
@@ -50,7 +43,7 @@ object AppModule {
     @Singleton
     fun provideAuthApi(okHttpClient: OkHttpClient): AuthApi {
         val moshi = Moshi.Builder()
-            .add(KotlinJsonAdapterFactory()) // Добавьте эту строку
+            .add(KotlinJsonAdapterFactory())
             .build()
 
         return Retrofit.Builder()

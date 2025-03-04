@@ -14,5 +14,5 @@ interface AuthRepository {
 
     suspend fun authenticate(): AuthResult<Unit>
 
-    suspend fun checkPhoneNumber(phoneNumber: String): Boolean
+    suspend fun checkPhoneNumber(phoneNumber: String): IsUserRegisteredResult<Unit>
 }

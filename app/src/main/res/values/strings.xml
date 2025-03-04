@@ -32,6 +32,9 @@
     <string name="add_tag">Add tag</string>
     <string name="add_birthday">Add birthday</string>
     <string name="find_contact_hint">Найти контакт...</string>
+    <string name="no_internet_message">Нет подключения к интернету</string>
+    <string name="no_internet_advice">Пожалуйста, проверьте подключение к интернету и повторите попытку.</string>
+    <string name="ok">OK</string>
     <array name="Tags">
         <item>Предпринимательство</item>
         <item>Бизнес</item>

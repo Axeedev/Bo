@@ -10,6 +10,7 @@ sealed class Screen(val route: String) {
     private data object PhoneNumberScreen : Screen(PHONE_NUMBER_SCREEN_ROUTE)
     private data object WelcomeBackScreen : Screen(WELCOME_BACK_SCREEN_ROUTE)
     private data object NewUserRegistrationScreen : Screen(NEW_USER_REGISTRATION_SCREEN_ROUTE)
+    private data object SplashScreen : Screen(SPLASH_SCREEN_ROUTE)
 
     companion object {
         const val CONTACTS_LIST_SCREEN_ROUTE = "contacts_list_screen"
@@ -21,5 +22,6 @@ sealed class Screen(val route: String) {
         const val WELCOME_BACK_SCREEN_ROUTE = "welcome_back_screen"
         const val NEW_USER_REGISTRATION_SCREEN_ROUTE = "new_user_registration_screen"
         const val AVATAR_CROP_SCREEN_ROUTE = "avatar_crop_screen"
+        const val SPLASH_SCREEN_ROUTE = "splash_screen"
     }
 }
