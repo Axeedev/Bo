@@ -1,5 +1,7 @@
 package di
 
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,6 +20,11 @@ import dev.magus.database.model.Topic
 import dev.magus.database.model.User
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import sync.SyncApi
+import sync.SyncRepository
+import sync.SyncRepositoryImpl
 import javax.inject.Singleton
 
 
@@ -53,4 +60,27 @@ object DatabaseModule {
     fun provideMongoRepository(realm: Realm): MongoRepository {
         return MongoRepositoryImpl(realm = realm)
     }
+    @Singleton
+    @Provides
+    fun provideSyncApi():SyncApi{
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+        return Retrofit.Builder()
+            .baseUrl("http://192.168.0.193:8080/")
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+            .create(SyncApi::class.java)
+    }
+    @Singleton
+    @Provides
+    fun provideSyncRepository(
+        api: SyncApi
+    ):SyncRepositoryImpl{
+        return SyncRepositoryImpl(api)
+    }
+
+
+
+
 }
