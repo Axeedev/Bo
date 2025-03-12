@@ -1,5 +1,5 @@
 package sync
 
-data class SyncResponse(
-
-)
+//data class SyncResponse(
+//
+//)

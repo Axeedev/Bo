@@ -1,9 +1,6 @@
 package sync
 
-import data.MongoRepositoryImpl
 import dev.magus.database.model.Contact
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.toList
 import retrofit2.HttpException
 import retrofit2.Response
 
@@ -27,13 +24,9 @@ class SyncRepositoryImpl(
                             )
                         )
                     }
-
                 }
-
             }
         }
-
-
         try {
             api.sendContacts(
                 SyncRequest(
@@ -56,6 +49,7 @@ class SyncRepositoryImpl(
         }
         catch (exception:HttpException){
 
+            api.getContacts()
         }
         finally {
 
