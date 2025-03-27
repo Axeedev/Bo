@@ -1,5 +1,8 @@
 package di
 
+import android.app.Application
+import android.content.Context.MODE_PRIVATE
+import android.content.SharedPreferences
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -31,7 +34,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 object DatabaseModule {
-
+    const val SHARED_PREFERENCES_KEY = "shared_preferences"
     @Singleton
     @Provides
     fun provideRealm(): Realm {
@@ -75,9 +78,16 @@ object DatabaseModule {
     @Singleton
     @Provides
     fun provideSyncRepository(
-        api: SyncApi
+        api: SyncApi,
+        preferences: SharedPreferences
     ):SyncRepositoryImpl{
-        return SyncRepositoryImpl(api)
+        return SyncRepositoryImpl(api,preferences )
+    }
+
+    @Provides
+    @Singleton
+    fun provideSharedPreferences(app: Application): SharedPreferences {
+        return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
     }
 
 

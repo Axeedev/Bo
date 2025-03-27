@@ -1,11 +1,15 @@
 package sync
 
+import android.content.SharedPreferences
+import android.util.Log
 import dev.magus.database.model.Contact
 import retrofit2.HttpException
 import retrofit2.Response
+import java.util.prefs.Preferences
 
 class SyncRepositoryImpl(
-    private val api: SyncApi
+    private val api: SyncApi,
+    private val preferences: SharedPreferences
 ) : SyncRepository {
     override suspend fun sendContacts(contacts: List<Contact>){
         val contactsToServer: MutableList<Contact> = contacts.toMutableList()
@@ -34,9 +38,13 @@ class SyncRepositoryImpl(
                     contactsIds = contactsIdToServer.toList()
                 )
             )
+            Log.d(SYNC_IMPL_TAG, "$contactsToServer\n$contactsIdToServer")
         }
         catch (exception:HttpException){
-
+            Log.d(SYNC_IMPL_TAG, "caught: $exception")
+        }
+        catch (exc: Exception){
+            Log.d(SYNC_IMPL_TAG, "unknown error: $exc")
         }
 
 
@@ -56,5 +64,8 @@ class SyncRepositoryImpl(
         }
     }
 
+    companion object{
+        const val SYNC_IMPL_TAG = "SyncRepositoryImpl"
+    }
 
 }
