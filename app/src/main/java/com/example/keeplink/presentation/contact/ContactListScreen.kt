@@ -22,14 +22,18 @@ import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenuItem
@@ -64,7 +68,6 @@ import com.example.keeplink.view_models.ContactsViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
-
 @Composable
 fun ContactsListScreen(
     navController: NavController = rememberNavController(),
@@ -90,7 +93,7 @@ fun ContactsListScreen(
         },
         floatingActionButtonPosition = androidx.compose.material.FabPosition.End,
         bottomBar = {
-            NavigationBarWithOnlySelectedLabelsSample()
+            NavigationBarWithOnlySelectedLabelsSample(navController) // Pass navController here
         },
         topBar = {
             TopAppBar (
@@ -182,12 +185,12 @@ fun ContactsListScreenPreview() {
 }
 
 @Composable
-fun NavigationBarWithOnlySelectedLabelsSample() {
+fun NavigationBarWithOnlySelectedLabelsSample(navController: NavController) { // Added navController parameter
     var selectedItem by remember { mutableIntStateOf(0) }
-    val items = listOf("Notify", "Settings", "Profile","Folder")
-    val selectedIcons = listOf(Icons.Filled.Notifications, Icons.Filled.Settings, Icons.Filled.Person, Icons.Filled.Folder)
+    val items = listOf("Contacts", "Meetings", "Notifications", "Settings")
+    val selectedIcons = listOf(Icons.Filled.People, Icons.Filled.CalendarToday, Icons.Filled.Notifications, Icons.Filled.Settings)
     val unselectedIcons =
-        listOf(Icons.Outlined.Notifications, Icons.Outlined.Settings, Icons.Outlined.Person, Icons.Outlined.Folder)
+        listOf(Icons.Outlined.People, Icons.Outlined.CalendarToday, Icons.Outlined.Notifications, Icons.Outlined.Settings)
 
     NavigationBar {
         items.forEachIndexed { index, item ->
@@ -200,7 +203,16 @@ fun NavigationBarWithOnlySelectedLabelsSample() {
                 },
                 label = { Text(item) },
                 selected = selectedItem == index,
-                onClick = { selectedItem = index },
+                onClick = {
+                    selectedItem = index
+                    // Implement navigation logic here
+                    when (index) {
+                        0 -> navController.navigate(Screen.NOTIFICATIONS_SCREEN_ROUTE)
+                        1 -> navController.navigate(Screen.MEETINGS_SCREEN_ROUTE)
+                        2 -> navController.navigate(Screen.NOTIFICATIONS_SCREEN_ROUTE)
+                        3 -> navController.navigate(Screen.SETTINGS_SCREEN_ROUTE)
+                    }
+                },
                 alwaysShowLabel = false
             )
         }
@@ -232,7 +244,6 @@ fun SearchBarContact() {
     }
 
 }
-
 
 @Composable
 fun MenuRolesContactsList(){
@@ -270,7 +281,6 @@ fun MenuRolesContactsList(){
     }
 }
 
-
 @Composable
 fun Fab(navController: NavController){
     SmallFloatingActionButton(
@@ -279,4 +289,3 @@ fun Fab(navController: NavController){
         Icon(Icons.Filled.Add, contentDescription = "Add contact")
     }
 }
-

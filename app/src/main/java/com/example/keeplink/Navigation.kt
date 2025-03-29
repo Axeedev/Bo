@@ -23,6 +23,7 @@ import com.example.keeplink.presentation.auth.PhoneNumberScreen
 import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
+import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.view_models.AuthViewModel
 
 @Composable
@@ -46,6 +47,30 @@ fun Navigation() {
 
         composable(route = Screen.CONTACTS_LIST_SCREEN_ROUTE) {
             ContactsListScreen(
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme
+            )
+        }
+
+        composable(route = Screen.MEETINGS_SCREEN_ROUTE) {
+            MeetingsScreen(
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme
+            )
+        }
+
+        composable(route = Screen.NOTIFICATIONS_SCREEN_ROUTE) {
+            NotificationsScreen(
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme
+            )
+        }
+
+        composable(route = Screen.SETTINGS_SCREEN_ROUTE) {
+            SettingsScreen(
                 navController = navController,
                 systemUiController = systemUiController,
                 isSystemInDarkTheme = isSystemInDarkTheme
