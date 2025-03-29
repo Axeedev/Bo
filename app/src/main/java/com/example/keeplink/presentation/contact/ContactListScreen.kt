@@ -60,6 +60,7 @@ import com.example.keeplink.presentation.items.ContactListItem
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.AddContactViewModel
 import com.example.keeplink.view_models.ContactsViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController

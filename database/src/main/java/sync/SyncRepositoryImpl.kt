@@ -12,6 +12,7 @@ class SyncRepositoryImpl(
     private val preferences: SharedPreferences
 ) : SyncRepository {
     override suspend fun sendContacts(contacts: List<Contact>){
+
         val contactsToServer: MutableList<Contact> = contacts.toMutableList()
         val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
         contacts.forEach {
@@ -56,7 +57,6 @@ class SyncRepositoryImpl(
             api.getContacts()
         }
         catch (exception:HttpException){
-
             api.getContacts()
         }
         finally {

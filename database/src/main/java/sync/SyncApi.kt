@@ -8,13 +8,12 @@ import retrofit2.http.POST
 
 interface SyncApi {
 
-    @POST("/api/sync/send")
+    @POST("api/sync/send")
     suspend fun sendContacts(
         @Body request: SyncRequest
     )
 
-    @GET("/api/sync/response")
+    @GET("api/sync/response")
     suspend fun getContacts(): Response<List<Contact>>
-
 
 }

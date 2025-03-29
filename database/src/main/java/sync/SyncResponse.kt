@@ -1,5 +1,7 @@
 package sync
 
-//data class SyncResponse(
-//
-//)
+import dev.magus.database.model.Contact
+
+data class SyncResponse(
+    val updatedContacts: List<Contact>
+)
