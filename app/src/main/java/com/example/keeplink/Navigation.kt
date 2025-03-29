@@ -23,7 +23,10 @@ import com.example.keeplink.presentation.auth.PhoneNumberScreen
 import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
+import com.example.keeplink.presentation.contact.MainScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
+import com.example.keeplink.presentation.notifications.NotificationsScreen
+import com.example.keeplink.presentation.settings.SettingsScreen
 import com.example.keeplink.view_models.AuthViewModel
 
 @Composable
@@ -45,11 +48,19 @@ fun Navigation() {
             )
         }
 
+        composable(route = Screen.MAIN_SCREEN_ROUTE) {
+            MainScreen(
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme,
+            )
+        }
+
         composable(route = Screen.CONTACTS_LIST_SCREEN_ROUTE) {
             ContactsListScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -57,7 +68,7 @@ fun Navigation() {
             MeetingsScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -65,7 +76,7 @@ fun Navigation() {
             NotificationsScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -73,7 +84,7 @@ fun Navigation() {
             SettingsScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -81,35 +92,35 @@ fun Navigation() {
             AddContactScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
         composable(route = Screen.WELCOME_SCREEN_ROUTE) {
             WelcomeScreen(
                 navController = navController,
-                viewModel = authViewModel
+                viewModel = authViewModel,
             )
         }
 
         composable(route = Screen.PHONE_NUMBER_SCREEN_ROUTE) {
             PhoneNumberScreen(
                 navController = navController,
-                viewModel = authViewModel
+                viewModel = authViewModel,
             )
         }
 
         composable(route = Screen.WELCOME_BACK_SCREEN_ROUTE) {
             WelcomeBackScreen(
                 navController = navController,
-                viewModel = authViewModel
+                viewModel = authViewModel,
             )
         }
 
         composable(route = Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE) {
             NewUserRegistrationScreen(
                 navController = navController,
-                viewModel = authViewModel
+                viewModel = authViewModel,
             )
         }
 
@@ -136,7 +147,7 @@ fun Navigation() {
             EditContactScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -152,7 +163,7 @@ fun Navigation() {
             AvatarCropScreen(
                 navController = navController,
                 systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
     }

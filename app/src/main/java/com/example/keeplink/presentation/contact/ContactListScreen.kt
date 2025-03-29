@@ -10,40 +10,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.Button
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,8 +43,6 @@ import com.example.keeplink.auth.TokensKeys
 import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.presentation.items.ContactListItem
-import com.example.keeplink.ui.theme.KeepLinkAppTheme
-import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.ContactsViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
@@ -84,54 +64,33 @@ fun ContactsListScreen(
         context.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
     }
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding(),
-        floatingActionButton = {
-            Fab(navController)
-        },
-        floatingActionButtonPosition = androidx.compose.material.FabPosition.End,
-        bottomBar = {
-            NavigationBarWithOnlySelectedLabelsSample(navController) // Pass navController here
-        },
-        topBar = {
-            TopAppBar (
-                title = { Text("KeepLink") },
-                backgroundColor = purple,
-                contentColor = Color.White
-            )
-        }
-    ) { innerPadding ->
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MenuRolesContactsList()
-            Button(
-                onClick = {
-                    sharedPreferences.edit()
-                        .remove(TokensKeys.KEY_ACCESS_TOKEN)
-                        .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
-                        .remove(TokensKeys.KEY_REFRESH_TOKEN)
-                        .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
-                        .apply()
-                    navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
-                        popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
-                            inclusive = true
-                        }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        MenuRolesContactsList()
+        Button(
+            onClick = {
+                sharedPreferences.edit()
+                    .remove(TokensKeys.KEY_ACCESS_TOKEN)
+                    .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
+                    .remove(TokensKeys.KEY_REFRESH_TOKEN)
+                    .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
+                    .apply()
+                navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
+                    popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                        inclusive = true
                     }
                 }
-            ) {
-                Text("Logout")
             }
-            SearchBarContact()
-            Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            ContactsList(
-                contacts = contacts,
-                navController = navController,
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-            )
+        ) {
+            Text("Logout")
         }
+        SearchBarContact()
+        Spacer(modifier = Modifier.padding(vertical = 4.dp))
+        ContactsList(
+            contacts = contacts,
+            navController = navController,
+            modifier = Modifier
+                .fillMaxSize()
+        )
     }
 }
 
@@ -182,41 +141,6 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
 @Composable
 fun ContactsListScreenPreview() {
     ContactsListScreen()
-}
-
-@Composable
-fun NavigationBarWithOnlySelectedLabelsSample(navController: NavController) { // Added navController parameter
-    var selectedItem by remember { mutableIntStateOf(0) }
-    val items = listOf("Contacts", "Meetings", "Notifications", "Settings")
-    val selectedIcons = listOf(Icons.Filled.People, Icons.Filled.CalendarToday, Icons.Filled.Notifications, Icons.Filled.Settings)
-    val unselectedIcons =
-        listOf(Icons.Outlined.People, Icons.Outlined.CalendarToday, Icons.Outlined.Notifications, Icons.Outlined.Settings)
-
-    NavigationBar {
-        items.forEachIndexed { index, item ->
-            NavigationBarItem(
-                icon = {
-                    Icon(
-                        if (selectedItem == index) selectedIcons[index] else unselectedIcons[index],
-                        contentDescription = item
-                    )
-                },
-                label = { Text(item) },
-                selected = selectedItem == index,
-                onClick = {
-                    selectedItem = index
-                    // Implement navigation logic here
-                    when (index) {
-                        0 -> navController.navigate(Screen.NOTIFICATIONS_SCREEN_ROUTE)
-                        1 -> navController.navigate(Screen.MEETINGS_SCREEN_ROUTE)
-                        2 -> navController.navigate(Screen.NOTIFICATIONS_SCREEN_ROUTE)
-                        3 -> navController.navigate(Screen.SETTINGS_SCREEN_ROUTE)
-                    }
-                },
-                alwaysShowLabel = false
-            )
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

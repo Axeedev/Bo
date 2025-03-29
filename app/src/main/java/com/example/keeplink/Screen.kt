@@ -2,6 +2,7 @@ package com.example.keeplink
 
 sealed class Screen {
     companion object {
+        const val MAIN_SCREEN_ROUTE = "main_screen"
         const val MEETINGS_SCREEN_ROUTE = "meetings_screen"
         const val SETTINGS_SCREEN_ROUTE = "settings_screen"
         const val NOTIFICATIONS_SCREEN_ROUTE = "notifications_screen"

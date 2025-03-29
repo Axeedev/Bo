@@ -33,7 +33,7 @@ fun SplashScreen(
         authViewModel.authResults.collect { result ->
             when (result) {
                 is AuthResult.Authorized -> {
-                    navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                    navController.navigate(Screen.MAIN_SCREEN_ROUTE) {
                         popUpTo(Screen.SPLASH_SCREEN_ROUTE) { inclusive = true }
                     }
                 }
@@ -57,7 +57,7 @@ fun SplashScreenContent() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
+            painter = painterResource(R.drawable.keeplink_loco),
             contentDescription = "KeepLink logo"
         )
         Spacer(modifier = Modifier.padding(vertical = 50.dp))
