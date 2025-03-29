@@ -96,7 +96,7 @@ fun WelcomeBackScreen(
                             }
 
                             UnauthorizedReason.SERVER_ERROR -> {
-                                "Ошибка сервера. Попробуйте позже."
+                                "Ошибка авторизации." // #todo исправить
                             }
 
                             UnauthorizedReason.NETWORK_ERROR -> {
@@ -128,7 +128,7 @@ fun WelcomeBackScreen(
             ) {
 
                 Image(
-                    painter = painterResource(R.drawable.icon_app),
+                    painter = painterResource(R.drawable.logo_keeplink_dark),
                     contentDescription = "App icon"
                 )
                 Spacer(Modifier.height(5.dp))

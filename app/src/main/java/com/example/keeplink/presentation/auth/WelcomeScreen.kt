@@ -105,16 +105,17 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(R.drawable.icon_app),
+                painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
                 contentDescription = "null",
             )
             Text(
-                text = "FlowLink",
+                text = "KeepLink",
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 50.sp,
                 fontFamily = fontFamily
             )
+            Spacer(Modifier.height(15.dp))
             Text(
                 text = "Сделаем нетворкинг проще",
                 color = Color("#B5B5B5".toColorInt()),

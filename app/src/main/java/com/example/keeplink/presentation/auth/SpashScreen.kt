@@ -57,7 +57,7 @@ fun SplashScreenContent() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(R.drawable.keeplink_loco_rounded),
+            painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
             contentDescription = "KeepLink logo"
         )
         Spacer(modifier = Modifier.padding(vertical = 50.dp))

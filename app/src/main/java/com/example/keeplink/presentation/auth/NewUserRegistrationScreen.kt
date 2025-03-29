@@ -74,12 +74,12 @@ fun NewUserRegistrationScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(
-                    painter = painterResource(R.drawable.icon_app),
+                    painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
                     contentDescription = "App icon"
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    text = "FlowLink",
+                    text = "KeepLink",
                     color = Color.White,
                     fontSize = 40.sp
                 )
