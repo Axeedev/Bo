@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.accompanist.systemuicontroller)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.ui.text.google.fonts)

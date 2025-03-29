@@ -3,15 +3,12 @@ package com.example.keeplink
 import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.presentation.contact.AddContactScreen
 import com.example.keeplink.presentation.contact.ContactInfoScreen
 import com.example.keeplink.presentation.AvatarCropScreen
@@ -23,7 +20,7 @@ import com.example.keeplink.presentation.auth.PhoneNumberScreen
 import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
-import com.example.keeplink.presentation.contact.MainScreen
+import com.example.keeplink.presentation.MainScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
@@ -59,24 +56,18 @@ fun Navigation() {
         composable(route = Screen.CONTACTS_LIST_SCREEN_ROUTE) {
             ContactsListScreen(
                 navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
         composable(route = Screen.MEETINGS_SCREEN_ROUTE) {
             MeetingsScreen(
                 navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
         composable(route = Screen.NOTIFICATIONS_SCREEN_ROUTE) {
             NotificationsScreen(
                 navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 

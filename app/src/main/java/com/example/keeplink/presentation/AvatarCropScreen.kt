@@ -39,7 +39,7 @@ import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.util.saveBitmap
 import com.example.keeplink.util.setSystemBarsColor
-import com.example.keeplink.view_models.AvatarCropViewModel
+import com.example.keeplink.view_models.contact.AvatarCropViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.image.cropview.CropType

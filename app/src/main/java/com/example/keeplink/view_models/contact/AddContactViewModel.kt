@@ -1,9 +1,6 @@
-package com.example.keeplink.view_models
+package com.example.keeplink.view_models.contact
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -16,15 +13,12 @@ import com.example.keeplink.model.PlaceOfMeetingUI
 import com.example.keeplink.model.ProfessionUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.util.toRealmModel
-import com.image.cropview.ImageCrop
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import data.MongoRepository
 import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel

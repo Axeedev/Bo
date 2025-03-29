@@ -1,6 +1,5 @@
 package com.example.keeplink.presentation.items
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
-import com.example.keeplink.model.MeetingStatus
+import com.example.keeplink.model.MeetingStatusUI
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
-import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.ui.theme.purpleDark
 import java.time.Instant
 
@@ -53,13 +51,13 @@ fun MeetingItem(
     )
     {
         val background = when(meeting.status){
-            MeetingStatus.OVER -> {
+            MeetingStatusUI.OVER -> {
                 Color("#D3D3D3".toColorInt())
             }
-            MeetingStatus.PLANNED -> {
+            MeetingStatusUI.PLANNED -> {
                 Color("#E6E6FA".toColorInt())
             }
-            MeetingStatus.JUST_NOW -> {
+            MeetingStatusUI.JUST_NOW -> {
                 Color("#98FB98".toColorInt())
             }
 
@@ -68,13 +66,13 @@ fun MeetingItem(
             }
         }
         val textColor = when(meeting.status) {
-            MeetingStatus.OVER -> {
+            MeetingStatusUI.OVER -> {
                 Color("#a7a7a7".toColorInt())
             }
-            MeetingStatus.PLANNED -> {
+            MeetingStatusUI.PLANNED -> {
                 purpleDark
             }
-            MeetingStatus.JUST_NOW -> {
+            MeetingStatusUI.JUST_NOW -> {
                 Color("#32CD32".toColorInt())
             }
 
@@ -122,21 +120,21 @@ fun PreviewMeetingItem(){
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
                 timestamp = Instant.now()
-                status = MeetingStatus.JUST_NOW
+                status = MeetingStatusUI.JUST_NOW
             }
         )
             MeetingItem(
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
                 timestamp = Instant.now()
-                status = MeetingStatus.OVER
+                status = MeetingStatusUI.OVER
             }
         )
             MeetingItem(
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
                 timestamp = Instant.now()
-                status = MeetingStatus.PLANNED
+                status = MeetingStatusUI.PLANNED
             }
         )
         }

@@ -2,22 +2,22 @@ package data
 
 import android.util.Log
 import dev.magus.database.model.Contact
+import dev.magus.database.model.Meeting
 import dev.magus.database.model.Tag
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
+import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.mongodb.kbson.ObjectId
 import java.lang.IllegalArgumentException
 
 class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
-    override fun getData(): Flow<List<Contact>> {
-        Log.d(this.javaClass.name, "getData() called")
-        Log.d(this.javaClass.name, "getData() got ${realm.query<Contact>().asFlow().map { it.list }.javaClass}")
+    override fun getAllContacts(): Flow<List<Contact>> {
         return realm.query<Contact>().asFlow().map { it.list }
     }
 
-    override fun filterData(tag: Tag): Flow<List<Contact>> {
+    override fun filterContacts(tag: Tag): Flow<List<Contact>> {
         TODO("Not yet implemented")
     }
 
@@ -60,7 +60,6 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun deleteContact(id: ObjectId) {
-        Log.d("MongoRepositoryImpl", "Delete operation requested")
         realm.write {
             val contact = query<Contact>(query = "_id == $0", id).first().find()
             Log.d("MongoRepositoryImpl", "Found contact: $contact")
@@ -71,6 +70,49 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
             } catch (e: IllegalArgumentException){
                 Log.d("MongoRepositoryImpl", "${e.message}")
             }
+        }
+    }
+
+    override fun getAllMeetings(): Flow<List<Meeting>> {
+        return realm.query<Meeting>().asFlow().map { it.list }
+    }
+
+    override fun filterMeetings(contact: Contact): Flow<List<Meeting>> {
+        TODO("Not yet implemented")
+    }
+
+    override fun findMeeting(id: ObjectId): Meeting? {
+        return realm.query<Meeting>(query = "_id = $0", id).first().find()
+    }
+
+    override suspend fun insertMeeting(meeting: Meeting) {
+        realm.write { copyToRealm(meeting) }
+    }
+
+    override suspend fun deleteMeeting(id: ObjectId) {
+        realm.write {
+            val meeting = query<Meeting>(query = "_id == $0", id).first().find()
+            try {
+                meeting?.let {
+                    delete(it)
+                }
+            } catch (e: IllegalArgumentException){
+                Log.d("MongoRepositoryImpl", "${e.message}")
+            }
+        }
+    }
+
+    override suspend fun updateMeeting(meeting: Meeting) {
+        realm.write {
+            val queriedMeeting = query<Meeting>(query = "_id == $0", meeting._id).first().find()
+            Log.d("MongoRepositoryImpl", "Realm is writing to queries meeting: $queriedMeeting")
+            queriedMeeting?.apply {
+                timestamp = meeting.timestamp
+                status = meeting.status
+                description = meeting.description
+                contactsIds = meeting.contactsIds.toRealmList()
+            }
+            Log.d("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
         }
     }
 }

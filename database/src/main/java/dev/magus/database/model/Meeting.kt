@@ -21,7 +21,7 @@ class Meeting(
         set(value) {
             _timestamp = value.toRealmInstant()
         }
-    var status: String? = null
+    var status: MeetingStatus? = null
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
 }

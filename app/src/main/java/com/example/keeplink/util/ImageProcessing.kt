@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
-import com.example.keeplink.view_models.AvatarCropViewModel
+import com.example.keeplink.view_models.contact.AvatarCropViewModel
 import java.io.File
 import java.io.FileOutputStream
 

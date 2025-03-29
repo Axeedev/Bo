@@ -75,7 +75,7 @@ import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.presentation.SaveButton
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.util.setSystemBarsColor
-import com.example.keeplink.view_models.EditContactViewModel
+import com.example.keeplink.view_models.contact.EditContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 

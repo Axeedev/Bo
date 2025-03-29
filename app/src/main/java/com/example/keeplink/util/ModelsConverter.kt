@@ -4,6 +4,8 @@ import android.util.Log
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
+import com.example.keeplink.model.MeetingStatusUI
+import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.model.PhoneNumberUI
 import com.example.keeplink.model.PlaceOfMeetingUI
 import com.example.keeplink.model.ProfessionUI
@@ -13,6 +15,8 @@ import com.example.keeplink.model.TagUI
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Date
 import dev.magus.database.model.Email
+import dev.magus.database.model.Meeting
+import dev.magus.database.model.MeetingStatus
 import dev.magus.database.model.PhoneNumber
 import dev.magus.database.model.PlaceOfMeeting
 import dev.magus.database.model.Profession
@@ -20,7 +24,27 @@ import dev.magus.database.model.SocialNetwork
 import dev.magus.database.model.SocialNetworkType
 import dev.magus.database.model.Tag
 import di.DatabaseModule
+import io.realm.kotlin.ext.realmListOf
+import kotlinx.datetime.Instant
 import java.lang.IllegalStateException
+
+fun Meeting.toUiModel(): MeetingUI {
+    return MeetingUI(
+        _id = this._id,
+        timestamp = this.timestamp,
+        description = this.description,
+        status = this.status?.toUiModel(),
+        contactsIds = this.contactsIds.toList(),
+    )
+}
+
+fun MeetingStatus.toUiModel(): MeetingStatusUI {
+    return when(this) {
+        MeetingStatus.JUST_NOW -> MeetingStatusUI.JUST_NOW
+        MeetingStatus.OVER -> MeetingStatusUI.OVER
+        MeetingStatus.PLANNED -> MeetingStatusUI.PLANNED
+    }
+}
 
 fun Contact.toUiModel(): ContactUI {
     return ContactUI(
@@ -69,7 +93,7 @@ fun PhoneNumber.toUiModel(): PhoneNumberUI {
 fun Date.toUiModel(): DateUI {
     return DateUI(
         type = this@toUiModel.type,
-        date = this@toUiModel.date
+        date = this@toUiModel.date.toString()
     )
 }
 
@@ -96,6 +120,34 @@ fun Email.toUiModel(): EmailUI {
     return EmailUI(
         email = this@toUiModel.email
     )
+}
+
+fun MeetingUI.toRealmModel(): Meeting {
+    val meetingId = this@toRealmModel._id
+    val meetingDate = this@toRealmModel.timestamp
+    if (meetingId == null || meetingDate == null) {
+        if (meetingId == null) {
+            throw IllegalStateException("Method .toRealmModel() was called on meeting with _id value of null, meeting: $this")
+        } else {
+            throw IllegalStateException("Method .toRealmModel() was called on meeting with datetime value of null, meeting: $this")
+        }
+    } else {
+        return Meeting().apply {
+            _id = meetingId
+            timestamp = meetingDate
+            status = this@toRealmModel.status?.toRealmModel()
+            description = this@toRealmModel.description
+            contactsIds.addAll(this@toRealmModel.contactsIds)
+        }
+    }
+}
+
+fun MeetingStatusUI.toRealmModel(): MeetingStatus {
+    return when(this) {
+        MeetingStatusUI.JUST_NOW -> MeetingStatus.JUST_NOW
+        MeetingStatusUI.OVER -> MeetingStatus.OVER
+        MeetingStatusUI.PLANNED -> MeetingStatus.PLANNED
+    }
 }
 
 fun ContactUI.toRealmModel(): Contact {
@@ -148,9 +200,15 @@ fun PhoneNumberUI.toRealmModel(): PhoneNumber {
 }
 
 fun DateUI.toRealmModel(): Date {
+    val dateSnapshot = this@toRealmModel.date
+    val modelDate: Instant? = if (dateSnapshot != null) {
+        Instant.parse(dateSnapshot)
+    } else {
+        null
+    }
     return Date().apply {
         type = this@toRealmModel.type
-        date = this@toRealmModel.date
+        date = modelDate
     }
 }
 

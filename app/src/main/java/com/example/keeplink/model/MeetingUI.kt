@@ -1,13 +1,12 @@
 package com.example.keeplink.model
 
-import java.time.Instant
+import org.mongodb.kbson.ObjectId
+import kotlinx.datetime.Instant
 
 class MeetingUI(
-
-) {
-    var _id: Int? = null
-    var timestamp: Instant? = null
-    var description : String? = null
-    var status: MeetingStatus? = null
-    var contactsIds : List<Int> = listOf()
-}
+    var _id: ObjectId? = null,
+    var timestamp: Instant? = null,
+    var description : String? = null,
+    var status: MeetingStatusUI? = null,
+    var contactsIds : List<ObjectId> = listOf(),
+)

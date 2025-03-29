@@ -10,8 +10,6 @@ import com.google.accompanist.systemuicontroller.rememberSystemUiController
 @Composable
 fun NotificationsScreen(
     navController: NavController = rememberNavController(),
-    systemUiController: SystemUiController = rememberSystemUiController(),
-    isSystemInDarkTheme: Boolean = false,
 ) {
     Text("Notifications")
 }

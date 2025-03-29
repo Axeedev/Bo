@@ -1,4 +1,4 @@
-package com.example.keeplink.view_models
+package com.example.keeplink.view_models.contact
 
 import android.content.Context
 import android.graphics.Bitmap

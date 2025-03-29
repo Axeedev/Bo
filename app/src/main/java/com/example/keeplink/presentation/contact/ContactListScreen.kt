@@ -43,19 +43,12 @@ import com.example.keeplink.auth.TokensKeys
 import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.presentation.items.ContactListItem
-import com.example.keeplink.util.setSystemBarsColor
-import com.example.keeplink.view_models.ContactsViewModel
-import com.google.accompanist.systemuicontroller.SystemUiController
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import com.example.keeplink.view_models.contact.ContactsViewModel
 
 @Composable
 fun ContactsListScreen(
     navController: NavController = rememberNavController(),
-    systemUiController: SystemUiController = rememberSystemUiController(),
-    isSystemInDarkTheme: Boolean = false,
 ) {
-    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
-
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
 

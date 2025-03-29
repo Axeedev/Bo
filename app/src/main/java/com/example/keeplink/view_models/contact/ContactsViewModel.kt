@@ -1,4 +1,4 @@
-package com.example.keeplink.view_models
+package com.example.keeplink.view_models.contact
 
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
-import dev.magus.database.model.Role
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TagUI
 import com.example.keeplink.util.toRealmModel
@@ -29,7 +28,7 @@ class ContactsViewModel @Inject constructor(
         Log.d(this.javaClass.name, "Update data, value was ${data.value}")
         viewModelScope.launch {
             Log.d(this.javaClass.name, "viewModel scope launched block")
-            repository.getData().collect { contacts ->
+            repository.getAllContacts().collect { contacts ->
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
                 data.value = contacts.map { contact ->
                     contact.toUiModel()
@@ -61,12 +60,12 @@ class ContactsViewModel @Inject constructor(
     fun filterRoles() {
         viewModelScope.launch(Dispatchers.IO) {
             if (filtered.value) {
-                repository.getData().collect { contacts ->
+                repository.getAllContacts().collect { contacts ->
                     filtered.value = false
                     data.value = contacts.map { it.toUiModel() }
                 }
             } else {
-                repository.filterData(tag = tag.value.toRealmModel()).collect { contacts ->
+                repository.filterContacts(tag = tag.value.toRealmModel()).collect { contacts ->
                     filtered.value = true
                     data.value = contacts.map { it.toUiModel() }
                 }

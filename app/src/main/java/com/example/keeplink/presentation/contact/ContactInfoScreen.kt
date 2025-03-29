@@ -65,13 +65,13 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
-import com.example.keeplink.model.MeetingStatus
+import com.example.keeplink.model.MeetingStatusUI
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.presentation.items.MeetingItem
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.util.setSystemBarsColor
-import com.example.keeplink.view_models.ContactInfoViewModel
+import com.example.keeplink.view_models.contact.ContactInfoViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import java.time.Instant
@@ -233,27 +233,27 @@ fun ContactInfoScreen(
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
-                    status = MeetingStatus.JUST_NOW
+                    status = MeetingStatusUI.JUST_NOW
                 },
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
-                    status = MeetingStatus.OVER
+                    status = MeetingStatusUI.OVER
                 },
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
-                    status = MeetingStatus.PLANNED
+                    status = MeetingStatusUI.PLANNED
                 },
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
-                    status = MeetingStatus.PLANNED
+                    status = MeetingStatusUI.PLANNED
                 },
                 MeetingUI().apply {
                     description = "Нет запланированных тем для обсуждения"
                     timestamp = Instant.now()
-                    status = MeetingStatus.PLANNED
+                    status = MeetingStatusUI.PLANNED
                 }
             )
             Spacer(modifier = Modifier.padding(vertical = 10.dp))
