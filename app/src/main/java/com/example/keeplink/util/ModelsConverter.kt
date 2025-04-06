@@ -1,6 +1,5 @@
 package com.example.keeplink.util
 
-import android.util.Log
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -24,8 +23,6 @@ import dev.magus.database.model.SocialNetwork
 import dev.magus.database.model.SocialNetworkType
 import dev.magus.database.model.Tag
 import di.DatabaseModule
-import io.realm.kotlin.ext.realmListOf
-import kotlinx.datetime.Instant
 import java.lang.IllegalStateException
 
 fun Meeting.toUiModel(): MeetingUI {
@@ -33,14 +30,14 @@ fun Meeting.toUiModel(): MeetingUI {
         _id = this._id,
         timestamp = this.timestamp,
         description = this.description,
-        status = this.status?.toUiModel(),
+        status = this.meetingStatusKotlin?.toUiModel(),
         contactsIds = this.contactsIds.toList(),
     )
 }
 
 fun MeetingStatus.toUiModel(): MeetingStatusUI {
     return when(this) {
-        MeetingStatus.JUST_NOW -> MeetingStatusUI.JUST_NOW
+        MeetingStatus.IN_PROCESS -> MeetingStatusUI.IN_PROGRESS
         MeetingStatus.OVER -> MeetingStatusUI.OVER
         MeetingStatus.PLANNED -> MeetingStatusUI.PLANNED
     }
@@ -93,7 +90,7 @@ fun PhoneNumber.toUiModel(): PhoneNumberUI {
 fun Date.toUiModel(): DateUI {
     return DateUI(
         type = this@toUiModel.type,
-        date = this@toUiModel.date.toString()
+        date = this@toUiModel.kotlinDate,
     )
 }
 
@@ -135,7 +132,7 @@ fun MeetingUI.toRealmModel(): Meeting {
         return Meeting().apply {
             _id = meetingId
             timestamp = meetingDate
-            status = this@toRealmModel.status?.toRealmModel()
+            meetingStatusKotlin = this@toRealmModel.status?.toRealmModel()
             description = this@toRealmModel.description
             contactsIds.addAll(this@toRealmModel.contactsIds)
         }
@@ -144,7 +141,7 @@ fun MeetingUI.toRealmModel(): Meeting {
 
 fun MeetingStatusUI.toRealmModel(): MeetingStatus {
     return when(this) {
-        MeetingStatusUI.JUST_NOW -> MeetingStatus.JUST_NOW
+        MeetingStatusUI.IN_PROGRESS -> MeetingStatus.IN_PROCESS
         MeetingStatusUI.OVER -> MeetingStatus.OVER
         MeetingStatusUI.PLANNED -> MeetingStatus.PLANNED
     }
@@ -200,15 +197,9 @@ fun PhoneNumberUI.toRealmModel(): PhoneNumber {
 }
 
 fun DateUI.toRealmModel(): Date {
-    val dateSnapshot = this@toRealmModel.date
-    val modelDate: Instant? = if (dateSnapshot != null) {
-        Instant.parse(dateSnapshot)
-    } else {
-        null
-    }
     return Date().apply {
         type = this@toRealmModel.type
-        date = modelDate
+        kotlinDate = this@toRealmModel.date
     }
 }
 

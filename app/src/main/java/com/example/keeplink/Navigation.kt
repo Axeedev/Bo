@@ -74,8 +74,6 @@ fun Navigation() {
         composable(route = Screen.SETTINGS_SCREEN_ROUTE) {
             SettingsScreen(
                 navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 

@@ -20,6 +20,7 @@ import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 
 @HiltViewModel

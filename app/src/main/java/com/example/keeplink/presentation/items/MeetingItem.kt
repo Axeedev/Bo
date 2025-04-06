@@ -26,7 +26,6 @@ import com.example.keeplink.model.MeetingStatusUI
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.purpleDark
-import java.time.Instant
 
 
 @Composable
@@ -57,7 +56,7 @@ fun MeetingItem(
             MeetingStatusUI.PLANNED -> {
                 Color("#E6E6FA".toColorInt())
             }
-            MeetingStatusUI.JUST_NOW -> {
+            MeetingStatusUI.IN_PROGRESS -> {
                 Color("#98FB98".toColorInt())
             }
 
@@ -72,7 +71,7 @@ fun MeetingItem(
             MeetingStatusUI.PLANNED -> {
                 purpleDark
             }
-            MeetingStatusUI.JUST_NOW -> {
+            MeetingStatusUI.IN_PROGRESS -> {
                 Color("#32CD32".toColorInt())
             }
 
@@ -119,21 +118,21 @@ fun PreviewMeetingItem(){
             MeetingItem(
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
-                timestamp = Instant.now()
-                status = MeetingStatusUI.JUST_NOW
+                timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
+                status = MeetingStatusUI.IN_PROGRESS
             }
         )
             MeetingItem(
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
-                timestamp = Instant.now()
+                timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
                 status = MeetingStatusUI.OVER
             }
         )
             MeetingItem(
             meeting = MeetingUI().apply {
                 description = "Нет запланированных тем для обсуждения"
-                timestamp = Instant.now()
+                timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
                 status = MeetingStatusUI.PLANNED
             }
         )

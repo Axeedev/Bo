@@ -16,3 +16,5 @@ val purpleDark = Color(0xFF36009B)
 val purple = Color(0xFF6000E4)
 val purpleLight = Color(0xFFA5A1EC)
 val blueDark = Color(0xFF070094)
+
+val LightGrey = Color(0x3CF3F3F3)

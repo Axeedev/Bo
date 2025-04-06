@@ -9,6 +9,7 @@ import data.MongoRepositoryImpl
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Date
 import dev.magus.database.model.Email
+import dev.magus.database.model.Meeting
 import dev.magus.database.model.PhoneNumber
 import dev.magus.database.model.PlaceOfMeeting
 import dev.magus.database.model.Profession
@@ -40,7 +41,8 @@ object DatabaseModule {
                     SocialNetwork::class,
                     Tag::class,
                     Topic::class,
-                    User::class
+                    User::class,
+                    Meeting::class,
                 )
             )
             .compactOnLaunch()

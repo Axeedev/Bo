@@ -68,6 +68,8 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.AddContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun AddContactScreen(
@@ -173,7 +175,7 @@ fun AddContactScreen(
             EditCreateField(
                 label = "Имя",
                 value = viewModel.name.value ?: "",
-                onValueChange = { viewModel.updateName(it) }
+                onValueChange = { viewModel.updateName(it) },
             )
             EditCreateField(
                 label = "Фамилия",
@@ -228,12 +230,13 @@ fun AddContactScreen(
                 )
             }
             Spacer(Modifier.padding(all = 5.dp))
-            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                value = viewModel.dates.value.firstOrNull()?.date ?: "",
-                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
-            )
+//            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+//            EditCreateField(
+//                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+//                value = viewModel.dates.value.firstOrNull()?.date?.toLocalDateTime(TimeZone.currentSystemDefault()).toString() ?: "",
+//                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
+//            )
+//            todo: дата при обновлении не должна сразу добавляться в список. Сделать надо норм поле вообще выбора даты, встроенное в android
             Spacer(Modifier.padding(all = 5.dp))
             Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
             EditCreateField(

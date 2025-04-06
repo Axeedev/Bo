@@ -300,12 +300,13 @@ fun EditContactScreen(
                 )
             }
             Spacer(Modifier.padding(all = 5.dp))
-            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                value = viewModel.dates.value.firstOrNull()?.date ?: "",
-                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
-            )
+//            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+//            EditCreateField(
+//                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+//                value = viewModel.dates.value.firstOrNull()?.date ?: "",
+//                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
+//            )
+            // todo
             Spacer(Modifier.padding(all = 5.dp))
             Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
             EditCreateField(

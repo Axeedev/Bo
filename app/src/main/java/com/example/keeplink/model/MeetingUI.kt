@@ -8,5 +8,6 @@ class MeetingUI(
     var timestamp: Instant? = null,
     var description : String? = null,
     var status: MeetingStatusUI? = null,
-    var contactsIds : List<ObjectId> = listOf(),
+    val topics: List<TopicUI> = listOf(),
+    val contactsIds : List<ObjectId> = listOf(),
 )

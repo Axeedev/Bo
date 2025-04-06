@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.presentation.contact.ContactsListScreen
-import com.example.keeplink.presentation.contact.Fab
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
@@ -54,10 +53,6 @@ fun MainScreen(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding(),
-        floatingActionButton = {
-            Fab(navController)
-        },
-        floatingActionButtonPosition = androidx.compose.material.FabPosition.End,
         bottomBar = {
             val items = listOf("Contacts", "Meetings", "Notifications", "Settings")
             val selectedIcons = listOf(Icons.Filled.People, Icons.Filled.CalendarToday, Icons.Filled.Notifications, Icons.Filled.Settings)
@@ -103,10 +98,22 @@ fun MainScreen(
             .padding(innerPadding)
         ) {
             when (selectedScreen) {
-                0 -> ContactsListScreen()
-                1 -> MeetingsScreen()
-                2 -> NotificationsScreen()
-                3 -> SettingsScreen()
+                0 -> ContactsListScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navController = navController,
+                )
+                1 -> MeetingsScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navController = navController,
+                )
+                2 -> NotificationsScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navController = navController,
+                )
+                3 -> SettingsScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    navController = navController,
+                )
             }
         }
     }

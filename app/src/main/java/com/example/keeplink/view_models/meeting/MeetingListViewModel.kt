@@ -4,19 +4,17 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 
 @HiltViewModel
-class MeetingViewModel @Inject constructor(
+class MeetingListViewModel @Inject constructor(
     private val repository: MongoRepository
 ) : ViewModel() {
     var data = mutableStateOf(emptyList<MeetingUI>())
@@ -39,7 +37,7 @@ class MeetingViewModel @Inject constructor(
         }
     }
 
-    fun updateContact(meetingUI: MeetingUI){
+    fun updateMeeting(meetingUI: MeetingUI){
         viewModelScope.launch {
             repository.updateMeeting(meeting = meetingUI.toRealmModel())
         }
@@ -47,7 +45,7 @@ class MeetingViewModel @Inject constructor(
 
     fun deleteMeeting(id: ObjectId){
         viewModelScope.launch {
-            repository.deleteContact(id)
+            repository.deleteMeeting(id)
         }
     }
 }

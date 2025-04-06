@@ -4,6 +4,6 @@ import io.realm.kotlin.types.EmbeddedRealmObject
 
 class PlaceOfMeeting(
 
-) : EmbeddedRealmObject{
+) : EmbeddedRealmObject {
     var name: String? = null
 }

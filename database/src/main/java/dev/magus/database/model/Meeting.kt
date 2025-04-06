@@ -7,7 +7,8 @@ import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.Ignore
 import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
-import java.sql.Date
+import kotlin.time.Duration
+
 class Meeting(
 
 ) : RealmObject {
@@ -21,7 +22,19 @@ class Meeting(
         set(value) {
             _timestamp = value.toRealmInstant()
         }
-    var status: MeetingStatus? = null
+    var duration: Duration? = null
+    private var meetingStatus: String? = null
+    @Ignore
+    var meetingStatusKotlin: MeetingStatus?
+        get() {
+            val meetingStatusSnapshot = meetingStatus
+            return if (meetingStatusSnapshot != null) {
+                MeetingStatus.valueOf(meetingStatusSnapshot)
+            } else {
+                null
+            }
+        }
+        set(value) { meetingStatus = value?.name }
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
 }

@@ -48,6 +48,7 @@ import com.example.keeplink.view_models.contact.ContactsViewModel
 @Composable
 fun ContactsListScreen(
     navController: NavController = rememberNavController(),
+    modifier: Modifier = Modifier,
 ) {
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
@@ -57,38 +58,51 @@ fun ContactsListScreen(
         context.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        MenuRolesContactsList()
-        Button(
-            onClick = {
-                sharedPreferences.edit()
-                    .remove(TokensKeys.KEY_ACCESS_TOKEN)
-                    .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
-                    .remove(TokensKeys.KEY_REFRESH_TOKEN)
-                    .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
-                    .apply()
-                navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
-                    popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
-                        inclusive = true
+    Box(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MenuRolesContactsList()
+            Button(
+                onClick = {
+                    sharedPreferences.edit()
+                        .remove(TokensKeys.KEY_ACCESS_TOKEN)
+                        .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
+                        .remove(TokensKeys.KEY_REFRESH_TOKEN)
+                        .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
+                        .apply()
+                    navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
+                        popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                            inclusive = true
+                        }
                     }
                 }
+            ) {
+                Text("Logout")
             }
-        ) {
-            Text("Logout")
+            SearchBarContact()
+            Spacer(modifier = Modifier.padding(vertical = 4.dp))
+            ContactsList(
+                contacts = contacts,
+                navController = navController,
+                modifier = Modifier
+                    .fillMaxSize()
+            )
         }
-        SearchBarContact()
-        Spacer(modifier = Modifier.padding(vertical = 4.dp))
-        ContactsList(
-            contacts = contacts,
+
+        AddContactFab(
             navController = navController,
             modifier = Modifier
-                .fillMaxSize()
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
         )
     }
 }
 
 @Composable
-fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifier: Modifier = Modifier) {
+fun ContactsList(
+    contacts: List<ContactUI>,
+    navController: NavController,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(modifier = modifier) {
         item {
             Divider(
@@ -97,7 +111,7 @@ fun ContactsList(contacts: List<ContactUI>, navController: NavController, modifi
             )
         }
 
-        itemsIndexed(items = contacts) { index, contact ->
+        itemsIndexed(items = contacts) { _, contact ->
             if (contact._id == null) {
                 Log.e("ContactList", "Got contact with _id null")
             } else {
@@ -199,9 +213,13 @@ fun MenuRolesContactsList(){
 }
 
 @Composable
-fun Fab(navController: NavController){
+fun AddContactFab(
+    navController: NavController,
+    modifier: Modifier = Modifier,
+){
     SmallFloatingActionButton(
-        onClick = { navController.navigate(Screen.ADD_CONTACT_SCREEN_ROUTE) }
+        onClick = { navController.navigate(Screen.ADD_CONTACT_SCREEN_ROUTE) },
+        modifier = modifier
     ) {
         Icon(Icons.Filled.Add, contentDescription = "Add contact")
     }
