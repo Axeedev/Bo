@@ -69,7 +69,6 @@ fun MeetingInfoScreen(
                 modifier = Modifier
                     .offset(y = 200.dp)
                     .fillMaxWidth()
-
                     .align(Alignment.TopCenter)
                     .background(
                         color = Color.White,

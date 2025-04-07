@@ -52,6 +52,7 @@ class MeetingInfoAndEditViewModel @Inject constructor(
                     this@MeetingInfoAndEditViewModel.description.value = foundMeeting.description ?: ""
                     this@MeetingInfoAndEditViewModel.contactsIds.addAll(foundMeeting.contactsIds)
                     this@MeetingInfoAndEditViewModel.topics.addAll(foundMeeting.topics)
+                    this@MeetingInfoAndEditViewModel.duration.value = foundMeeting.duration ?: Duration.ZERO
                 } else {
                     Log.e(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Failed to find ьууештп with id $meetingIdHexString.")
                 }

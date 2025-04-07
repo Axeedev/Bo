@@ -8,12 +8,14 @@ import io.realm.kotlin.types.annotations.Ignore
 import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 class Meeting(
 
 ) : RealmObject {
     var _id: ObjectId = ObjectId()
     private var _timestamp: RealmInstant = RealmInstant.from(0, 0)
+
     @Ignore
     var timestamp: Instant
         get() {
@@ -22,8 +24,16 @@ class Meeting(
         set(value) {
             _timestamp = value.toRealmInstant()
         }
-    var duration: Duration? = null
+
+    private var durationMillis: Long? = null
+
+    @Ignore
+    var duration: Duration?
+        get() = durationMillis?.milliseconds
+        set(value) { durationMillis = value?.inWholeMilliseconds }
+
     private var meetingStatus: String? = null
+
     @Ignore
     var meetingStatusKotlin: MeetingStatus?
         get() {
@@ -35,6 +45,7 @@ class Meeting(
             }
         }
         set(value) { meetingStatus = value?.name }
+
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
 }
