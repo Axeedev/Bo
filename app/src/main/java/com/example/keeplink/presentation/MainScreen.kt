@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -59,6 +60,7 @@ fun MainScreen(
             val unselectedIcons =
                 listOf(Icons.Outlined.People, Icons.Outlined.CalendarToday, Icons.Outlined.Notifications, Icons.Outlined.Settings)
 
+            Log.d("MainScreen", "Navbar init")
             NavigationBar {
                 items.forEachIndexed { index, item ->
                     val fontSize = if (item != "Notifications") {
@@ -94,8 +96,8 @@ fun MainScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier
-            .fillMaxSize()
             .padding(innerPadding)
+            .fillMaxSize()
         ) {
             when (selectedScreen) {
                 0 -> ContactsListScreen(

@@ -211,7 +211,7 @@ fun NewUserRegistrationScreen(
                         .padding(all = 25.dp),
                     onClick = {
                         viewModel.onEvent(AuthUiEvent.SignUp)
-                        navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE)
+                        navController.navigate(Screen.MAIN_SCREEN_ROUTE)
                     },
                     shape = RoundedCornerShape(percent = 50),
                     colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = Color.White)

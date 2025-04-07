@@ -21,6 +21,8 @@ import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
 import com.example.keeplink.presentation.MainScreen
+import com.example.keeplink.presentation.meetings.MeetingAddScreen
+import com.example.keeplink.presentation.meetings.MeetingEditScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
@@ -77,14 +79,6 @@ fun Navigation() {
             )
         }
 
-        composable(route = Screen.ADD_CONTACT_SCREEN_ROUTE) {
-            AddContactScreen(
-                navController = navController,
-                systemUiController = systemUiController,
-                isSystemInDarkTheme = isSystemInDarkTheme,
-            )
-        }
-
         composable(route = Screen.WELCOME_SCREEN_ROUTE) {
             WelcomeScreen(
                 navController = navController,
@@ -110,6 +104,14 @@ fun Navigation() {
             NewUserRegistrationScreen(
                 navController = navController,
                 viewModel = authViewModel,
+            )
+        }
+
+        composable(route = Screen.ADD_CONTACT_SCREEN_ROUTE) {
+            AddContactScreen(
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
@@ -155,5 +157,32 @@ fun Navigation() {
                 isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
+
+        composable(route = Screen.MEETING_INFO_SCREEN_ROUTE + "?meetingIdHexString={meetingIdHexString}",
+            arguments = listOf(
+                navArgument("meetingIdHexString") {
+                    type = NavType.StringType
+                    nullable = false
+                }
+            )
+        ) {
+            ContactInfoScreen(navController = navController)
+        }
+
+//        composable(route = Screen.ADD_MEETING_SCREEN_ROUTE) {
+//            MeetingAddScreen(
+//                navController = navController,
+//                systemUiController = systemUiController,
+//                isSystemInDarkTheme = isSystemInDarkTheme,
+//            )
+//        }
+//
+//        composable(route = Screen.EDIT_MEETING_SCREEN_ROUTE) {
+//            MeetingEditScreen(
+//                navController = navController,
+//                systemUiController = systemUiController,
+//                isSystemInDarkTheme = isSystemInDarkTheme,
+//            )
+//        }
     }
 }

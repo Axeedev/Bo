@@ -82,7 +82,7 @@ fun WelcomeBackScreen(
             viewModel.authResults.collect { result ->
                 when (result) {
                     is AuthResult.Authorized -> {
-                        navController.navigate(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
+                        navController.navigate(Screen.MAIN_SCREEN_ROUTE) {
                             popUpTo(0) {
                                 inclusive = true
                             }

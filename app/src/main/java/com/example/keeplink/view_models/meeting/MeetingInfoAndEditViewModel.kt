@@ -6,19 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.model.DateUI
-import com.example.keeplink.model.EmailUI
-import com.example.keeplink.model.MeetingStatusUI
-import com.example.keeplink.model.PhoneNumberUI
-import com.example.keeplink.model.PlaceOfMeetingUI
-import com.example.keeplink.model.ProfessionUI
-import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.model.TopicUI
-import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
-import dev.magus.database.model.Contact
 import dev.magus.database.model.Meeting
 import dev.magus.database.model.MeetingStatus
 import io.realm.kotlin.ext.toRealmList
@@ -110,7 +101,7 @@ class MeetingInfoAndEditViewModel @Inject constructor(
         }
     }
 
-    fun updateMeetingInDatavase(): Boolean {
+    fun updateMeetingInDatabase(): Boolean {
         var success = false
         viewModelScope.launch {
             val timestampSnapshot = this@MeetingInfoAndEditViewModel.timestamp.value
