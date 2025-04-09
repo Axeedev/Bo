@@ -81,6 +81,7 @@ class MeetingAddViewModel @Inject constructor(
                 repository.insertMeeting( meeting = Meeting().apply {
                         timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
                         description = this@MeetingAddViewModel.description
+                        topics = this@MeetingAddViewModel.topics.map { it.toRealmModel() }.toRealmList()
                         contactsIds = this@MeetingAddViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
                     }
                 )

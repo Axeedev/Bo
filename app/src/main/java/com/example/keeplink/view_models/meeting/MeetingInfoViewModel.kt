@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.model.TopicUI
+import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
@@ -114,6 +115,7 @@ class MeetingInfoViewModel @Inject constructor(
                             _id = ObjectId(hexString = fixedMeetingId)
                             timestamp = timestampSnapshot
                             description = this@MeetingInfoViewModel.description.value
+                            topics = this@MeetingInfoViewModel.topics.map { it.toRealmModel() }.toRealmList()
                             contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
                         }
                     )

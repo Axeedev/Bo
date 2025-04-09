@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ fun MeetingsScreen(
 
     Box(modifier = modifier.padding(top = 16.dp)) {
         MeetingsList(
-            meetings = viewModel.data.value,
+            meetings = meetings,
             navController = navController,
         )
 
@@ -57,6 +58,7 @@ fun MeetingsList(
     navController: NavController = rememberNavController(),
     modifier: Modifier = Modifier,
 ) {
+    Log.d("MeetingList", "Got meetings: $meetings")
     LazyColumn(modifier = modifier) {
         itemsIndexed(items = meetings) { _, meeting ->
             if (meeting._id == null) {
@@ -96,7 +98,7 @@ fun AddMeetingFab(
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
-    SmallFloatingActionButton(
+    FloatingActionButton(
         onClick = { navController.navigate(Screen.ADD_MEETING_SCREEN_ROUTE) },
         modifier = modifier
     ) {

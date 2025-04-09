@@ -60,7 +60,7 @@ fun MeetingInfoScreen(
 
     val viewModel: MeetingInfoViewModel = hiltViewModel()
 
-    Scaffold { innerPadding ->
+    Scaffold(Modifier.background(Color.White)) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             Image(
                 painter = painterResource(R.drawable.meeting_bg),

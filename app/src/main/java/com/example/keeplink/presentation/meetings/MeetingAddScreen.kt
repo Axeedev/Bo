@@ -90,7 +90,7 @@ fun MeetingAddScreen(
     val scrollState = rememberScrollState()
     val viewModel: MeetingAddViewModel = hiltViewModel()
 
-    Scaffold { innerPadding ->
+    Scaffold(Modifier.background(Color.White)) { innerPadding ->
         if (showDialog) {
             SelectContactsDialog(
                 contacts = viewModel.contacts.value.map { "${it.name} ${it.surname}" },
@@ -321,7 +321,7 @@ fun SelectContactsDialog(
                             modifier = Modifier
                                 .size(40.dp)
                                 .background(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = Color.White,
                                     shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -371,7 +371,7 @@ fun ContactSelectionButton(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.White
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -445,7 +445,7 @@ fun DateSelectionField(
                 DatePickerDialog(
                     context,
                     { _, year, month, day ->
-                        onDateSelected(LocalDate(year, month, day))
+                        onDateSelected(LocalDate(year, month + 1, day))
                     },
                     calendar.get(Calendar.YEAR),
                     calendar.get(Calendar.MONTH),
@@ -454,7 +454,7 @@ fun DateSelectionField(
             },
         shape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp, topStart = 12.dp, topEnd = 12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.White
     ) {
         Row(
             modifier = Modifier
@@ -510,7 +510,7 @@ fun TimeSelectionField(
             },
         shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.White
     ) {
         Row(
             modifier = Modifier

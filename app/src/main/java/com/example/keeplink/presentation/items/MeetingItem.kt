@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.items
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,8 @@ fun MeetingItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Log.d("MeetingItem", "Got meeting $meeting")
+
     Surface(
         elevation = 4.dp,
         shape = RoundedCornerShape(percent = 20),
@@ -142,8 +145,9 @@ fun MeetingItem(
                 fontWeight = FontWeight.Bold
             )
 
+            val topics = meeting.topics.map { it.name.value }.joinToString(separator = "\n")
             Text(
-                text = meeting.topics.joinToString(separator = "\n") { "\u2022 ${it.name}" }
+                text = if (topics.length > 0) { topics } else { "Нет тем для разговора" }
             )
         }
     }

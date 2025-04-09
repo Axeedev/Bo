@@ -1,5 +1,6 @@
 package com.example.keeplink.util
 
+import androidx.compose.runtime.mutableStateOf
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -11,6 +12,7 @@ import com.example.keeplink.model.ProfessionUI
 import com.example.keeplink.model.SocialNetworkTypeUI
 import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.model.TagUI
+import com.example.keeplink.model.TopicUI
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Date
 import dev.magus.database.model.Email
@@ -22,7 +24,9 @@ import dev.magus.database.model.Profession
 import dev.magus.database.model.SocialNetwork
 import dev.magus.database.model.SocialNetworkType
 import dev.magus.database.model.Tag
+import dev.magus.database.model.Topic
 import di.DatabaseModule
+import io.realm.kotlin.ext.toRealmList
 import java.lang.IllegalStateException
 
 fun Meeting.toUiModel(): MeetingUI {
@@ -31,8 +35,17 @@ fun Meeting.toUiModel(): MeetingUI {
         timestamp = this.timestamp,
         description = this.description,
         status = this.meetingStatusKotlin.toUiModel(),
+        topics = this.topics.toList().map { it.toUiModel() },
         contactsIds = this.contactsIds.toList(),
     )
+}
+
+fun Topic.toUiModel(): TopicUI {
+    return TopicUI().apply {
+        this.name = mutableStateOf(this@toUiModel.name)
+        this.description = mutableStateOf(this@toUiModel.description)
+        this.answer = mutableStateOf(this@toUiModel.answer)
+    }
 }
 
 fun MeetingStatus.toUiModel(): MeetingStatusUI {
@@ -133,8 +146,17 @@ fun MeetingUI.toRealmModel(): Meeting {
             _id = meetingId
             timestamp = meetingDate
             description = this@toRealmModel.description
+            topics = this@toRealmModel.topics.map { it.toRealmModel() }.toRealmList()
             contactsIds.addAll(this@toRealmModel.contactsIds)
         }
+    }
+}
+
+fun TopicUI.toRealmModel(): Topic {
+    return Topic().apply {
+        this.name = this@toRealmModel.name.value ?: ""
+        this.description = this@toRealmModel.description.value ?: ""
+        this.answer = this@toRealmModel.answer.value ?: ""
     }
 }
 

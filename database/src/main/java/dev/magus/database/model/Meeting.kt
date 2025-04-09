@@ -1,5 +1,6 @@
 package dev.magus.database.model
 
+import android.util.Log
 import io.realm.kotlin.ext.realmListOf
 import io.realm.kotlin.types.RealmInstant
 import io.realm.kotlin.types.RealmList
@@ -34,6 +35,8 @@ class Meeting(
                 TimeZone.currentSystemDefault())
             val isMeetingInFuture = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) > currentDate
             val isMeetingOver = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) < currentDate
+            Log.d("MeetingKT", "meetingDate=$currentDate, isInFuture=$isMeetingInFuture, isOver=$isMeetingOver")
+            Log.d("MeetingKT", "currentDate=${timestamp.toLocalDateTime(TimeZone.currentSystemDefault())}")
             return if (isMeetingInFuture) {
                 MeetingStatus.PLANNED
             } else {
@@ -45,6 +48,7 @@ class Meeting(
             }
         }
 
+    var topics: RealmList<Topic> = realmListOf()
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
 }
