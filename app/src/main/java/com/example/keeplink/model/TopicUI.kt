@@ -1,8 +1,15 @@
 package com.example.keeplink.model
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+
 class TopicUI(
 ) {
-    var description : String? = null
-    var name : String? = null
-    var answer: String? = null
+    var description : MutableState<String?> = mutableStateOf(null)
+    var name : MutableState<String?> = mutableStateOf(null)
+    var answer: MutableState<String?> = mutableStateOf(null)
+
+    override fun toString(): String {
+        return "TopicUI{name:${name.value}, description:${description.value}, answer:${answer.value}}"
+    }
 }

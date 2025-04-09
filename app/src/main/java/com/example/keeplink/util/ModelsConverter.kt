@@ -30,7 +30,7 @@ fun Meeting.toUiModel(): MeetingUI {
         _id = this._id,
         timestamp = this.timestamp,
         description = this.description,
-        status = this.meetingStatusKotlin?.toUiModel(),
+        status = this.meetingStatusKotlin.toUiModel(),
         contactsIds = this.contactsIds.toList(),
     )
 }
@@ -132,7 +132,6 @@ fun MeetingUI.toRealmModel(): Meeting {
         return Meeting().apply {
             _id = meetingId
             timestamp = meetingDate
-            meetingStatusKotlin = this@toRealmModel.status?.toRealmModel()
             description = this@toRealmModel.description
             contactsIds.addAll(this@toRealmModel.contactsIds)
         }

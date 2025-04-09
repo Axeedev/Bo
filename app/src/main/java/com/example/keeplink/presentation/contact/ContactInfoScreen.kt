@@ -272,7 +272,11 @@ fun ContactInfoScreen(
                     professions = viewModel.professions.value.toString(),
                     notes = viewModel.otherNotes.value
                 )
-                "Встречи" -> ShowMeetingList(meetingList, modifier = Modifier.fillMaxSize())
+                "Встречи" -> ShowMeetingList(
+                    meetings = meetingList,
+                    navController = navController,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
 
@@ -311,13 +315,23 @@ data class TabItem(
 @Composable
 fun ShowMeetingList(
     meetings: List<MeetingUI>,
+    navController: NavController = rememberNavController(),
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
     ) {
         meetings.forEach {
-            MeetingItem(meeting = it)
+            MeetingItem(
+                meeting = it,
+                onClick = {
+                    val meetingId = it._id
+                    if (meetingId != null) {
+                        val meetingIdHexString = meetingId.toHexString()
+                        navController.navigate("${Screen.MEETING_INFO_SCREEN_ROUTE}?meetingIdHexString=$meetingIdHexString")
+                    }
+                }
+            )
         }
     }
 }

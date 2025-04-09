@@ -23,6 +23,7 @@ import com.example.keeplink.presentation.auth.WelcomeScreen
 import com.example.keeplink.presentation.MainScreen
 import com.example.keeplink.presentation.meetings.MeetingAddScreen
 import com.example.keeplink.presentation.meetings.MeetingEditScreen
+import com.example.keeplink.presentation.meetings.MeetingInfoScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
@@ -166,23 +167,27 @@ fun Navigation() {
                 }
             )
         ) {
-            ContactInfoScreen(navController = navController)
+            MeetingInfoScreen(
+                navController = navController,
+                isSystemInDarkTheme = isSystemInDarkTheme,
+                systemUiController = systemUiController,
+            )
         }
 
-//        composable(route = Screen.ADD_MEETING_SCREEN_ROUTE) {
-//            MeetingAddScreen(
+        composable(route = Screen.ADD_MEETING_SCREEN_ROUTE) {
+            MeetingAddScreen(
 //                navController = navController,
 //                systemUiController = systemUiController,
 //                isSystemInDarkTheme = isSystemInDarkTheme,
-//            )
-//        }
-//
-//        composable(route = Screen.EDIT_MEETING_SCREEN_ROUTE) {
-//            MeetingEditScreen(
+            )
+        }
+
+        composable(route = Screen.EDIT_MEETING_SCREEN_ROUTE) {
+            MeetingEditScreen(
 //                navController = navController,
 //                systemUiController = systemUiController,
 //                isSystemInDarkTheme = isSystemInDarkTheme,
-//            )
-//        }
+            )
+        }
     }
 }

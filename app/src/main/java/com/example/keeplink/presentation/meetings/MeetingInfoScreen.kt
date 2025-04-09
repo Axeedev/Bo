@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -39,13 +37,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.model.TopicUI
+import com.example.keeplink.presentation.items.formatInstantToDate
+import com.example.keeplink.presentation.items.formatInstantToTime
 import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.meeting.MeetingInfoViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.datetime.Instant
 
 @Composable
 fun MeetingInfoScreen(
@@ -54,6 +57,8 @@ fun MeetingInfoScreen(
     systemUiController: SystemUiController = rememberSystemUiController(),
 ) {
     setSystemBarsColor(systemUiController, isSystemInDarkTheme)
+
+    val viewModel: MeetingInfoViewModel = hiltViewModel()
 
     Scaffold { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
@@ -65,7 +70,7 @@ fun MeetingInfoScreen(
                     .fillMaxWidth()
                     .height(240.dp)
             )
-            Column(
+            LazyColumn (
                 modifier = Modifier
                     .offset(y = 200.dp)
                     .fillMaxWidth()
@@ -74,33 +79,34 @@ fun MeetingInfoScreen(
                         color = Color.White,
                         shape = RoundedCornerShape(16.dp)
                     )
-                    .verticalScroll(rememberScrollState())
             ) {
-                BriefInfo()
-                Spacer(modifier = Modifier.padding(top = 12.dp))
-                TopicsToDiscuss(listOf(
-                    TopicUI().apply {
-                        this.name = "Стажировка DevOps"
-                        this.description = "Как успехи на стажировке DevOps'ом?"
-                    }
-                ))
-                Spacer(modifier = Modifier.padding(bottom = 18.dp))
-            }
-        }
-    }
-}
+                item {
+                    BriefInfo(
+                        instant = viewModel.timestamp.value ?: Instant.DISTANT_PAST,
+                        membersAliases = listOf("я", "Вася Пупкин")
+                    )
+                }
+                item {
+                    Spacer(modifier = Modifier.padding(top = 12.dp))
+                }
 
-@Composable
-fun TopicsToDiscuss(topicUIS: List<TopicUI>) {
-    Text(
-        text="Темы для обсуждения:",
-        fontSize = 28.sp,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
-    LazyColumn {
-        itemsIndexed(items = topicUIS) { _, topic ->
-            TopicItem(topicUI = topic)
+                item {
+                    Text(
+                        text = "Темы для обсуждения:",
+                        fontSize = 28.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                itemsIndexed(items = viewModel.topics) { _, topic ->
+                    TopicItem(topicUI = topic)
+                }
+
+                item {
+                    Spacer(modifier = Modifier.padding(bottom = 18.dp))
+                }
+            }
         }
     }
 }
@@ -122,7 +128,7 @@ fun TopicItem(topicUI: TopicUI, modifier: Modifier = Modifier) {
                 .padding(16.dp)
         ) {
             Text(
-                text = topicUI.name ?: "Тема без названия",
+                text = topicUI.name.value ?: "Тема без названия",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -131,7 +137,7 @@ fun TopicItem(topicUI: TopicUI, modifier: Modifier = Modifier) {
             )
 
             Text(
-                text = topicUI.description ?: "Тема без описания",
+                text = topicUI.description.value ?: "Тема без описания",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium
@@ -173,7 +179,11 @@ fun TopicItem(topicUI: TopicUI, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun BriefInfo(modifier: Modifier = Modifier) {
+fun BriefInfo(
+    instant: Instant,
+    membersAliases: List<String>,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.padding(horizontal = 12.dp)) {
         Text(
             text = "Встреча",
@@ -194,7 +204,7 @@ fun BriefInfo(modifier: Modifier = Modifier) {
                 contentDescription = null
             )
             Spacer(Modifier.padding(start = 4.dp))
-            Text(text = "12 февраля 2025", fontSize = 18.sp)
+            Text(text = formatInstantToDate(instant), fontSize = 18.sp)
         }
 
         Row(
@@ -206,7 +216,7 @@ fun BriefInfo(modifier: Modifier = Modifier) {
                 contentDescription = null
             )
             Spacer(Modifier.padding(start = 4.dp))
-            Text(text = "12:00", fontSize = 18.sp)
+            Text(text = formatInstantToTime(instant), fontSize = 18.sp)
         }
 
         Row(
@@ -218,7 +228,7 @@ fun BriefInfo(modifier: Modifier = Modifier) {
                 contentDescription = null
             )
             Spacer(Modifier.padding(start = 4.dp))
-            Text(text = "Участники: я, Вася Пупкин", fontSize = 18.sp)
+            Text(text = "Участники: ${membersAliases.joinToString(",")}", fontSize = 18.sp)
         }
         HorizontalDivider(modifier = Modifier.padding(horizontal = 6.dp))
     }

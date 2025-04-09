@@ -11,25 +11,22 @@ import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Meeting
-import dev.magus.database.model.MeetingStatus
 import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
-import kotlin.time.Duration
 
 const val MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS = "MeetingInfoAndEditViewModel"
 
 @HiltViewModel
-class MeetingInfoAndEditViewModel @Inject constructor(
+class MeetingInfoViewModel @Inject constructor(
     private val repository: MongoRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
     val timestamp: MutableState<Instant?> = mutableStateOf(null)
-    val duration: MutableState<Duration> = mutableStateOf(Duration.ZERO)
     val topics: MutableList<TopicUI> = mutableListOf()
     val description: MutableState<String> = mutableStateOf("")
     val contactsIds: MutableList<ObjectId> = mutableListOf()
@@ -39,11 +36,10 @@ class MeetingInfoAndEditViewModel @Inject constructor(
             if (meetingIdHexString != null) {
                 val foundMeeting = repository.findMeeting(ObjectId(hexString = meetingIdHexString))?.toUiModel()
                 if (foundMeeting != null) {
-                    this@MeetingInfoAndEditViewModel.timestamp.value = foundMeeting.timestamp
-                    this@MeetingInfoAndEditViewModel.description.value = foundMeeting.description ?: ""
-                    this@MeetingInfoAndEditViewModel.contactsIds.addAll(foundMeeting.contactsIds)
-                    this@MeetingInfoAndEditViewModel.topics.addAll(foundMeeting.topics)
-                    this@MeetingInfoAndEditViewModel.duration.value = foundMeeting.duration ?: Duration.ZERO
+                    this@MeetingInfoViewModel.timestamp.value = foundMeeting.timestamp
+                    this@MeetingInfoViewModel.description.value = foundMeeting.description ?: ""
+                    this@MeetingInfoViewModel.contactsIds.addAll(foundMeeting.contactsIds)
+                    this@MeetingInfoViewModel.topics.addAll(foundMeeting.topics)
                 } else {
                     Log.e(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Failed to find ьууештп with id $meetingIdHexString.")
                 }
@@ -58,30 +54,30 @@ class MeetingInfoAndEditViewModel @Inject constructor(
     }
 
     fun updateTopicAnswer(topicIndex: Int, answer: String) {
-        topics[topicIndex].answer = answer
+        topics[topicIndex].answer.value = answer
     }
 
     fun updateTopicName(previousTopicName: String, topicName: String) {
-        topics.firstOrNull { it.name == previousTopicName }
-            ?.name = topicName
+        topics.firstOrNull { it.name.value == previousTopicName }
+            ?.name?.value = topicName
     }
 
     fun updateTopicName(topicIndex: Int, name: String) {
-        topics[topicIndex].name = name
+        topics[topicIndex].name.value = name
     }
 
     fun updateTopicDescription(topicName: String, description: String) {
-        topics.firstOrNull { it.name == topicName }
-            ?.description = description
+        topics.firstOrNull { it.name.value == topicName }
+            ?.description?.value = description
     }
 
     fun updateTopicDescription(topicIndex: Int, description: String) {
-        topics[topicIndex].description = description
+        topics[topicIndex].description.value = description
     }
 
     fun updateTopicAnswer(topicName: String, answer: String) {
-        topics.firstOrNull { it.name == topicName }
-            ?.answer = answer
+        topics.firstOrNull { it.name.value == topicName }
+            ?.answer?.value = answer
     }
 
     fun updateDescription(description: String) {
@@ -104,23 +100,10 @@ class MeetingInfoAndEditViewModel @Inject constructor(
     fun updateMeetingInDatabase(): Boolean {
         var success = false
         viewModelScope.launch {
-            val timestampSnapshot = this@MeetingInfoAndEditViewModel.timestamp.value
-            val contactsInvited: Boolean = this@MeetingInfoAndEditViewModel.contactsIds.isNotEmpty()
-            val durationSet: Boolean = this@MeetingInfoAndEditViewModel.duration.value.isPositive()
-            val currentTime = System.currentTimeMillis()
+            val timestampSnapshot = this@MeetingInfoViewModel.timestamp.value
+            val contactsInvited: Boolean = this@MeetingInfoViewModel.contactsIds.isNotEmpty()
             if (timestampSnapshot != null && contactsInvited) {
-                val isMeetingInFuture = timestampSnapshot.toEpochMilliseconds() > currentTime
-                val isMeetingOver = timestampSnapshot.toEpochMilliseconds() + duration.value.inWholeMilliseconds > currentTime
-                var meetingStatus: MeetingStatus = if (isMeetingInFuture) {
-                    MeetingStatus.PLANNED
-                } else {
-                    if (isMeetingOver) {
-                        MeetingStatus.OVER
-                    } else {
-                        MeetingStatus.IN_PROCESS
-                    }
-                }
-                val fixedMeetingId = this@MeetingInfoAndEditViewModel.meetingIdHexString
+                val fixedMeetingId = this@MeetingInfoViewModel.meetingIdHexString
                 if (fixedMeetingId == null) {
                     Log.e(
                         MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS,
@@ -130,9 +113,8 @@ class MeetingInfoAndEditViewModel @Inject constructor(
                     repository.updateMeeting( meeting = Meeting().apply {
                             _id = ObjectId(hexString = fixedMeetingId)
                             timestamp = timestampSnapshot
-                            meetingStatusKotlin = meetingStatus
-                            description = this@MeetingInfoAndEditViewModel.description.value
-                            contactsIds = this@MeetingInfoAndEditViewModel.contactsIds.toRealmList()
+                            description = this@MeetingInfoViewModel.description.value
+                            contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
                         }
                     )
                 }

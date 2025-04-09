@@ -13,6 +13,7 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,31 +38,15 @@ fun MeetingsScreen(
 
     Box(modifier = modifier.padding(top = 16.dp)) {
         MeetingsList(
-            meetings = listOf(
-                MeetingUI(
-                    _id = org.mongodb.kbson.ObjectId(),
-                    timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()),
-                    description = "Нет запланированных тем для обсужденияя",
-                    status = MeetingStatusUI.IN_PROGRESS,
-                ),
-                MeetingUI(
-                    _id = org.mongodb.kbson.ObjectId(),
-                    timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()),
-                    description = "Нет запланированных тем для обсужденияя",
-                    status = MeetingStatusUI.PLANNED,
-                ),
-                MeetingUI(
-                    _id = org.mongodb.kbson.ObjectId(),
-                    timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()),
-                    description = "Нет запланированных тем для обсужденияя",
-                    status = MeetingStatusUI.PLANNED,
-                ),
-            ),
+            meetings = viewModel.data.value,
             navController = navController,
         )
 
         AddMeetingFab(
             navController = navController,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
         )
     }
 }
@@ -77,7 +62,16 @@ fun MeetingsList(
             if (meeting._id == null) {
                 Log.e("MeetingList", "Got contact with _id null")
             } else {
-                MeetingItem(meeting=meeting)
+                MeetingItem(
+                    meeting=meeting,
+                    onClick = {
+                        val meetingId = meeting._id
+                        if (meetingId != null) {
+                            val meetingIdHexString = meetingId.toHexString()
+                            navController.navigate("${Screen.MEETING_INFO_SCREEN_ROUTE}?meetingIdHexString=$meetingIdHexString")
+                        }
+                    }
+                )
             }
         }
     }

@@ -53,31 +53,9 @@ fun ContactsListScreen(
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
 
-    val context = LocalContext.current
-    val sharedPreferences = remember {
-        context.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
-    }
-
     Box(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MenuRolesContactsList()
-            Button(
-                onClick = {
-                    sharedPreferences.edit()
-                        .remove(TokensKeys.KEY_ACCESS_TOKEN)
-                        .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
-                        .remove(TokensKeys.KEY_REFRESH_TOKEN)
-                        .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
-                        .apply()
-                    navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
-                        popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
-                            inclusive = true
-                        }
-                    }
-                }
-            ) {
-                Text("Logout")
-            }
             SearchBarContact()
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
             ContactsList(

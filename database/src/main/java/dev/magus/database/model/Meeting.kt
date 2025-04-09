@@ -6,6 +6,8 @@ import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.Ignore
 import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -25,26 +27,23 @@ class Meeting(
             _timestamp = value.toRealmInstant()
         }
 
-    private var durationMillis: Long? = null
-
     @Ignore
-    var duration: Duration?
-        get() = durationMillis?.milliseconds
-        set(value) { durationMillis = value?.inWholeMilliseconds }
-
-    private var meetingStatus: String? = null
-
-    @Ignore
-    var meetingStatusKotlin: MeetingStatus?
+    val meetingStatusKotlin: MeetingStatus
         get() {
-            val meetingStatusSnapshot = meetingStatus
-            return if (meetingStatusSnapshot != null) {
-                MeetingStatus.valueOf(meetingStatusSnapshot)
+            val currentDate = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(
+                TimeZone.currentSystemDefault())
+            val isMeetingInFuture = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) > currentDate
+            val isMeetingOver = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) < currentDate
+            return if (isMeetingInFuture) {
+                MeetingStatus.PLANNED
             } else {
-                null
+                if (isMeetingOver) {
+                    MeetingStatus.OVER
+                } else {
+                    MeetingStatus.IN_PROCESS
+                }
             }
         }
-        set(value) { meetingStatus = value?.name }
 
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
