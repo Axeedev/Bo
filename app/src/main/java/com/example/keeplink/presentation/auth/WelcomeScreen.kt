@@ -43,12 +43,15 @@ import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.AuthViewModel
+import sync.SyncRepositoryImpl
 
 @Composable
 fun WelcomeScreen(
     navController: NavController,
     viewModel: AuthViewModel
 ) {
+
+
     val context = LocalContext.current
     LaunchedEffect(viewModel, context) {
         viewModel.authResults.collect { result ->

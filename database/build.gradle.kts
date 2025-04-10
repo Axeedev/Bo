@@ -46,7 +46,7 @@ dependencies {
     implementation(libs.moshi.kotlin)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-
+    implementation(project(":app"))
     implementation(libs.realm.kotlin.library.base)
     implementation(libs.realm.android)
     implementation(libs.realm.gradle.plugin)

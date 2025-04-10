@@ -23,19 +23,23 @@ import dev.magus.database.model.Topic
 import dev.magus.database.model.User
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import sync.SyncApi
+import sync.SyncInterceptor
 import sync.SyncRepository
 import sync.SyncRepositoryImpl
+import sync.TokenProvider
+import sync.TokenProviderImpl
 import javax.inject.Singleton
 
 
 @InstallIn(SingletonComponent::class)
 @Module
 object DatabaseModule {
-    //    const val SHARED_PREFERENCES_KEY = "shared_preferences"
+
     @Singleton
     @Provides
     fun provideRealm(): Realm {
@@ -65,6 +69,15 @@ object DatabaseModule {
         return MongoRepositoryImpl(realm = realm)
     }
 
+    @Provides
+    fun provideTokenProvider(sharedPreferences: SharedPreferences) = TokenProviderImpl(sharedPreferences)
+
+
+    @Provides
+    fun provideInterceptor(tokenProvider: TokenProvider) = SyncInterceptor(tokenProvider)
+
+
+
     @Singleton
     @Provides
     fun provideSyncApi(okHttpClient: OkHttpClient): SyncApi {
@@ -88,11 +101,6 @@ object DatabaseModule {
         return SyncRepositoryImpl(api, preferences)
     }
 
-//    @Provides
-//    @Singleton
-//    fun provideSharedPreferences(app: Application): SharedPreferences {
-//        return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
-//    }
 
 
 }

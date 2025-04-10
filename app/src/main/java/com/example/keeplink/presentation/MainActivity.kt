@@ -17,7 +17,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             KeepLinkAppTheme (
-                content = { Navigation() }
+                content = {
+                    Navigation()
+                }
             )
         }
     }

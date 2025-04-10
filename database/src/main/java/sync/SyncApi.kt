@@ -8,7 +8,7 @@ import retrofit2.http.POST
 
 interface SyncApi {
 
-    @POST("api/sync/send")
+    @POST("/api/contact/synchronize")
     suspend fun sendContacts(
         @Body request: SyncRequest
     ) : Response<SyncResponse?>
