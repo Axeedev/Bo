@@ -109,7 +109,8 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
             queriedMeeting?.apply {
                 timestamp = meeting.timestamp
                 description = meeting.description
-                contactsIds = meeting.contactsIds.toRealmList()
+                contactsIds = meeting.contactsIds
+                topics = meeting.topics
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
         }

@@ -111,7 +111,16 @@ class MeetingInfoViewModel @Inject constructor(
                         "Error: null value got in contactId field instead of ObjectID hex string"
                     )
                 } else {
-                    repository.updateMeeting( meeting = Meeting().apply {
+                    Log.d(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Update meeting to be: ${
+                        Meeting().apply {
+                            _id = ObjectId(hexString = fixedMeetingId)
+                            timestamp = timestampSnapshot
+                            description = this@MeetingInfoViewModel.description.value
+                            topics = this@MeetingInfoViewModel.topics.map { it.toRealmModel() }.toRealmList()
+                            contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
+                        }
+                    }")
+                    repository.updateMeeting(meeting = Meeting().apply {
                             _id = ObjectId(hexString = fixedMeetingId)
                             timestamp = timestampSnapshot
                             description = this@MeetingInfoViewModel.description.value

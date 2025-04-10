@@ -7,4 +7,8 @@ class Topic(
     var description : String = ""
     var name : String? = null
     var answer: String? = null
+
+    override fun toString(): String {
+        return "Topic(description='$description', name=$name, answer=$answer)"
+    }
 }

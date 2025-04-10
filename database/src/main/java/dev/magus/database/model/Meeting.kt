@@ -51,6 +51,11 @@ class Meeting(
     var topics: RealmList<Topic> = realmListOf()
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
+    override fun toString(): String {
+        return "Meeting(_id=$_id, topics=$topics, description=$description, contactsIds=$contactsIds, timestamp=$timestamp, meetingStatusKotlin=$meetingStatusKotlin)"
+    }
+
+
 }
 
 fun RealmInstant.toInstant(): Instant {
