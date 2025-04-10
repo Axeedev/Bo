@@ -2,11 +2,14 @@ package com.example.keeplink.view_models.meeting
 
 import android.util.Log
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.model.TopicUI
+import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +31,7 @@ class MeetingInfoViewModel @Inject constructor(
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
     val timestamp: MutableState<Instant?> = mutableStateOf(null)
-    val topics: MutableList<TopicUI> = mutableListOf()
+    val topics: SnapshotStateList<TopicUI> = mutableStateListOf<TopicUI>()
     val description: MutableState<String> = mutableStateOf("")
     val contactsIds: MutableList<ObjectId> = mutableListOf()
 
@@ -48,6 +51,17 @@ class MeetingInfoViewModel @Inject constructor(
                 Log.e(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
             }
         }
+    }
+
+    fun getContactsAliases(): List<String> {
+        val result = mutableListOf<String>()
+        for (contactId in contactsIds) {
+            val foundContact = repository.findContact(contactId)
+            if (foundContact != null) {
+                result.add(convertContactToAlias(foundContact.toUiModel()))
+            }
+        }
+        return result.toList()
     }
 
     fun updateTimestamp(timestamp: Instant) {

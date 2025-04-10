@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,6 +17,7 @@ import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
+import dev.magus.database.model.Contact
 import dev.magus.database.model.Meeting
 import dev.magus.database.model.MeetingStatus
 import io.realm.kotlin.ext.toRealmList
@@ -37,14 +39,13 @@ const val MEETING_ADD_VIEW_MODEL_ALIAS = "MeetingAddViewModel"
 @HiltViewModel
 class MeetingAddViewModel @Inject constructor(
     private val repository: MongoRepository,
-    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     var date by mutableStateOf(LocalDate.fromEpochDays(0))
     var time by mutableStateOf(LocalTime.fromMillisecondOfDay(0))
-    val topics: MutableList<TopicUI> = mutableStateListOf(TopicUI())
+    val topics: SnapshotStateList<TopicUI> = mutableStateListOf(TopicUI())
     var contacts = mutableStateOf(emptyList<ContactUI>())
     var description by mutableStateOf("")
-    val selectedContacts: MutableList<String> = mutableStateListOf<String>()
+    val selectedContacts: MutableList<ContactUI> = mutableStateListOf<ContactUI>()
 
     init {
         viewModelScope.launch {

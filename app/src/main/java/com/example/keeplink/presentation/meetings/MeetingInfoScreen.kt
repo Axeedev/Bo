@@ -102,7 +102,7 @@ fun MeetingInfoScreen(
 
                     BriefInfo(
                         instant = viewModel.timestamp.value ?: Instant.DISTANT_PAST,
-                        membersAliases = listOf("я") + listOf("Вася Пупкин"),
+                        membersAliases = listOf("я") + viewModel.getContactsAliases(),
                         onMeetingEditClicked = {
                             navController.navigate("${Screen.EDIT_MEETING_SCREEN_ROUTE}?meetingIdHexString=${viewModel.meetingIdHexString}")
                         },

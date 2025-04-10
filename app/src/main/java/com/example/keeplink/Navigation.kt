@@ -159,7 +159,8 @@ fun Navigation() {
             )
         }
 
-        composable(route = Screen.MEETING_INFO_SCREEN_ROUTE + "?meetingIdHexString={meetingIdHexString}",
+        composable(
+            route = Screen.MEETING_INFO_SCREEN_ROUTE + "?meetingIdHexString={meetingIdHexString}",
             arguments = listOf(
                 navArgument("meetingIdHexString") {
                     type = NavType.StringType
@@ -176,17 +177,25 @@ fun Navigation() {
 
         composable(route = Screen.ADD_MEETING_SCREEN_ROUTE) {
             MeetingAddScreen(
-//                navController = navController,
-//                systemUiController = systemUiController,
-//                isSystemInDarkTheme = isSystemInDarkTheme,
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
 
-        composable(route = Screen.EDIT_MEETING_SCREEN_ROUTE) {
+        composable(
+            route = Screen.EDIT_MEETING_SCREEN_ROUTE + "?meetingIdHexString={meetingIdHexString}",
+            arguments = listOf(
+                navArgument("meetingIdHexString") {
+                    type = NavType.StringType
+                    nullable = false
+                }
+            )
+        ) {
             MeetingEditScreen(
-//                navController = navController,
-//                systemUiController = systemUiController,
-//                isSystemInDarkTheme = isSystemInDarkTheme,
+                navController = navController,
+                systemUiController = systemUiController,
+                isSystemInDarkTheme = isSystemInDarkTheme,
             )
         }
     }

@@ -59,14 +59,18 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TopicUI
 import com.example.keeplink.presentation.SaveButton
 import com.example.keeplink.presentation.contact.CancelTopBarButton
+import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.view_models.meeting.MEETING_ADD_VIEW_MODEL_ALIAS
 import com.example.keeplink.view_models.meeting.MeetingAddViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import dev.magus.database.model.Contact
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -87,218 +91,200 @@ fun MeetingAddScreen(
     val context = LocalContext.current
 
     var showDialog by remember { mutableStateOf(false) }
-    val scrollState = rememberScrollState()
     val viewModel: MeetingAddViewModel = hiltViewModel()
 
-    Scaffold(Modifier.background(Color.White)) { innerPadding ->
-        if (showDialog) {
-            SelectContactsDialog(
-                contacts = viewModel.contacts.value.map { "${it.name} ${it.surname}" },
-                selectedContacts = viewModel.selectedContacts,
-                onContactToggle = { contact ->
-                    if (viewModel.selectedContacts.contains(contact)) {
-                        viewModel.selectedContacts.remove(contact)
-                    } else {
-                        viewModel.selectedContacts.add(contact)
-                    }
-                },
-                onDismiss = { showDialog = false }
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+    Scaffold(
+        modifier = Modifier.background(Color.White),
+        content = { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White)
+                    .padding(innerPadding)
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(0.3f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CancelTopBarButton {
-                        Log.d("MeetingAddScreen", "was" + navController.currentBackStack.value.toString())
-                        navController.popBackStack()
-                        Log.d("MeetingAddScreen", "now" + navController.currentBackStack.value.toString())
-                    }
-                }
-                Box(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(0.5f),
-                    contentAlignment = Alignment.BottomCenter
+                        .background(Color.White),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material.Text(
-                        "Добавление встречи",
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(0.3f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    SaveButton {
-                         viewModel.insertMeetingInDatabase()
-                         navController.popBackStack()
-                    }
-                }
-            }
-
-            LazyColumn (
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp),
-            ) {
-                // Поле выбора контактов
-                item {
-                    ContactSelectionButton(
-                        selectedContacts = viewModel.selectedContacts.toList(),
-                        onClick = {
-                            showDialog = true
+                    Box(
+                        modifier = Modifier.weight(0.3f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CancelTopBarButton {
+                            Log.d("MeetingAddScreen", "was" + navController.currentBackStack.value.toString())
+                            navController.popBackStack()
+                            Log.d("MeetingAddScreen", "now" + navController.currentBackStack.value.toString())
                         }
-                    )
-
-                    Spacer(Modifier.padding(12.dp))
-
-                    // Поле даты
-                    DateSelectionField(
-                        selectedDate = if (viewModel.date != LocalDate.fromEpochDays(0)) {
-                            formatLocalDate(viewModel.date)
-                        } else {
-                            "Выберите дату"
-                        },
-                        onDateSelected = { viewModel.updateDate(it) },
-                    )
-
-                    Spacer(Modifier.padding(top = 4.dp))
-
-                    // Поле времени
-                    TimeSelectionField(
-                        selectedTime = if (viewModel.time != LocalTime.fromMillisecondOfDay(0)) {
-                            formatLocalTime(viewModel.time)
-                        } else {
-                            "Выберите время"
-                        },
-                        onTimeSelected = { viewModel.updateTime(it) }
-                    )
-                }
-
-                item {
-                    // Список тем обсуждения
-                    Text(
-                        text = "Темы для обсуждения:",
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 24.dp)
-                    )
-
-                    Spacer(modifier = Modifier.padding(top = 12.dp))
-                }
-
-                itemsIndexed(items = viewModel.topics) { index, _ ->
-                    Card(
+                    }
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 6.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        colors = CardColors(
-                            containerColor = Color.White,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.White,
-                            disabledContentColor = Color.White
-                        )
+                            .weight(0.5f),
+                        contentAlignment = Alignment.BottomCenter
                     ) {
-                        OutlinedTextField(
-                            value = viewModel.topics[index].name.value ?: "",
-                            onValueChange = { newValue ->
-                                viewModel.updateTopicName(index, newValue)
-                                Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
-                            },
-                            label = { Text("Название темы") },
-                            shape = RoundedCornerShape(
-                                bottomStart = 6.dp,
-                                bottomEnd = 6.dp,
-                                topStart = 12.dp,
-                                topEnd = 12.dp
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 12.dp, start = 12.dp, end = 12.dp)
-                        )
-
-                        OutlinedTextField(
-                            value = viewModel.topics[index].description.value ?: "",
-                            onValueChange = { newValue ->
-                                viewModel.updateTopicDescription(index, newValue)
-                                Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
-                            },
-                            label = { Text("Описание темы") },
-                            shape = RoundedCornerShape(
-                                topStart = 6.dp,
-                                topEnd = 6.dp,
-                                bottomStart = 12.dp,
-                                bottomEnd = 12.dp
-                            ),
-                            minLines = 2,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 6.dp)
+                        androidx.compose.material.Text(
+                            "Добавление встречи",
+                            textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp
                         )
                     }
-
-                    Spacer(Modifier.padding(top = 8.dp))
-                }
-
-                item {
-                    // Кнопка "Добавить тему"
-                    TextButton(
-                        onClick = {
-                            // Добавляем новую тему в список
-                            viewModel.topics.add(TopicUI())
-                        },
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    Box(
+                        modifier = Modifier.weight(0.3f),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить тему")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Добавить тему")
-                    }
-                }
-
-                item {
-                    // Кнопка "Сохранить встречу"
-                    Button(
-                        onClick = {
+                        SaveButton {
                             viewModel.insertMeetingInDatabase()
                             navController.popBackStack()
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 20.dp)
-                            .height(48.dp)
-                    ) {
-                        Text("Сохранить встречу")
+                        }
+                    }
+                }
+
+                LazyColumn(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                        .padding(top = 16.dp)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    item {
+                        ContactSelectionButton(
+                            selectedContacts = viewModel.selectedContacts.toList(),
+                            onClick = { showDialog = true }
+                        )
+                        Spacer(Modifier.padding(12.dp))
+                        DateSelectionField(
+                            selectedDate = if (viewModel.date != LocalDate.fromEpochDays(0)) {
+                                formatLocalDate(viewModel.date)
+                            } else {
+                                "Выберите дату"
+                            },
+                            onDateSelected = { viewModel.updateDate(it) },
+                        )
+                        Spacer(Modifier.padding(top = 4.dp))
+                        TimeSelectionField(
+                            selectedTime = if (viewModel.time != LocalTime.fromMillisecondOfDay(0)) {
+                                formatLocalTime(viewModel.time)
+                            } else {
+                                "Выберите время"
+                            },
+                            onTimeSelected = { viewModel.updateTime(it) }
+                        )
+                    }
+
+                    item {
+                        Text(
+                            text = "Темы для обсуждения:",
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 24.dp)
+                        )
+                        Spacer(modifier = Modifier.padding(top = 12.dp))
+                    }
+
+                    itemsIndexed(items = viewModel.topics) { index, _ ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                        ) {
+                            OutlinedTextField(
+                                value = viewModel.topics[index].name.value ?: "",
+                                onValueChange = { newValue ->
+                                    viewModel.updateTopicName(index, newValue)
+                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
+                                },
+                                label = { Text("Название темы") },
+                                shape = RoundedCornerShape(
+                                    bottomStart = 6.dp,
+                                    bottomEnd = 6.dp,
+                                    topStart = 12.dp,
+                                    topEnd = 12.dp
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp, start = 12.dp, end = 12.dp)
+                            )
+                            OutlinedTextField(
+                                value = viewModel.topics[index].description.value ?: "",
+                                onValueChange = { newValue ->
+                                    viewModel.updateTopicDescription(index, newValue)
+                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
+                                },
+                                label = { Text("Описание темы") },
+                                shape = RoundedCornerShape(
+                                    topStart = 6.dp,
+                                    topEnd = 6.dp,
+                                    bottomStart = 12.dp,
+                                    bottomEnd = 12.dp
+                                ),
+                                minLines = 2,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 6.dp)
+                            )
+                        }
+                        Spacer(Modifier.padding(top = 8.dp))
+                    }
+
+                    item {
+                        TextButton(
+                            onClick = { viewModel.topics.add(TopicUI()) },
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) {
+                            Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить тему")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Добавить тему")
+                        }
+                    }
+
+                    item {
+                        Button(
+                            onClick = {
+                                viewModel.insertMeetingInDatabase()
+                                navController.popBackStack()
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 20.dp)
+                                .height(48.dp)
+                        ) {
+                            Text("Сохранить встречу")
+                        }
                     }
                 }
             }
+
+            if (showDialog) {
+                SelectContactsDialog(
+                    contacts = viewModel.contacts.value,
+                    selectedContacts = viewModel.selectedContacts.toList(),
+                    onContactToggle = { contact: ContactUI ->
+                        if (viewModel.selectedContacts.contains(contact)) {
+                            viewModel.selectedContacts.remove(contact)
+                        } else {
+                            viewModel.selectedContacts.add(contact)
+                        }
+                    },
+                    onDismiss = { showDialog = false }
+                )
+            }
         }
-    }
+    )
 }
 
 @Composable
 fun SelectContactsDialog(
-    contacts: List<String>,
-    selectedContacts: List<String>,
-    onContactToggle: (String) -> Unit,
+    contacts: List<ContactUI>,
+    selectedContacts: List<ContactUI>,
+    onContactToggle: (ContactUI) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -327,7 +313,7 @@ fun SelectContactsDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = contact.first().toString(),
+                                text = convertContactToAlias(contact).first().toString(),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -337,7 +323,7 @@ fun SelectContactsDialog(
 
                         // Имя контакта
                         Text(
-                            text = contact,
+                            text = convertContactToAlias(contact),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f)
                         )
@@ -361,7 +347,7 @@ fun SelectContactsDialog(
 
 @Composable
 fun ContactSelectionButton(
-    selectedContacts: List<String>,
+    selectedContacts: List<ContactUI>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -406,7 +392,9 @@ fun ContactSelectionButton(
                         )
                 } else {
                     Text(
-                        text = selectedContacts.joinToString(", "),
+                        text = selectedContacts.joinToString(", ") {
+                            convertContactToAlias(it)
+                        },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )

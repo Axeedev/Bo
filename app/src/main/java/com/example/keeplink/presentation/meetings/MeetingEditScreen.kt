@@ -1,12 +1,225 @@
 package com.example.keeplink.presentation.meetings
 
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.example.keeplink.model.TopicUI
+import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.meeting.MEETING_ADD_VIEW_MODEL_ALIAS
+import com.example.keeplink.view_models.meeting.MEETING_EDIT_VIEW_MODEL_ALIAS
+import com.example.keeplink.view_models.meeting.MeetingEditViewModel
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 @Composable
 fun MeetingEditScreen(
-//    navController: NavController = rememberNavController(),
-//    systemUiController: SystemUiController = rememberSystemUiController(),
-//    isSystemInDarkTheme: Boolean = false,
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
+    isSystemInDarkTheme: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
+    val context = LocalContext.current
 
+    var showDialog by remember { mutableStateOf(false) }
+    val viewModel: MeetingEditViewModel = hiltViewModel()
+
+    Scaffold(
+        modifier = Modifier.background(Color.White),
+        content = { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White)
+                    .padding(innerPadding)
+            ) {
+                TopNavBar(
+                    headerText = "Редактирование встречи",
+                    onSaveClicked = {
+                        val meetingUpdateResult = viewModel.updateMeetingInDatabase()
+                        Log.d(MEETING_EDIT_VIEW_MODEL_ALIAS, "Meeting updated in db, is successful: $meetingUpdateResult")
+                    },
+                    navController = navController,
+                )
+
+                LazyColumn(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                        .padding(top = 16.dp)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    item {
+                        ContactSelectionButton(
+                            selectedContacts = viewModel.selectedContacts.toList(),
+                            onClick = { showDialog = true }
+                        )
+                        Spacer(Modifier.padding(12.dp))
+                        DateSelectionField(
+                            selectedDate = if (viewModel.date != LocalDate.fromEpochDays(0)) {
+                                formatLocalDate(viewModel.date)
+                            } else {
+                                "Выберите дату"
+                            },
+                            onDateSelected = { viewModel.updateDate(it) },
+                        )
+                        Spacer(Modifier.padding(top = 4.dp))
+                        TimeSelectionField(
+                            selectedTime = if (viewModel.time != LocalTime.fromMillisecondOfDay(0)) {
+                                formatLocalTime(viewModel.time)
+                            } else {
+                                "Выберите время"
+                            },
+                            onTimeSelected = { viewModel.updateTime(it) }
+                        )
+                    }
+
+                    item {
+                        Text(
+                            text = "Темы для обсуждения:",
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 24.dp)
+                        )
+                        Spacer(modifier = Modifier.padding(top = 12.dp))
+                    }
+
+                    itemsIndexed(items = viewModel.topics) { index, _ ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                        ) {
+                            OutlinedTextField(
+                                value = viewModel.topics[index].name.value ?: "",
+                                onValueChange = { newValue ->
+                                    viewModel.updateTopicName(index, newValue)
+                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
+                                },
+                                label = { Text("Название темы") },
+                                shape = RoundedCornerShape(
+                                    bottomStart = 6.dp,
+                                    bottomEnd = 6.dp,
+                                    topStart = 12.dp,
+                                    topEnd = 12.dp
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp, start = 12.dp, end = 12.dp)
+                            )
+                            OutlinedTextField(
+                                value = viewModel.topics[index].description.value ?: "",
+                                onValueChange = { newValue ->
+                                    viewModel.updateTopicDescription(index, newValue)
+                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
+                                },
+                                label = { Text("Описание темы") },
+                                shape = RoundedCornerShape(
+                                    topStart = 6.dp,
+                                    topEnd = 6.dp,
+                                    bottomStart = 12.dp,
+                                    bottomEnd = 12.dp
+                                ),
+                                minLines = 2,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 6.dp)
+                            )
+                        }
+                        Spacer(Modifier.padding(top = 8.dp))
+                    }
+
+                    item {
+                        TextButton(
+                            onClick = { viewModel.addBlankTopic() },
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) {
+                            Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить тему")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Добавить тему")
+                        }
+                    }
+
+                    item {
+                        Button(
+                            onClick = {
+                                viewModel.updateMeetingInDatabase()
+                                navController.popBackStack()
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 20.dp)
+                                .height(48.dp)
+                        ) {
+                            Text("Сохранить встречу")
+                        }
+                    }
+                }
+            }
+
+            if (showDialog) {
+                SelectContactsDialog(
+                    contacts = viewModel.contacts.value,
+                    selectedContacts = viewModel.selectedContacts,
+                    onContactToggle = { contact ->
+                        if (viewModel.selectedContacts.contains(contact)) {
+                            viewModel.selectedContacts.remove(contact)
+                        } else {
+                            viewModel.selectedContacts.add(contact)
+                        }
+                    },
+                    onDismiss = { showDialog = false }
+                )
+            }
+        }
+    )
 }
+
+@Preview(showSystemUi = true)
+@Composable
+fun MeetingEditScreenPreview() {
+    MeetingEditScreen()
+}
+
