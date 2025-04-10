@@ -11,7 +11,7 @@ class SyncRepositoryImpl(
     private val api: SyncApi,
     private val preferences: SharedPreferences
 ) : SyncRepository {
-    override suspend fun sendContacts(contacts: List<Contact>){
+    override suspend fun sendContacts(contacts: List<Contact>) : SyncResponse?{
 
         val contactsToServer: MutableList<Contact> = contacts.toMutableList()
         val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
@@ -32,36 +32,31 @@ class SyncRepositoryImpl(
                 }
             }
         }
-        try {
-            api.sendContacts(
+        return try {
+            val response = api.sendContacts(
                 SyncRequest(
-                    contacts = contactsToServer.toList(),
-                    contactsIds = contactsIdToServer.toList()
+                    contactUpdatesFromClient = contactsToServer.toList(),
+                    contactUpdatesFromServer = contactsIdToServer.toList()
                 )
             )
-            Log.d(SYNC_IMPL_TAG, "$contactsToServer\n$contactsIdToServer")
+            if (response.isSuccessful){
+                response.body()
+            }
+            else{
+                null
+            }
         }
         catch (exception:HttpException){
             Log.d(SYNC_IMPL_TAG, "caught: $exception")
+            null
         }
         catch (exc: Exception){
             Log.d(SYNC_IMPL_TAG, "unknown error: $exc")
+            null
         }
 
 
 
-    }
-
-    override suspend fun getContacts(): Response<List<Contact>> {
-        return try {
-            api.getContacts()
-        }
-        catch (exception:HttpException){
-            api.getContacts()
-        }
-        finally {
-
-        }
     }
 
     companion object{

@@ -35,7 +35,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 object DatabaseModule {
-//    const val SHARED_PREFERENCES_KEY = "shared_preferences"
+    //    const val SHARED_PREFERENCES_KEY = "shared_preferences"
     @Singleton
     @Provides
     fun provideRealm(): Realm {
@@ -64,9 +64,10 @@ object DatabaseModule {
     fun provideMongoRepository(realm: Realm): MongoRepository {
         return MongoRepositoryImpl(realm = realm)
     }
+
     @Singleton
     @Provides
-    fun provideSyncApi(okHttpClient: OkHttpClient):SyncApi{
+    fun provideSyncApi(okHttpClient: OkHttpClient): SyncApi {
         val moshi = Moshi.Builder()
             .add(KotlinJsonAdapterFactory())
             .build()
@@ -77,13 +78,14 @@ object DatabaseModule {
             .build()
             .create(SyncApi::class.java)
     }
+
     @Singleton
     @Provides
     fun provideSyncRepository(
         api: SyncApi,
         preferences: SharedPreferences
-    ):SyncRepositoryImpl{
-        return SyncRepositoryImpl(api,preferences )
+    ): SyncRepositoryImpl {
+        return SyncRepositoryImpl(api, preferences)
     }
 
 //    @Provides
@@ -91,8 +93,6 @@ object DatabaseModule {
 //    fun provideSharedPreferences(app: Application): SharedPreferences {
 //        return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
 //    }
-
-
 
 
 }

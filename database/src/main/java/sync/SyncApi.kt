@@ -11,9 +11,7 @@ interface SyncApi {
     @POST("api/sync/send")
     suspend fun sendContacts(
         @Body request: SyncRequest
-    )
+    ) : Response<SyncResponse?>
 
-    @GET("api/sync/response")
-    suspend fun getContacts(): Response<List<Contact>>
 
 }

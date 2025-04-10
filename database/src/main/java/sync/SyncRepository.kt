@@ -5,7 +5,5 @@ import retrofit2.Response
 
 interface SyncRepository {
 
-    suspend fun sendContacts(contacts: List<Contact>)
-
-    suspend fun getContacts():Response<List<Contact>>
+    suspend fun sendContacts(contacts: List<Contact>): SyncResponse?
 }

@@ -1,7 +1,11 @@
 package sync
 
 import dev.magus.database.model.Contact
+import dev.magus.database.model.Meeting
 
 data class SyncResponse(
-    val updatedContacts: List<Contact>
+    val contactsToUpdate: List<Contact> = emptyList(),
+    val contactsUpdated: List<ContactsIdToSever> = emptyList(),
+    val meetingsToUpdate: List<Meeting> = emptyList(),
+    val meetingsUpdated: List<ContactsIdToSever> = emptyList()
 )
