@@ -1,6 +1,5 @@
 package com.example.keeplink.presentation.auth
 
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -43,13 +41,13 @@ import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.AuthViewModel
-import sync.SyncRepositoryImpl
 
 @Composable
 fun WelcomeScreen(
     navController: NavController,
     viewModel: AuthViewModel
 ) {
+
 
 
     val context = LocalContext.current

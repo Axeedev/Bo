@@ -27,17 +27,18 @@ import javax.inject.Singleton
 object AppModule {
     const val SHARED_PREFERENCES_KEY = "shared_preferences"
 
-    @Provides
-    @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
 
-        return OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .build()
-    }
+//    @Provides
+//    @Singleton
+//    fun provideOkHttpClient(): OkHttpClient {
+//        val logging = HttpLoggingInterceptor().apply {
+//            level = HttpLoggingInterceptor.Level.BODY
+//        }
+//
+//        return OkHttpClient.Builder()
+//            .addInterceptor(logging)
+//            .build()
+//    }
 
     @Provides
     @Singleton

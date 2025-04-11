@@ -3,15 +3,19 @@ package sync
 import android.content.SharedPreferences
 import android.util.Log
 import dev.magus.database.model.Contact
+import dev.magus.database.model.Meeting
 import retrofit2.HttpException
-import retrofit2.Response
-import java.util.prefs.Preferences
 
 class SyncRepositoryImpl(
     private val api: SyncApi,
     private val preferences: SharedPreferences
 ) : SyncRepository {
-    override suspend fun sendContacts(contacts: List<Contact>) : SyncResponse?{
+    override suspend fun sendContacts(
+        contacts: List<Contact>,
+        contactUpdatesFromServer: List<ContactsIdToSever>,
+        meetingUpdatesFromClient: List<Meeting>,
+        meetingUpdatesFromServer: List<ContactsIdToSever>
+    ) : SyncResult<Unit>{
 
         val contactsToServer: MutableList<Contact> = contacts.toMutableList()
         val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
@@ -40,19 +44,19 @@ class SyncRepositoryImpl(
                 )
             )
             if (response.isSuccessful){
-                response.body()
+                SyncResult.Success()
             }
             else{
-                null
+                SyncResult.Failure()
             }
         }
         catch (exception:HttpException){
             Log.d(SYNC_IMPL_TAG, "caught: $exception")
-            null
+            SyncResult.Failure()
         }
         catch (exc: Exception){
             Log.d(SYNC_IMPL_TAG, "unknown error: $exc")
-            null
+            SyncResult.Failure()
         }
 
 

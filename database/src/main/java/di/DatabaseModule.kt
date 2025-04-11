@@ -5,6 +5,7 @@ import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -62,6 +63,15 @@ object DatabaseModule {
             .build()
         return Realm.open(config)
     }
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
+
+
+        return OkHttpClient.Builder()
+            .addInterceptor(syncInterceptor)
+            .build()
+    }
 
     @Singleton
     @Provides
@@ -70,7 +80,7 @@ object DatabaseModule {
     }
 
     @Provides
-    fun provideTokenProvider(sharedPreferences: SharedPreferences) = TokenProviderImpl(sharedPreferences)
+    fun provideTokenProvider(sharedPreferences: SharedPreferences):TokenProvider = TokenProviderImpl(sharedPreferences)
 
 
     @Provides

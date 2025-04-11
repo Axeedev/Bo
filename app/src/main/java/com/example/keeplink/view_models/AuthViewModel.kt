@@ -8,9 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.auth.AuthRepository
 import com.example.keeplink.auth.AuthResult
+import com.example.keeplink.auth.IsUserRegisteredResult
 import com.example.keeplink.util.AuthState
 import com.example.keeplink.util.AuthUiEvent
-import com.example.keeplink.auth.IsUserRegisteredResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val repository: AuthRepository
+    private val repository: AuthRepository,
 ): ViewModel() {
     var state by mutableStateOf(AuthState())
 
