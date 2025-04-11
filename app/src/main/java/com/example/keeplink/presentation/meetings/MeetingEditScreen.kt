@@ -38,15 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.keeplink.model.TopicUI
+import com.example.keeplink.Screen
 import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.meeting.MEETING_ADD_VIEW_MODEL_ALIAS
-import com.example.keeplink.view_models.meeting.MEETING_EDIT_VIEW_MODEL_ALIAS
 import com.example.keeplink.view_models.meeting.MeetingEditViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 
 @Composable
 fun MeetingEditScreen(
@@ -73,8 +71,21 @@ fun MeetingEditScreen(
                 TopNavBar(
                     headerText = "Редактирование встречи",
                     onSaveClicked = {
-                        val meetingUpdateResult = viewModel.updateMeetingInDatabase()
-                        Log.d(MEETING_EDIT_VIEW_MODEL_ALIAS, "Meeting updated in db, is successful: $meetingUpdateResult")
+                        viewModel.updateMeetingInDatabase {
+                            Log.d("MeetingEditScreen", "Update successful")
+                            val previousEntry = navController.previousBackStackEntry
+                            if (previousEntry != null) {
+                                Log.d("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
+                                previousEntry.savedStateHandle.set("fromEditScreen", true)
+                            } else {
+                                Log.w("MeetingEditScreen", "No previous back stack entry found")
+                            }
+                            navController.popBackStack(
+                                route = "${Screen.MEETING_INFO_SCREEN_ROUTE}?meetingIdHexString=${viewModel.meetingIdHexString}",
+                                inclusive = false
+                            )
+                        }
+                        Log.d("MeetingEditScreen", "Save clicked, updateMeetingInDatabase success")
                     },
                     navController = navController,
                 )
@@ -103,11 +114,7 @@ fun MeetingEditScreen(
                         )
                         Spacer(Modifier.padding(top = 4.dp))
                         TimeSelectionField(
-                            selectedTime = if (viewModel.time != LocalTime.fromMillisecondOfDay(0)) {
-                                formatLocalTime(viewModel.time)
-                            } else {
-                                "Выберите время"
-                            },
+                            selectedTime = formatLocalTime(viewModel.time),
                             onTimeSelected = { viewModel.updateTime(it) }
                         )
                     }
@@ -184,8 +191,20 @@ fun MeetingEditScreen(
                     item {
                         Button(
                             onClick = {
-                                viewModel.updateMeetingInDatabase()
-                                navController.popBackStack()
+                                viewModel.updateMeetingInDatabase {
+                                    Log.d("MeetingEditScreen", "Update successful")
+                                    val previousEntry = navController.previousBackStackEntry
+                                    if (previousEntry != null) {
+                                        Log.d("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
+                                        previousEntry.savedStateHandle.set("fromEditScreen", true)
+                                    } else {
+                                        Log.w("MeetingEditScreen", "No previous back stack entry found")
+                                    }
+                                    navController.popBackStack(
+                                        route = "${Screen.MEETING_INFO_SCREEN_ROUTE}?meetingIdHexString=${viewModel.meetingIdHexString}",
+                                        inclusive = false
+                                    )
+                                }
                             },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier

@@ -19,10 +19,12 @@ import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 
-const val MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS = "MeetingInfoAndEditViewModel"
+private const val MEETING_INFO_VIEW_MODEL_ALIAS = "MeetingInfoViewModel"
 
 @HiltViewModel
 class MeetingInfoViewModel @Inject constructor(
@@ -36,20 +38,25 @@ class MeetingInfoViewModel @Inject constructor(
     val contactsIds: MutableList<ObjectId> = mutableListOf()
 
     init {
-        viewModelScope.launch {
-            if (meetingIdHexString != null) {
-                val foundMeeting = repository.findMeeting(ObjectId(hexString = meetingIdHexString))?.toUiModel()
-                if (foundMeeting != null) {
-                    this@MeetingInfoViewModel.timestamp.value = foundMeeting.timestamp
-                    this@MeetingInfoViewModel.description.value = foundMeeting.description ?: ""
-                    this@MeetingInfoViewModel.contactsIds.addAll(foundMeeting.contactsIds)
-                    this@MeetingInfoViewModel.topics.addAll(foundMeeting.topics)
-                } else {
-                    Log.e(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Failed to find ьууештп with id $meetingIdHexString.")
+        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "MeetingInfoViewModel init called with meetingId: $meetingIdHexString")
+        if (meetingIdHexString != null) {
+            viewModelScope.launch {
+                repository.getMeetingFlow(ObjectId(meetingIdHexString)).collect { meeting ->
+                    if (meeting != null) {
+                        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Flow updated meeting: $meeting")
+                        timestamp.value = meeting.timestamp
+                        topics.clear()
+                        topics.addAll(meeting.topics.map { it.toUiModel() })
+                        description.value = meeting.description ?: ""
+                        contactsIds.clear()
+                        contactsIds.addAll(meeting.contactsIds)
+                    } else {
+                        Log.e(MEETING_INFO_VIEW_MODEL_ALIAS, "Flow returned null meeting for id $meetingIdHexString")
+                    }
                 }
-            } else {
-                Log.e(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
             }
+        } else {
+            Log.e(MEETING_INFO_VIEW_MODEL_ALIAS, "meetingIdHexString is null, cannot load meeting info.")
         }
     }
 
@@ -106,7 +113,7 @@ class MeetingInfoViewModel @Inject constructor(
     fun removeContactFromMeeting(contactId: ObjectId) {
         if (!contactsIds.remove(contactId)) {
             Log.w(
-                MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS,
+                MEETING_INFO_VIEW_MODEL_ALIAS,
                 "Failed to remove contact from meeting: no such contact found."
             )
         }
@@ -121,11 +128,11 @@ class MeetingInfoViewModel @Inject constructor(
                 val fixedMeetingId = this@MeetingInfoViewModel.meetingIdHexString
                 if (fixedMeetingId == null) {
                     Log.e(
-                        MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS,
+                        MEETING_INFO_VIEW_MODEL_ALIAS,
                         "Error: null value got in contactId field instead of ObjectID hex string"
                     )
                 } else {
-                    Log.d(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Update meeting to be: ${
+                    Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Update meeting to be: ${
                         Meeting().apply {
                             _id = ObjectId(hexString = fixedMeetingId)
                             timestamp = timestampSnapshot
@@ -153,7 +160,7 @@ class MeetingInfoViewModel @Inject constructor(
     }
 
     fun deleteMeeting(): Boolean {
-        Log.d(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "deleteMeeting() started")
+        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "deleteMeeting() started")
         var success = false
         runBlocking {
             if (meetingIdHexString != null) {
@@ -163,7 +170,7 @@ class MeetingInfoViewModel @Inject constructor(
                 success = false
             }
         }
-        Log.d(MEETING_INFO_AND_EDIT_VIEW_MODEL_ALIAS, "Return $success")
+        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Return $success")
         return success
     }
 }

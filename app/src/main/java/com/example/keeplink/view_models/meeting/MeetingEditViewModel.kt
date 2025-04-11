@@ -27,7 +27,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 
-const val MEETING_EDIT_VIEW_MODEL_ALIAS = "MeetingEditViewModel"
+private const val MEETING_EDIT_VIEW_MODEL_ALIAS = "MeetingEditViewModel"
 
 @HiltViewModel
 class MeetingEditViewModel @Inject constructor(
@@ -44,31 +44,39 @@ class MeetingEditViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            if (meetingIdHexString != null) {
-                val meeting: Meeting? = repository.findMeeting(id = ObjectId(meetingIdHexString))
-                if (meeting == null) {
-                    Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "failed to find meeting with id meetingIdHexString.")
-                    return@launch
-                }
-                this@MeetingEditViewModel.date = meeting.timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).date
-                this@MeetingEditViewModel.time = meeting.timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).time
-                this@MeetingEditViewModel.topics = mutableStateListOf(*meeting.topics.toList().map { it.toUiModel() }.toTypedArray())
-                this@MeetingEditViewModel.description = meeting.description ?: ""
-                this@MeetingEditViewModel.selectedContacts.addAll(
-                    meeting.contactsIds
-                        .map { contactId ->
-                            repository.findContact(contactId)?.toUiModel()
-                        }
-                        .filterNotNull()
-                )
-                repository.getAllContacts().collect { receivedContacts ->
-                    contacts.value = receivedContacts.map { contact ->
-                        contact.toUiModel()
-                    }
-                }
-            } else {
-                Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
+            loadMeetingData(this@MeetingEditViewModel.meetingIdHexString)
+            collectContacts()
+        }
+    }
+
+    private suspend fun collectContacts() {
+        repository.getAllContacts().collect { receivedContacts ->
+            contacts.value = receivedContacts.map { contact ->
+                contact.toUiModel()
             }
+        }
+    }
+
+    private fun loadMeetingData(meetingIdHexString: String?) {
+        if (meetingIdHexString != null) {
+            val meeting: Meeting? = repository.findMeeting(id = ObjectId(meetingIdHexString))
+            if (meeting == null) {
+                Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "failed to find meeting with id meetingIdHexString.")
+                return
+            }
+            this@MeetingEditViewModel.date = meeting.timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).date
+            this@MeetingEditViewModel.time = meeting.timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).time
+            this@MeetingEditViewModel.topics = mutableStateListOf(*meeting.topics.toList().map { it.toUiModel() }.toTypedArray())
+            this@MeetingEditViewModel.description = meeting.description ?: ""
+            this@MeetingEditViewModel.selectedContacts.addAll(
+                meeting.contactsIds
+                    .map { contactId ->
+                        repository.findContact(contactId)?.toUiModel()
+                    }
+                    .filterNotNull()
+            )
+        } else {
+            Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
         }
     }
 
@@ -93,25 +101,29 @@ class MeetingEditViewModel @Inject constructor(
         topics[topicIndex].description.value = description
     }
 
-    fun updateMeetingInDatabase(): Boolean {
-        var success = false
+    fun updateMeetingInDatabase(onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
             val contactsInvited: Boolean = this@MeetingEditViewModel.contacts.value.isNotEmpty()
             val selectedDateTime = this@MeetingEditViewModel.date.atTime(this@MeetingEditViewModel.time)
-            if (contactsInvited) {
+            if (contactsInvited && this@MeetingEditViewModel.meetingIdHexString != null) {
+                Log.d(MEETING_EDIT_VIEW_MODEL_ALIAS, "Update meeting with id ${this@MeetingEditViewModel.meetingIdHexString} to be ${Meeting().apply {
+                    _id = ObjectId(this@MeetingEditViewModel.meetingIdHexString)
+                    timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
+                    description = this@MeetingEditViewModel.description
+                    topics = this@MeetingEditViewModel.topics.map { it.toRealmModel() }.toRealmList()
+                    contactsIds = this@MeetingEditViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
+                }}")
                 repository.updateMeeting(meeting = Meeting().apply {
-                        timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
-                        description = this@MeetingEditViewModel.description
-                        topics = this@MeetingEditViewModel.topics.map { it.toRealmModel() }.toRealmList()
-                        contactsIds = this@MeetingEditViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
-                    }
-                )
-                success = true
+                    _id = ObjectId(this@MeetingEditViewModel.meetingIdHexString)
+                    timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
+                    description = this@MeetingEditViewModel.description
+                    topics = this@MeetingEditViewModel.topics.map { it.toRealmModel() }.toRealmList()
+                    contactsIds = this@MeetingEditViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
+                })
+                onSuccess() // Вызываем callback после успешного обновления
             } else {
-                success = false
+                Log.w(MEETING_EDIT_VIEW_MODEL_ALIAS, "Update failed: contacts empty or meetingIdHexString is null")
             }
         }
-
-        return success
     }
 }

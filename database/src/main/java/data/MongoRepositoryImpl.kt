@@ -102,6 +102,12 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         }
     }
 
+    override fun getMeetingFlow(id: ObjectId): Flow<Meeting?> {
+        return realm.query<Meeting>("_id == $0", id).asFlow().map { results ->
+            results.list.firstOrNull()
+        }
+    }
+
     override suspend fun updateMeeting(meeting: Meeting) {
         realm.write {
             val queriedMeeting = query<Meeting>(query = "_id == $0", meeting._id).first().find()

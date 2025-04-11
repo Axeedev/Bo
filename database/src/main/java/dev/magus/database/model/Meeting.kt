@@ -35,8 +35,6 @@ class Meeting(
                 TimeZone.currentSystemDefault())
             val isMeetingInFuture = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) > currentDate
             val isMeetingOver = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()) < currentDate
-            Log.d("MeetingKT", "meetingDate=$currentDate, isInFuture=$isMeetingInFuture, isOver=$isMeetingOver")
-            Log.d("MeetingKT", "currentDate=${timestamp.toLocalDateTime(TimeZone.currentSystemDefault())}")
             return if (isMeetingInFuture) {
                 MeetingStatus.PLANNED
             } else {
