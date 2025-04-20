@@ -26,6 +26,7 @@ import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import sync.SyncApi
@@ -67,9 +68,12 @@ object DatabaseModule {
     @Singleton
     fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
 
-
+        val interceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
         return OkHttpClient.Builder()
             .addInterceptor(syncInterceptor)
+            .addInterceptor(interceptor)
             .build()
     }
 
@@ -95,7 +99,7 @@ object DatabaseModule {
             .add(KotlinJsonAdapterFactory())
             .build()
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.193:8080/")
+            .baseUrl("http://172.20.10.3:8080/")
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()

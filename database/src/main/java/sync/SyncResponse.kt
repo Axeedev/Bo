@@ -1,7 +1,9 @@
 package sync
 
 import dev.magus.database.model.Contact
+import dev.magus.database.model.ContactDto
 import dev.magus.database.model.Meeting
+import dev.magus.database.model.MeetingDto
 
 data class SyncResponse(
     val contactsToUpdate: List<Contact> = emptyList(),

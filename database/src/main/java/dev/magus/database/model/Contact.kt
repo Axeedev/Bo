@@ -9,6 +9,9 @@ import org.mongodb.kbson.ObjectId
 class Contact: RealmObject {
     @PrimaryKey
     var _id: ObjectId = ObjectId()
+    var clientEditTimestamp: Long? = null
+    var serverEditTimestamp: Long? = null
+    var deletionTimestamp: Long? = null
     var name: String? = null
     var surname: String? = null
     var patronymic: String? = null
@@ -29,9 +32,6 @@ class Contact: RealmObject {
     var otherNotes: String? = null
     var site: String? = null
     var owner: User? = null
-    var clientEditTimestamp: Long? = null
-    var serverEditTimestamp: Long? = null
-    var deletionTimestamp: Long? = null
 
 
     override fun toString(): String {
@@ -39,6 +39,32 @@ class Contact: RealmObject {
     }
 
 }
+fun Contact.toDto(): ContactDto = ContactDto(
+    id = _id.toHexString(),
+    name = name,
+    surname = surname,
+    patronymic = patronymic,
+    photoPath = photoPath,
+    placeOfMeeting = placeOfMeeting?.name ?: "",
+    tags = tags.map { it.name ?: "" },
+    numbers = numbers.map { it.number ?: "" },
+    dates = dates.map { it.toString() },
+    socialNetworks = socialNetworks.map { it.link ?: "" },
+    professions = professions.map { it.profession ?: "" },
+    emails = emails.map { it.email ?: "" },
+    appearance = appearance,
+    contextOfMeeting = contextOfMeeting,
+    city = city,
+    street = street,
+    building = building,
+    flat = flat,
+    otherNotes = otherNotes,
+    site = site,
+    ownerId = owner?._id?.toHexString(),
+    clientEditTimestamp = clientEditTimestamp,
+    serverEditTimestamp = serverEditTimestamp,
+    deletionTimestamp = deletionTimestamp
+)
 
 
 

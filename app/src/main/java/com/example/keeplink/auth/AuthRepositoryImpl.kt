@@ -44,12 +44,14 @@ class AuthRepositoryImpl(
 
     override suspend fun signIn(phoneNumber: String, password: String): AuthResult<Unit> {
         return try {
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Started")
             val response = api.signIn(
                 request = SignInRequest(
                     phoneNumber = phoneNumber,
                     password = password
                 )
             )
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, response.body()?.accessToken ?: "empty")
             if (response.code() in 200..299) {
                 saveTokens(response)
                 AuthResult.Authorized()
@@ -159,6 +161,7 @@ class AuthRepositoryImpl(
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
 
             val accessToken = authResponse.accessToken
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, accessToken)
             val responseBody = response.body()
             val accessTokenExpiration: Long
             if (responseBody != null) {

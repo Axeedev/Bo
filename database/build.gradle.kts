@@ -50,4 +50,5 @@ dependencies {
     implementation(libs.realm.android)
     implementation(libs.realm.gradle.plugin)
     ksp(libs.realm.compiler)
+    implementation(libs.logging.interceptor)
 }

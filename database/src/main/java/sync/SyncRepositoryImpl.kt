@@ -3,7 +3,11 @@ package sync
 import android.content.SharedPreferences
 import android.util.Log
 import dev.magus.database.model.Contact
+import dev.magus.database.model.ContactDto
 import dev.magus.database.model.Meeting
+import dev.magus.database.model.MeetingDto
+import dev.magus.database.model.toDto
+import okio.EOFException
 import retrofit2.HttpException
 
 class SyncRepositoryImpl(
@@ -11,13 +15,17 @@ class SyncRepositoryImpl(
     private val preferences: SharedPreferences
 ) : SyncRepository {
     override suspend fun sendContacts(
-        contacts: List<Contact>,
+        contacts: List<ContactDto>,
         contactUpdatesFromServer: List<ContactsIdToSever>,
-        meetingUpdatesFromClient: List<Meeting>,
+        meetingUpdatesFromClient: List<MeetingDto>,
         meetingUpdatesFromServer: List<ContactsIdToSever>
     ) : SyncResult<Unit>{
 
-        val contactsToServer: MutableList<Contact> = contacts.toMutableList()
+        val contactsToServer: MutableList<ContactDto> = mutableListOf<ContactDto>().apply {
+            contacts.forEach{
+                add(it)
+            }
+        }
         val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
         contacts.forEach {
             it.serverEditTimestamp?.let { serverEditTime ->
@@ -27,7 +35,7 @@ class SyncRepositoryImpl(
                     } else {
                         contactsIdToServer.add(
                             ContactsIdToSever(
-                                it._id,
+                                it.id,
                                 clientEditTime,
                                 serverEditTime
                             )
@@ -37,16 +45,20 @@ class SyncRepositoryImpl(
             }
         }
         return try {
+            Log.d(SYNC_IMPL_TAG, "not sent")
             val response = api.sendContacts(
                 SyncRequest(
                     contactUpdatesFromClient = contactsToServer.toList(),
                     contactUpdatesFromServer = contactsIdToServer.toList()
                 )
             )
+            Log.d(SYNC_IMPL_TAG, "sent")
             if (response.isSuccessful){
+                Log.d(SYNC_IMPL_TAG, response.body().toString())
                 SyncResult.Success()
             }
             else{
+                Log.d(SYNC_IMPL_TAG, response.code().toString())
                 SyncResult.Failure()
             }
         }
@@ -54,7 +66,7 @@ class SyncRepositoryImpl(
             Log.d(SYNC_IMPL_TAG, "caught: $exception")
             SyncResult.Failure()
         }
-        catch (exc: Exception){
+        catch (exc: EOFException){
             Log.d(SYNC_IMPL_TAG, "unknown error: $exc")
             SyncResult.Failure()
         }
