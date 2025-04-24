@@ -8,3 +8,11 @@ class PhoneNumber(
     var type: String? = null
     var number: String? = null
 }
+
+class PhoneNumberDto(
+
+) {
+    var type: String? = null
+    var number: String? = null
+}
+

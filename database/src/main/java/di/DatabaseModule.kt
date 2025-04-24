@@ -100,7 +100,7 @@ object DatabaseModule {
             .add(KotlinJsonAdapterFactory())
             .build()
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.193:8080/")
+            .baseUrl("http://172.20.10.3:8080/")
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
@@ -111,9 +111,10 @@ object DatabaseModule {
     @Provides
     fun provideSyncRepository(
         api: SyncApi,
-        preferences: SharedPreferences
+        preferences: SharedPreferences,
+        mongoRepositoryImpl: MongoRepository
     ): SyncRepositoryImpl {
-        return SyncRepositoryImpl(api, preferences)
+        return SyncRepositoryImpl(api, preferences, mongoRepositoryImpl)
     }
 
 

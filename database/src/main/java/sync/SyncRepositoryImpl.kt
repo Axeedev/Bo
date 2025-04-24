@@ -2,14 +2,19 @@ package sync
 
 import android.content.SharedPreferences
 import android.util.Log
+import data.MongoRepository
+import data.MongoRepositoryImpl
+import dev.magus.database.model.Contact
 import dev.magus.database.model.ContactDto
 import dev.magus.database.model.MeetingDto
+import dev.magus.database.model.toContact
 import okio.EOFException
 import retrofit2.HttpException
 
 class SyncRepositoryImpl(
     private val api: SyncApi,
-    private val preferences: SharedPreferences
+    private val preferences: SharedPreferences,
+    private val mongoRepositoryImpl: MongoRepository
 ) : SyncRepository {
     override suspend fun sendContacts(
         contacts: List<ContactDto>,
@@ -49,10 +54,18 @@ class SyncRepositoryImpl(
                     contactUpdatesFromServer = contactsIdToServer.toList()
                 )
             )
-            Log.d(SYNC_IMPL_TAG, "sent")
+
+            Log.d(SYNC_IMPL_TAG, "sent: ${contacts.joinToString(", ")}")
             if (response.isSuccessful){
                 Log.d(SYNC_IMPL_TAG, response.body().toString())
+                val contacts = response.body()?.contactsToUpdate ?: listOf()
+                Log.d("got following contacts:", contacts.joinToString(", "))
+                contacts.forEach {
+                    mongoRepositoryImpl.updateContact(it.toContact())
+                }
+
                 SyncResult.Success()
+
             }
             else{
                 Log.d(SYNC_IMPL_TAG, response.code().toString())

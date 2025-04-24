@@ -39,24 +39,8 @@ class MainActivity : ComponentActivity() {
                 serverEditTimestamp = 50
                 this.name = "Yuriy"
                 this.placeOfMeeting = PlaceOfMeeting().apply { this.name = "RIBALKA!" }
-                this.ownerId = "680a7258c281e62f61b2c5ec"
+                this.ownerId = "680a7258c281e62f61b2c5c"
             }.toDto(),
-//            Contact().apply {
-//                clientEditTimestamp = 50
-//                serverEditTimestamp = 30
-//            }.toDto(),
-//            Contact().apply {
-//                clientEditTimestamp = 50
-//                serverEditTimestamp = 50
-//            }.toDto(),
-//            Contact().apply {
-//                clientEditTimestamp = 100
-//                serverEditTimestamp = 50
-//            }.toDto(),
-//            Contact().apply {
-//                clientEditTimestamp = 30
-//                serverEditTimestamp = 500
-//            }.toDto()
         )
         Log.d("MainActivity", "$contacts")
         Log.d("MainActivity", "Request done!")

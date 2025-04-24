@@ -13,3 +13,12 @@ class SocialNetwork(
         get() { return SocialNetworkType.valueOf(socialNetworkTypeRealm) }
         set(value) { socialNetworkTypeRealm = value.name }
 }
+
+class SocialNetworkDto{
+    var link: String? = null
+}
+//fun SocialNetworkDto.toSocialNetwork(){
+//
+//}
+
+fun SocialNetwork.toDto() = SocialNetworkDto().apply { link = this@toDto.link }

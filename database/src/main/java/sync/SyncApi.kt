@@ -10,7 +10,7 @@ interface SyncApi {
     @POST("/api/contact/synchronize")
     suspend fun sendContacts(
         @Body request: SyncRequest
-    ) : Response<Unit>
+    ) : Response<SyncResponse>
 
 
 }

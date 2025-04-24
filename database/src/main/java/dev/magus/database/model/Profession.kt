@@ -9,3 +9,10 @@ class Profession(
     var workplace: String? = null
     var position: String? = null
 }
+class ProfessionDto(
+
+) {
+    var profession: String? = null
+    var workplace: String? = null
+    var position: String? = null
+}

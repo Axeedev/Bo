@@ -1,12 +1,13 @@
 package dev.magus.database.model
 
 import io.realm.kotlin.ext.realmListOf
+import io.realm.kotlin.ext.toRealmList
 import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
 import org.mongodb.kbson.ObjectId
 
-class Contact: RealmObject {
+class Contact : RealmObject {
     @PrimaryKey
     var _id: ObjectId = ObjectId()
     var clientEditTimestamp: Long? = null
@@ -38,6 +39,64 @@ class Contact: RealmObject {
     }
 }
 
+fun ContactDto.toContact() = Contact(
+).apply {
+    _id = ObjectId(this@toContact.id)
+    clientEditTimestamp = this@toContact.clientEditTimestamp
+    serverEditTimestamp = this@toContact.serverEditTimestamp
+    deletionTimestamp = this@toContact.deletionTimestamp
+    name = this@toContact.name
+    surname = this@toContact.surname
+    patronymic = this@toContact.patronymic
+    photoPath = this@toContact.photoPath ?: "@drawable/ic_person_light"
+    placeOfMeeting = this@toContact.placeOfMeeting
+    tags = this@toContact.tags.map {
+        Tag().apply {
+            name = it
+        }
+    }.toRealmList()
+    telephones = this@toContact.telephones.map {
+        PhoneNumber().apply {
+            type = it.type
+            number = it.number
+        }
+    }.toRealmList()
+    dates = this@toContact.dates.map {
+        Date().apply {
+            type = it.type
+            date = it.date
+        }
+    }.toRealmList()
+    socialNetworks = this@toContact.socialNetworks.map {
+        SocialNetwork().apply {
+            link = it.link
+        }
+    }.toRealmList()
+    professions = this@toContact.professions.map {
+        Profession().apply {
+            profession = it.profession
+            workplace = it.workplace
+            position = it.position
+        }
+    }.toRealmList()
+    emails = this@toContact.emails.map {
+        Email().apply {
+            email = it.email
+        }
+    }.toRealmList()
+
+    appearance = this@toContact.appearance
+    contextOfMeeting = this@toContact.contextOfMeeting
+    city = this@toContact.city
+    street = this@toContact.street
+    house = this@toContact.house
+    flat = this@toContact.flat
+    notes = this@toContact.notes
+    site = this@toContact.site
+    ownerId = this@toContact.ownerId
+
+}
+
 fun Contact.toDto(): ContactDto = ContactDto(
     id = _id.toHexString(),
     name = name,
@@ -46,11 +105,29 @@ fun Contact.toDto(): ContactDto = ContactDto(
     photoPath = photoPath,
     placeOfMeeting = placeOfMeeting,
     tags = tags.map { it.name ?: "" },
-    telephones = telephones.map { it.number ?: "" },
-    dates = dates.map { it.toString() },
-    socialNetworks = socialNetworks.map { it.link ?: "" },
-    professions = professions.map { it.profession ?: "" },
-    emails = emails.map { it.email ?: "" },
+    telephones = telephones.map {
+        PhoneNumberDto().apply {
+            type = it.type
+            number = it.number
+        }
+    },
+    dates = dates.map {
+        DateDto().apply {
+            type = it.type
+            date = it.date
+        }
+    },
+    socialNetworks = socialNetworks.map { SocialNetworkDto().apply {
+        link = it.link
+    } },
+    professions = professions.map { ProfessionDto().apply {
+        profession = it.profession
+        position = it.position
+        workplace = it.workplace
+    }},
+    emails = emails.map { EmailDto().apply {
+        email = it.email
+    } },
     appearance = appearance,
     contextOfMeeting = contextOfMeeting,
     city = city,
