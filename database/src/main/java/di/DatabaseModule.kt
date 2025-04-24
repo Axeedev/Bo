@@ -64,6 +64,7 @@ object DatabaseModule {
             .build()
         return Realm.open(config)
     }
+
     @Provides
     @Singleton
     fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
@@ -99,7 +100,7 @@ object DatabaseModule {
             .add(KotlinJsonAdapterFactory())
             .build()
         return Retrofit.Builder()
-            .baseUrl("http://172.20.10.3:8080/")
+            .baseUrl("http://192.168.0.193:8080/")
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()

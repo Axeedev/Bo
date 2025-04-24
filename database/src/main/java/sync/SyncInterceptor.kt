@@ -1,5 +1,6 @@
 package sync
 
+import android.util.Log
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
@@ -12,9 +13,15 @@ class SyncInterceptor @Inject constructor(
         val original = chain.request()
         val token = tokenProvider.getAccessToken()
 
-        val newRequest = original.newBuilder()
-            .addHeader("Authorization", "Bearer $token")
-            .build()
+        Log.d("SyncInterceptor", "Got token $token")
+
+        val newRequest = if (token != null) {
+            original.newBuilder()
+                .addHeader("Authorization", "Bearer $token")
+                .build()
+        } else {
+            original
+        }
 
         return chain.proceed(newRequest)
     }

@@ -1,14 +1,11 @@
 package com.example.keeplink.view_models
 
-import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -20,13 +17,7 @@ import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Contact
-import dev.magus.database.model.PhoneNumber
-import dev.magus.database.model.Tag
-import io.realm.kotlin.ext.realmListOf
 import io.realm.kotlin.ext.toRealmList
-import io.realm.kotlin.types.RealmList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.mongodb.kbson.ObjectId
@@ -173,7 +164,7 @@ class EditContactViewModel @Inject constructor(
                         patronymic = this@EditContactViewModel.patronymic.value
                         photoPath = this@EditContactViewModel._photoPath.value ?: "none" // todo default image
                         placeOfMeeting = this@EditContactViewModel.placeOfMeetingUI.value.toRealmModel()
-                        numbers = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
+                        telephones = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                         dates = this@EditContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
                         socialNetworks = this@EditContactViewModel.socialNetworks.value.map { it.toRealmModel() }.toRealmList()
                         professions = this@EditContactViewModel.professions.value.map { it.toRealmModel() }.toRealmList()
@@ -182,10 +173,10 @@ class EditContactViewModel @Inject constructor(
                         contextOfMeeting = this@EditContactViewModel.contextOfMeeting.value
                         city = this@EditContactViewModel.city.value
                         street = this@EditContactViewModel.street.value
-                        building = this@EditContactViewModel.building.value
+                        house = this@EditContactViewModel.building.value
                         flat = this@EditContactViewModel.flat.value
                         site = this@EditContactViewModel.site.value
-                        otherNotes = this@EditContactViewModel.otherNotes.value
+                        notes = this@EditContactViewModel.otherNotes.value
                     })
                 }
                 success = true

@@ -6,7 +6,7 @@ import dev.magus.database.model.Meeting
 import dev.magus.database.model.MeetingDto
 
 data class SyncResponse(
-    val contactsToUpdate: List<Contact> = emptyList(),
+    val contactsToUpdate: List<ContactDto> = emptyList(),
     val contactsUpdated: List<ContactsIdToSever> = emptyList(),
     val meetingsToUpdate: List<Meeting> = emptyList(),
     val meetingsUpdated: List<ContactsIdToSever> = emptyList()

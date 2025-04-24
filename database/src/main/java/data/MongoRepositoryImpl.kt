@@ -41,7 +41,7 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 photoPath = contact.photoPath
                 placeOfMeeting = contact.placeOfMeeting
                 tags = contact.tags
-                numbers = contact.numbers
+                telephones = contact.telephones
                 dates = contact.dates
                 socialNetworks = contact.socialNetworks
                 professions = contact.professions
@@ -50,9 +50,9 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 contextOfMeeting = contact.contextOfMeeting
                 city = contact.city
                 street = contact.street
-                building = contact.building
+                house = contact.house
                 flat = contact.flat
-                otherNotes = contact.otherNotes
+                notes = contact.notes
                 site = contact.site
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")

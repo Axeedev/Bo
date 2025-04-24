@@ -8,6 +8,4 @@ class User(
 ) : RealmObject {
     var _id: ObjectId = ObjectId()
     var email: String = ""
-    var passwordHash : ByteArray = byteArrayOf()
-
 }

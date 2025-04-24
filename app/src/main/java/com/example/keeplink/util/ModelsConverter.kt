@@ -1,6 +1,5 @@
 package com.example.keeplink.util
 
-import android.util.Log
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -31,7 +30,7 @@ fun Contact.toUiModel(): ContactUI {
         photoPath = this@toUiModel.photoPath,
         placeOfMeetingUI = this@toUiModel.placeOfMeeting?.toUiModel(),
         tagUIS = DatabaseModule.provideRealm().copyFromRealm(tags).map { it.toUiModel() },
-        numbers = DatabaseModule.provideRealm().copyFromRealm(numbers).map { it.toUiModel() },
+        numbers = DatabaseModule.provideRealm().copyFromRealm(telephones).map { it.toUiModel() },
         dateUIS = DatabaseModule.provideRealm().copyFromRealm(dates).map { it.toUiModel() },
         socialNetworkUIS = DatabaseModule.provideRealm().copyFromRealm(socialNetworks).map { it.toUiModel() },
         professionUIS = DatabaseModule.provideRealm().copyFromRealm(professions).map { it.toUiModel() },
@@ -40,9 +39,9 @@ fun Contact.toUiModel(): ContactUI {
         contextOfMeeting = this@toUiModel.contextOfMeeting,
         city = this@toUiModel.city,
         street = this@toUiModel.street,
-        building = this@toUiModel.building,
+        building = this@toUiModel.house,
         flat = this@toUiModel.flat,
-        otherNotes = this@toUiModel.otherNotes,
+        otherNotes = this@toUiModel.notes,
         site = this@toUiModel.site
     )
 }
@@ -111,7 +110,7 @@ fun ContactUI.toRealmModel(): Contact {
             photoPath = this@toRealmModel.photoPath
             placeOfMeeting = this@toRealmModel.placeOfMeetingUI?.toRealmModel()
             tags.addAll(this@toRealmModel.tagUIS.map { it.toRealmModel() })
-            numbers.addAll(this@toRealmModel.numbers.map { it.toRealmModel() })
+            telephones.addAll(this@toRealmModel.numbers.map { it.toRealmModel() })
             dates.addAll(this@toRealmModel.dateUIS.map { it.toRealmModel() })
             socialNetworks.addAll(this@toRealmModel.socialNetworkUIS.map { it.toRealmModel() })
             professions.addAll(this@toRealmModel.professionUIS.map { it.toRealmModel() })
@@ -120,9 +119,9 @@ fun ContactUI.toRealmModel(): Contact {
             contextOfMeeting = this@toRealmModel.contextOfMeeting
             city = this@toRealmModel.city
             street = this@toRealmModel.street
-            building = this@toRealmModel.building
+            house = this@toRealmModel.building
             flat = this@toRealmModel.flat
-            otherNotes = this@toRealmModel.otherNotes
+            notes = this@toRealmModel.otherNotes
             site = this@toRealmModel.site
         }
     }

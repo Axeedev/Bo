@@ -18,7 +18,7 @@ class Contact: RealmObject {
     var photoPath: String = "@drawable/ic_person_light"
     var placeOfMeeting: PlaceOfMeeting? = null
     var tags: RealmList<Tag> = realmListOf()
-    var numbers: RealmList<PhoneNumber> = realmListOf()
+    var telephones: RealmList<PhoneNumber> = realmListOf()
     var dates: RealmList<Date> = realmListOf()
     var socialNetworks: RealmList<SocialNetwork> = realmListOf()
     var professions: RealmList<Profession> = realmListOf()
@@ -27,27 +27,26 @@ class Contact: RealmObject {
     var contextOfMeeting: String? = null
     var city: String? = null
     var street: String? = null
-    var building: String? = null
+    var house: String? = null
     var flat: String? = null
-    var otherNotes: String? = null
+    var notes: String? = null
     var site: String? = null
-    var owner: User? = null
-
+    var ownerId: String? = null
 
     override fun toString(): String {
-        return "Contact(_id=$_id, name=$name, surname=$surname, patronymic=$patronymic, photoPath='$photoPath', placeOfMeeting=$placeOfMeeting, tags=$tags, numbers=$numbers, dates=$dates, socialNetworks=$socialNetworks, professions=$professions, emails=$emails, appearance=$appearance, contextOfMeeting=$contextOfMeeting, city=$city, street=$street, building=$building, flat=$flat, otherNotes=$otherNotes, site=$site, owner=$owner, clientEditTimestamp=$clientEditTimestamp, serverEditTimestamp=$serverEditTimestamp, deletionTimestamp=$deletionTimestamp)"
+        return "Contact(_id=$_id, name=$name, surname=$surname, patronymic=$patronymic, photoPath='$photoPath', placeOfMeeting=$placeOfMeeting, tags=$tags, numbers=$telephones, dates=$dates, socialNetworks=$socialNetworks, professions=$professions, emails=$emails, appearance=$appearance, contextOfMeeting=$contextOfMeeting, city=$city, street=$street, building=$house, flat=$flat, otherNotes=$notes, site=$site, owner=$ownerId, clientEditTimestamp=$clientEditTimestamp, serverEditTimestamp=$serverEditTimestamp, deletionTimestamp=$deletionTimestamp)"
     }
-
 }
+
 fun Contact.toDto(): ContactDto = ContactDto(
     id = _id.toHexString(),
     name = name,
     surname = surname,
     patronymic = patronymic,
     photoPath = photoPath,
-    placeOfMeeting = placeOfMeeting?.name ?: "",
+    placeOfMeeting = placeOfMeeting,
     tags = tags.map { it.name ?: "" },
-    numbers = numbers.map { it.number ?: "" },
+    telephones = telephones.map { it.number ?: "" },
     dates = dates.map { it.toString() },
     socialNetworks = socialNetworks.map { it.link ?: "" },
     professions = professions.map { it.profession ?: "" },
@@ -56,11 +55,11 @@ fun Contact.toDto(): ContactDto = ContactDto(
     contextOfMeeting = contextOfMeeting,
     city = city,
     street = street,
-    building = building,
+    house = house,
     flat = flat,
-    otherNotes = otherNotes,
+    notes = notes,
     site = site,
-    ownerId = owner?._id?.toHexString(),
+    ownerId = ownerId,
     clientEditTimestamp = clientEditTimestamp,
     serverEditTimestamp = serverEditTimestamp,
     deletionTimestamp = deletionTimestamp

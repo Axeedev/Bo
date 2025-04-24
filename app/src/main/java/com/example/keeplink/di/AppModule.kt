@@ -48,7 +48,7 @@ object AppModule {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl("http://172.20.10.3:8080/") // not localhost, local for emulator. Use PC IP
+            .baseUrl("http://192.168.0.193:8080/") // not localhost, local for emulator. Use PC IP
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()

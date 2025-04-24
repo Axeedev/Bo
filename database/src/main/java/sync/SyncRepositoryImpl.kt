@@ -2,11 +2,8 @@ package sync
 
 import android.content.SharedPreferences
 import android.util.Log
-import dev.magus.database.model.Contact
 import dev.magus.database.model.ContactDto
-import dev.magus.database.model.Meeting
 import dev.magus.database.model.MeetingDto
-import dev.magus.database.model.toDto
 import okio.EOFException
 import retrofit2.HttpException
 
