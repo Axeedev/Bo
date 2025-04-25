@@ -10,4 +10,5 @@ class Test @Inject constructor(
     mongoRepositoryImpl: MongoRepository
 ){
     val repository = SyncRepositoryImpl(api, preferences, mongoRepositoryImpl)
+
 }

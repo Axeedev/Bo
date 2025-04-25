@@ -7,3 +7,8 @@ class PlaceOfMeeting(
 ) : EmbeddedRealmObject{
     var name: String? = null
 }
+class PlaceOfMeetingDto(
+
+) {
+    var name: String? = null
+}

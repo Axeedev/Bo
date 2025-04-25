@@ -49,7 +49,7 @@ fun ContactDto.toContact() = Contact(
     surname = this@toContact.surname
     patronymic = this@toContact.patronymic
     photoPath = this@toContact.photoPath ?: "@drawable/ic_person_light"
-    placeOfMeeting = this@toContact.placeOfMeeting
+    placeOfMeeting = PlaceOfMeeting().apply { name = this@toContact.placeOfMeeting?.name }
     tags = this@toContact.tags.map {
         Tag().apply {
             name = it
@@ -67,23 +67,23 @@ fun ContactDto.toContact() = Contact(
             date = it.date
         }
     }.toRealmList()
-    socialNetworks = this@toContact.socialNetworks.map {
+    socialNetworks = (this@toContact.socialNetworks?.map {
         SocialNetwork().apply {
             link = it.link
         }
-    }.toRealmList()
-    professions = this@toContact.professions.map {
+    } ?: listOf()).toRealmList()
+    professions = (this@toContact.professions?.map {
         Profession().apply {
             profession = it.profession
             workplace = it.workplace
             position = it.position
         }
-    }.toRealmList()
-    emails = this@toContact.emails.map {
+    } ?: listOf()).toRealmList()
+    emails = (this@toContact.emails?.map {
         Email().apply {
             email = it.email
         }
-    }.toRealmList()
+    } ?: listOf()).toRealmList()
 
     appearance = this@toContact.appearance
     contextOfMeeting = this@toContact.contextOfMeeting
@@ -103,7 +103,7 @@ fun Contact.toDto(): ContactDto = ContactDto(
     surname = surname,
     patronymic = patronymic,
     photoPath = photoPath,
-    placeOfMeeting = placeOfMeeting,
+    placeOfMeeting = PlaceOfMeetingDto().apply { name = placeOfMeeting?.name },
     tags = tags.map { it.name ?: "" },
     telephones = telephones.map {
         PhoneNumberDto().apply {

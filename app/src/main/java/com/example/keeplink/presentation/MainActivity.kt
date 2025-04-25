@@ -38,16 +38,17 @@ class MainActivity : ComponentActivity() {
                 clientEditTimestamp = 30
                 serverEditTimestamp = 50
                 this.name = "Yuriy"
-                this.placeOfMeeting = PlaceOfMeeting().apply { this.name = "RIBALKA!" }
-                this.ownerId = "680a7258c281e62f61b2c5c"
+                this.placeOfMeeting = PlaceOfMeeting().apply { this.name = "RIBALKA!"}
+                this.ownerId = "680ba8a70ad10e084ce323d5"
             }.toDto(),
         )
-        Log.d("MainActivity", "$contacts")
+
+
         Log.d("MainActivity", "Request done!")
         if (getSharedPreferences("shared_preferences", MODE_PRIVATE).getString("access_token", null) != null) {
             scope.launch {
                 Log.d("MainActivity", "In the scope!")
-                val response: SyncResult<Unit> = test.repository.sendContacts(contacts = contacts)
+                val response: SyncResult<Unit> = test.repository.sendContacts(contacts= contacts)
                 Log.d("MainActivity", "response: $response")
             }
         }
