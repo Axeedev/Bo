@@ -66,7 +66,6 @@ import com.example.keeplink.presentation.contact.CancelTopBarButton
 import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.util.toRealmModel
-import com.example.keeplink.view_models.meeting.MEETING_ADD_VIEW_MODEL_ALIAS
 import com.example.keeplink.view_models.meeting.MeetingAddViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
@@ -198,7 +197,6 @@ fun MeetingAddScreen(
                                 value = viewModel.topics[index].name.value ?: "",
                                 onValueChange = { newValue ->
                                     viewModel.updateTopicName(index, newValue)
-                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
                                 },
                                 label = { Text("Название темы") },
                                 shape = RoundedCornerShape(
@@ -215,7 +213,6 @@ fun MeetingAddScreen(
                                 value = viewModel.topics[index].description.value ?: "",
                                 onValueChange = { newValue ->
                                     viewModel.updateTopicDescription(index, newValue)
-                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
                                 },
                                 label = { Text("Описание темы") },
                                 shape = RoundedCornerShape(

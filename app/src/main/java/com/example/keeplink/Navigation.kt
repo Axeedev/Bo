@@ -144,7 +144,8 @@ fun Navigation() {
         }
 
         composable(
-            route = Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri={avatarImageUri}",
+            route = Screen.AVATAR_CROP_SCREEN_ROUTE
+                    + "?avatarImageUri={avatarImageUri}",
             arguments = listOf(
                 navArgument("avatarImageUri") {
                     type = NavType.StringType

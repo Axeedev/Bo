@@ -224,7 +224,7 @@ fun TopicItem(
     var text by remember { mutableStateOf(currentAnswer) }
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),

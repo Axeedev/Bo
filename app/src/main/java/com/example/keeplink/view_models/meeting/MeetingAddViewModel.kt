@@ -34,7 +34,7 @@ import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 import kotlin.time.Duration
 
-const val MEETING_ADD_VIEW_MODEL_ALIAS = "MeetingAddViewModel"
+private const val MEETING_ADD_VIEW_MODEL_ALIAS = "MeetingAddViewModel"
 
 @HiltViewModel
 class MeetingAddViewModel @Inject constructor(

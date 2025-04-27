@@ -40,7 +40,6 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
 import com.example.keeplink.util.setSystemBarsColor
-import com.example.keeplink.view_models.meeting.MEETING_ADD_VIEW_MODEL_ALIAS
 import com.example.keeplink.view_models.meeting.MeetingEditViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
@@ -142,7 +141,6 @@ fun MeetingEditScreen(
                                 value = viewModel.topics[index].name.value ?: "",
                                 onValueChange = { newValue ->
                                     viewModel.updateTopicName(index, newValue)
-                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
                                 },
                                 label = { Text("Название темы") },
                                 shape = RoundedCornerShape(
@@ -159,7 +157,6 @@ fun MeetingEditScreen(
                                 value = viewModel.topics[index].description.value ?: "",
                                 onValueChange = { newValue ->
                                     viewModel.updateTopicDescription(index, newValue)
-                                    Log.d(MEETING_ADD_VIEW_MODEL_ALIAS, "changed topics to ${viewModel.topics}")
                                 },
                                 label = { Text("Описание темы") },
                                 shape = RoundedCornerShape(

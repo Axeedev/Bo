@@ -63,6 +63,7 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.model.MeetingStatusUI
@@ -163,7 +164,11 @@ fun ContactInfoScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_folder_light),
+                    painter = if (viewModel.photoPath.value != "") {
+                        rememberAsyncImagePainter(model = viewModel.photoPath.value)
+                    } else {
+                        painterResource(R.drawable.ic_person)
+                    },
                     modifier = Modifier
                         .size(100.dp)
                         .padding(all = 10.dp)

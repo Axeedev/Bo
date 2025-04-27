@@ -73,6 +73,12 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         }
     }
 
+    override fun getContactFlow(id: ObjectId): Flow<Contact?> {
+        return realm.query<Contact>("_id == $0", id).asFlow().map { results ->
+            results.list.firstOrNull()
+        }
+    }
+
     override fun getAllMeetings(): Flow<List<Meeting>> {
         return realm.query<Meeting>().asFlow().map { it.list }
     }

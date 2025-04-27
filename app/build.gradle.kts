@@ -84,6 +84,7 @@ dependencies {
     implementation(libs.moshi.kotlin)
     implementation(libs.logging.interceptor)
 
+    implementation(libs.coil.compose)
     implementation(libs.imagecropview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -18,10 +18,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
+
+private const val CONTACT_EDIT_VIEW_MODEL_ALIAS = "EditContactViewModel"
 
 @HiltViewModel
 class EditContactViewModel @Inject constructor(
@@ -47,38 +51,69 @@ class EditContactViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
-    private val _photoPath = savedStateHandle.getStateFlow<String?>("photoPath", null)
+    private val _photoPath = MutableStateFlow<String?>(null)
+    val photoPath: StateFlow<String?> = _photoPath
+        get() {
+            Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "photoPath getter called, result: '${field.value}'")
+            return field
+        }
+
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
-        viewModelScope.launch {
-            if (contactIdHexString != null) {
-                val foundContact = repository.findContact(ObjectId(hexString = contactIdHexString))?.toUiModel()
-                if (foundContact != null) {
-                    this@EditContactViewModel.name.value = foundContact.name ?: ""
-                    this@EditContactViewModel.surname.value = foundContact.surname ?: ""
-                    this@EditContactViewModel.patronymic.value = foundContact.patronymic ?: ""
-                    this@EditContactViewModel.placeOfMeetingUI.value = foundContact.placeOfMeetingUI ?: PlaceOfMeetingUI()
-                    this@EditContactViewModel.numbers.value = foundContact.numbers
-                    this@EditContactViewModel.dates.value = foundContact.dateUIS
-                    this@EditContactViewModel.socialNetworks.value = foundContact.socialNetworkUIS
-                    this@EditContactViewModel.professions.value = foundContact.professionUIS
-                    this@EditContactViewModel.emails.value = foundContact.emailUIS
-                    this@EditContactViewModel.appearance.value = foundContact.appearance ?: ""
-                    this@EditContactViewModel.contextOfMeeting.value = foundContact.contextOfMeeting ?: ""
-                    this@EditContactViewModel.city.value = foundContact.city ?: ""
-                    this@EditContactViewModel.street.value = foundContact.street ?: ""
-                    this@EditContactViewModel.building.value = foundContact.building ?: ""
-                    this@EditContactViewModel.flat.value = foundContact.flat ?: ""
-                    this@EditContactViewModel.site.value = foundContact.site ?: ""
-                    this@EditContactViewModel.otherNotes.value = foundContact.otherNotes ?: ""
-                } else {
-                    Log.e("EditContactViewModel", "Failed to find contact with id $contactIdHexString while loading edit screen.")
+        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "$CONTACT_EDIT_VIEW_MODEL_ALIAS's savedStateHandle is $savedStateHandle")
+
+        if (contactIdHexString != null) {
+            viewModelScope.launch {
+                repository.getContactFlow(id = ObjectId(contactIdHexString)).collect { contact ->
+                    if (contact != null) {
+                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Loaded contact $contact")
+                        name.value = contact.name ?: ""
+                        surname.value = contact.surname ?: ""
+                        patronymic.value = contact.patronymic ?: ""
+                        _photoPath.value = contact.photoPath
+                        placeOfMeetingUI.value = contact.placeOfMeeting?.toUiModel() ?: PlaceOfMeetingUI()
+                        numbers.value = contact.numbers.toList().map { it.toUiModel() }
+                        dates.value = contact.dates.toList().map { it.toUiModel() }
+                        socialNetworks.value = contact.socialNetworks.toList().map { it.toUiModel() }
+                        professions.value = contact.professions.toList().map { it.toUiModel() }
+                        emails.value = contact.emails.toList().map { it.toUiModel() }
+                        appearance.value = contact.appearance ?: ""
+                        contextOfMeeting.value = contact.contextOfMeeting ?: ""
+                        city.value = contact.city ?: ""
+                        street.value = contact.street ?: ""
+                        building.value = contact.building ?: ""
+                        flat.value = contact.flat ?: ""
+                        site.value = contact.site ?: ""
+                        otherNotes.value = contact.otherNotes ?: ""
+                        _isLoading.value = false
+                    } else {
+                        Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
+                        _isLoading.value = false
+                    }
                 }
-            } else {
-                Log.e("EditContactViewModel", "contactId string from savedStateHandle is null, can not load contact info.")
             }
+
+//            // Отдельная корутина для photoPath
+//            viewModelScope.launch {
+//                savedStateHandle.getStateFlow<String?>("photoPath", null).collect { newPhotoPath ->
+//                    if (newPhotoPath != null) {
+//                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Updated _photoPath to $newPhotoPath from SavedStateHandle")
+//                        _photoPath.value = newPhotoPath
+//                    }
+//                }
+//            }
+
             Log.d("EditContactViewModel", "Set up _id for viewModel contact is $contactIdHexString")
+        } else {
+            Log.e("EditContactViewModel", "contactId string from savedStateHandle is null, can not load contact info.")
         }
+    }
+
+    fun updatePhotoPath(newPhotoPath: String?) {
+        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Updating _photoPath to $newPhotoPath")
+        _photoPath.value = newPhotoPath
     }
 
     fun updateName(name: String) {
@@ -149,20 +184,20 @@ class EditContactViewModel @Inject constructor(
         this.site.value = site
     }
 
-    fun updateContactInDatabase(): Boolean {
-        var success = false
-        viewModelScope.launch {
-            if (this@EditContactViewModel.name.value.isNotEmpty() || this@EditContactViewModel.surname.value.isNotEmpty() || this@EditContactViewModel.patronymic.value.isNotEmpty()) {
-                val fixedContactId = this@EditContactViewModel.contactIdHexString
+    suspend fun updateContactInDatabase(): Boolean {
+        return try {
+            if (name.value.isNotEmpty() || surname.value.isNotEmpty() || patronymic.value.isNotEmpty()) {
+                val fixedContactId = contactIdHexString
                 if (fixedContactId == null) {
-                    Log.e("EditContactViewModel", "Error: null value got in contactId field instead of ObjectID hex string")
+                    Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Error: null value got in contactId field instead of ObjectID hex string")
+                    false
                 } else {
                     repository.updateContact(contact = Contact().apply {
                         _id = ObjectId(hexString = fixedContactId)
                         name = this@EditContactViewModel.name.value
                         surname = this@EditContactViewModel.surname.value
                         patronymic = this@EditContactViewModel.patronymic.value
-                        photoPath = this@EditContactViewModel._photoPath.value ?: "none" // todo default image
+                        photoPath = this@EditContactViewModel._photoPath.value ?: ""
                         placeOfMeeting = this@EditContactViewModel.placeOfMeetingUI.value.toRealmModel()
                         numbers = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                         dates = this@EditContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
@@ -178,32 +213,34 @@ class EditContactViewModel @Inject constructor(
                         site = this@EditContactViewModel.site.value
                         otherNotes = this@EditContactViewModel.otherNotes.value
                     })
+                    true
                 }
-                success = true
             } else {
-                success = false
+                false
             }
+        } catch (e: Exception) {
+            Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Failed to update contact: ${e.message}", e)
+            false
         }
-        return success
     }
 
     fun deleteContact(): Boolean {
-        Log.d("EditContactViewModel", "deleteContact() started")
+        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "deleteContact() started")
         var success = false
         runBlocking {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
-                Log.d("EditContactViewModel", "contactToDeleteId is not null, i.e. $fixedContactId")
+                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
                 repository.deleteContact(id = ObjectId(hexString = fixedContactId))
                 success = true
-                Log.d("EditContactViewModel", "success in delete")
+                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "success in delete")
             } else {
-                Log.d("EditContactViewModel", "contactToDeleteId is null, i.e. $fixedContactId")
-                Log.d("EditContactViewModel", "failure in delete")
+                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is null, i.e. $fixedContactId")
+                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "failure in delete")
                 success = false
             }
         }
-        Log.d("EditContactViewModel", "Return $success")
+        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Return $success")
         return success
     }
 }

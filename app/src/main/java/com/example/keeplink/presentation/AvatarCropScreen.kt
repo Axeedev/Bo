@@ -46,6 +46,13 @@ import com.image.cropview.CropType
 import com.image.cropview.ImageCrop
 
 @Composable
+fun TestScreen() {
+    var text by remember { mutableStateOf("Hello") }
+    Text(text = text)
+    text = "World"
+}
+
+@Composable
 fun AvatarCropScreen(
     navController: NavController,
     systemUiController: SystemUiController,
@@ -122,11 +129,22 @@ fun AvatarCropScreen(
                                 context = context,
                                 viewModel = viewModel
                             )
-                            navController.previousBackStackEntry?.savedStateHandle?.set(
-                                "photoPath",
-                                cachedBitmapUri
-                            )
+                            if (cachedBitmapUri != null) {
+                                Log.d("AvatarCropScreen", "Saving photoPath: ${cachedBitmapUri.toString()}")
+                                Log.d("AvatarCropScreen", "PreviousBackStackEntry SavedStateHandle: ${navController.previousBackStackEntry?.savedStateHandle}")
+                                navController.previousBackStackEntry?.savedStateHandle?.set(
+                                    "photoPath",
+                                    cachedBitmapUri.toString()
+                                )
+                                viewModel.saveUriToPrevScreen(cachedBitmapUri)
+                            } else {
+                                Log.e("AvatarCropScreen", "cachedBitmapUri is null")
+                                Toast.makeText(context, "Ошибка при сохранении изображения", Toast.LENGTH_SHORT).show()
+                            }
                             navController.popBackStack()
+                        } else {
+                            Log.e("AvatarCropScreen", "Image not loaded or imageCrop is null")
+                            Toast.makeText(context, "Ошибка при обрезке изображения", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

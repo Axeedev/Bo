@@ -18,21 +18,32 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+private const val AVATAR_CROP_VIEW_MODEL_ALIAS = "AvatarCropViewModel"
+
 @HiltViewModel
 class AvatarCropViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val applicationContext: Context,
 ) : ViewModel() {
-    val imageUriString: String? = savedStateHandle.get<String>("avatarImageURI")
-    val sourceScreen: String? = savedStateHandle.get<String>("sourceScreen")
     val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
+    val imageUriString: String? = savedStateHandle.get<String>("avatarImageUri")
     var imageLoadState by mutableStateOf<ImageLoadState>(ImageLoadState.Loading)
+    val savedStateHandleRef = savedStateHandle
 
     init {
         loadImageIntoUI()
-        if (sourceScreen == null || imageUriString == null || contactIdHexString == null) {
+        if (imageUriString == null) {
             imageLoadState = ImageLoadState.Error
+            Log.e(AVATAR_CROP_VIEW_MODEL_ALIAS, "Error: imageUriString is null")
         }
+    }
+
+    fun saveUriToPrevScreen(uri: Uri) {
+        Log.d(AVATAR_CROP_VIEW_MODEL_ALIAS, "setting $uri with key photoPath to savedStateHandle $savedStateHandleRef")
+        savedStateHandleRef.set(
+            "photoPath",
+            uri.toString()
+        )
     }
 
     sealed class ImageLoadState {

@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation.contact
 
 import android.app.Activity
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -38,11 +39,15 @@ import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,8 +67,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.model.DateUI
@@ -78,8 +85,10 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.EditContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class)
+private const val CONTACT_EDIT_SCREEN_ALIAS = "ContactEditScreen"
+
 @Composable
 fun EditContactScreen(
     navController: NavController,
@@ -89,6 +98,9 @@ fun EditContactScreen(
     setSystemBarsColor(systemUiController, isSystemInDarkTheme)
 
     val viewModel: EditContactViewModel = hiltViewModel()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val photoPath by viewModel.photoPath.collectAsState()
 //    val bitmap =  if(viewModel.photoPath.value != ""){
 //        val decodedBytes = android.util.Base64.decode(viewModel.photoPath.value,0)
 //        val decodedString = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
@@ -98,105 +110,112 @@ fun EditContactScreen(
 //    val imageUri = remember { mutableStateOf<Uri?>(null) }
 //    val context = LocalContext.current
 
+    LaunchedEffect(Unit) {
+        navController.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>("photoPath", null)?.collect { newPhotoPath ->
+            if (newPhotoPath != null && newPhotoPath != photoPath) {
+                Log.d(CONTACT_EDIT_SCREEN_ALIAS, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
+                viewModel.updatePhotoPath(newPhotoPath)
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 8.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            val context = LocalContext.current
-            val launcher = rememberLauncherForActivityResult(
-                ActivityResultContracts.PickVisualMedia()
-            ) { uri ->
-                if (uri != null) {
-                    navController.navigate(Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri=$uri")
-                }
-            }
-            var deleteButtonClicked = false
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+        if (isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(0.3f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CancelTopBarButton {
-                        navController.popBackStack()
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 8.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                val context = LocalContext.current
+                val launcher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.PickVisualMedia()
+                ) { uri ->
+                    if (uri != null) {
+                        navController.navigate(Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri=$uri")
                     }
                 }
-                Box(
+                var deleteButtonClicked = false
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.3f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CancelTopBarButton {
+                            navController.popBackStack()
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(0.5f),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Text(
+                            "Редактирование контакта",
+                            textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.SemiBold, fontSize = 16.sp
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(0.3f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        SaveButton {
+                            coroutineScope.launch {
+                                val success = viewModel.updateContactInDatabase()
+                                if (success) {
+                                    navController.popBackStack()
+                                    Toast.makeText(
+                                        context,
+                                        "Контакт успешно сохранён",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Не удалось сохранить контакт",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(0.5f),
-                    contentAlignment = Alignment.BottomCenter
+                        .padding(all = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        "Редактирование контакта",
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.SemiBold, fontSize = 16.sp
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(0.3f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    SaveButton {
-                        viewModel.updateContactInDatabase()
-                        navController.popBackStack()
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+                    Log.d(CONTACT_EDIT_SCREEN_ALIAS, "Rendering Image with photoPath: $photoPath")
 
-//                val imageCropLauncher =
-//                    rememberLauncherForActivityResult(CropImageContract()) { result ->
-//                        if (result.isSuccessful) {
-//                            imageUri.value = result.uriContent
-//                        } else {
-//                            val msg = result.error?.toString() ?: "message from crop launcher"
-//                            Log.d("EditContactScreen", msg)
-//                        }
-//                    }
-
-//                imageUri.value?.let { image ->
-//                    if (Build.VERSION.SDK_INT < 28) {
-//                        bitmap.value = MediaStore.Images.Media.getBitmap(context.contentResolver, image)
-//                    } else {
-//                        val source = ImageDecoder.createSource(context.contentResolver, image)
-//                        bitmap.value = ImageDecoder.decodeBitmap(source)
-//                    }
-//                }
-//                val photoPickerLauncher = rememberLauncherForActivityResult(
-//                    contract = ActivityResultContracts.PickVisualMedia()
-//                ) {
-//                    val cropOption = CropImageContractOptions(uri = it, CropImageOptions())
-//                    imageCropLauncher.launch(cropOption)
-//                }
-//                bitmap.value?.let {
-//                    viewModel.updatePhotoPath(it.toString())
-//                }
-
-
-
-//                if (bitmap.value != null && viewModel.photoPath.value != ""){
                     Image(
-                        painter = painterResource(R.drawable.ic_person),
+                        painter = if (!photoPath.isNullOrEmpty()) {
+                            rememberAsyncImagePainter(model = photoPath)
+                        } else {
+                            painterResource(R.drawable.ic_person)
+                        },
                         modifier = Modifier
                             .size(50.dp)
                             .clip(shape = CircleShape),
@@ -205,197 +224,216 @@ fun EditContactScreen(
                         contentDescription = "Add photo from gallery"
                     )
                     Spacer(Modifier.size(10.dp))
-//                }
 
 
-                androidx.compose.material3.ExtendedFloatingActionButton(
-                    onClick = {
-                        if (ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, android.Manifest.permission.READ_MEDIA_IMAGES)) {
-                            // Show rationale if needed
-                        } else {
-                            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.Add, "Add photo.") },
-                    text = { androidx.compose.material3.Text(text = "Add photo") },
-                )
-            }
+                    androidx.compose.material3.ExtendedFloatingActionButton(
+                        onClick = {
+                            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                                    context as Activity,
+                                    android.Manifest.permission.READ_MEDIA_IMAGES
+                                )
+                            ) {
+                                // Show rationale if needed
+                            } else {
 
-            EditMenuWithScrollStateSample()
-            EditCreateField(
-                label = "Имя",
-                value = viewModel.name.value,
-                onValueChange = { viewModel.updateName(it) }
-            )
-            EditCreateField(
-                label = "Фамилия",
-                value = viewModel.surname.value,
-                onValueChange = { viewModel.updateSurname(it) }
-            )
-            EditCreateField(
-                label = "Отчество",
-                value = viewModel.patronymic.value,
-                onValueChange = { viewModel.updatePatronymic(it) }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text(
-                "Внешние особенности",
-                modifier = Modifier.padding(start = 15.dp),
-                color = Color.Gray
-            )
-            EditCreateField(
-                label = "Как узнать этого человека",
-                value = viewModel.appearance.value,
-                onValueChange = { viewModel.updateAppearance(it) }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text(
-                "Контекст знакомства",
-                modifier = Modifier.padding(start = 15.dp),
-                color = Color.Gray
-            )
-            EditCreateField(
-                label = "Где познакомились",
-                value = viewModel.placeOfMeetingUI.value.name ?: "",
-                onValueChange = { viewModel.updateContextOfMeeting(it) }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Номер телефона", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                value = viewModel.numbers.value.firstOrNull()?.number ?: "",
-                onValueChange = { viewModel.updateNumbers(listOf(PhoneNumberUI(number = it))) }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Email", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                value = viewModel.emails.value.firstOrNull()?.email ?: "",
-                onValueChange = { viewModel.updateEmailUIS(listOf(EmailUI(email = it))) },
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com),
-                    contentDescription = "Null",
-                    modifier = Modifier.size(60.dp)
+                                launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
+                        },
+                        icon = { Icon(Icons.Filled.Add, "Add photo.") },
+                        text = { androidx.compose.material3.Text(text = "Add photo") },
+                    )
+                }
+
+                EditMenuWithScrollStateSample()
+                Log.d(
+                    CONTACT_EDIT_SCREEN_ALIAS,
+                    "field 'name' is taking value '${viewModel.name.value}'"
                 )
                 EditCreateField(
-                    label = "Тег в Telegram",
-                    value = viewModel.socialNetworks.value
-                        .firstOrNull { it.socialNetworkTypeUIKotlin == SocialNetworkTypeUI.TELEGRAM }
-                        ?.link ?: "",
+                    label = "Имя",
+                    value = viewModel.name.value,
                     onValueChange = {
-                        viewModel.updateSocialNetworkUIS(
-                            listOf(
-                                SocialNetworkUI(
-                                    link = it,
-                                    socialNetworkTypeUIKotlin = SocialNetworkTypeUI.TELEGRAM
-                                )
-                            )
-                        )
+                        viewModel.updateName(it)
+//                    Log.d(CONTACT_EDIT_SCREEN_ALIAS, "field 'name' has changed, new value: '${viewModel.name.value}'")
                     }
                 )
-            }
-            Spacer(Modifier.padding(all = 5.dp))
+                EditCreateField(
+                    label = "Фамилия",
+                    value = viewModel.surname.value,
+                    onValueChange = { viewModel.updateSurname(it) }
+                )
+                EditCreateField(
+                    label = "Отчество",
+                    value = viewModel.patronymic.value,
+                    onValueChange = { viewModel.updatePatronymic(it) }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text(
+                    "Внешние особенности",
+                    modifier = Modifier.padding(start = 15.dp),
+                    color = Color.Gray
+                )
+                EditCreateField(
+                    label = "Как узнать этого человека",
+                    value = viewModel.appearance.value,
+                    onValueChange = { viewModel.updateAppearance(it) }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text(
+                    "Контекст знакомства",
+                    modifier = Modifier.padding(start = 15.dp),
+                    color = Color.Gray
+                )
+                EditCreateField(
+                    label = "Где познакомились",
+                    value = viewModel.placeOfMeetingUI.value.name ?: "",
+                    onValueChange = { viewModel.updateContextOfMeeting(it) }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text(
+                    "Номер телефона",
+                    modifier = Modifier.padding(start = 15.dp),
+                    color = Color.Gray
+                )
+                EditCreateField(
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    value = viewModel.numbers.value.firstOrNull()?.number ?: "",
+                    onValueChange = { viewModel.updateNumbers(listOf(PhoneNumberUI(number = it))) }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Email", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    value = viewModel.emails.value.firstOrNull()?.email ?: "",
+                    onValueChange = { viewModel.updateEmailUIS(listOf(EmailUI(email = it))) },
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(id = R.drawable.telegram_svgrepo_com),
+                        contentDescription = "Null",
+                        modifier = Modifier.size(60.dp)
+                    )
+                    EditCreateField(
+                        label = "Тег в Telegram",
+                        value = viewModel.socialNetworks.value
+                            .firstOrNull { it.socialNetworkTypeUIKotlin == SocialNetworkTypeUI.TELEGRAM }
+                            ?.link ?: "",
+                        onValueChange = {
+                            viewModel.updateSocialNetworkUIS(
+                                listOf(
+                                    SocialNetworkUI(
+                                        link = it,
+                                        socialNetworkTypeUIKotlin = SocialNetworkTypeUI.TELEGRAM
+                                    )
+                                )
+                            )
+                        }
+                    )
+                }
+                Spacer(Modifier.padding(all = 5.dp))
 //            Text("Дата рождения", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
 //            EditCreateField(
 //                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
 //                value = viewModel.dates.value.firstOrNull()?.date ?: "",
 //                onValueChange = { viewModel.updateDateUIS(listOf(DateUI(date = it))) }
 //            )
-            // todo
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.professions.value.firstOrNull()?.profession ?: "",
-                onValueChange = { viewModel.updateProfessionUIS(listOf(ProfessionUI(profession = it))) }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Адрес", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            Text("Город", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.city.value,
-                onValueChange = { viewModel.updateCity(it) },
-                placeHolder = {
-                    Text("Город")
-                }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Улица", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.street.value,
-                onValueChange = { viewModel.updateStreet(it) },
-                placeHolder = {
-                    Text("Улица")
-                }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Дом", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.building.value,
-                onValueChange = { viewModel.updateBuilding(it) },
-                placeHolder = {
-                    Text("Дом")
-                }
-            )
-            Spacer(Modifier.padding(all = 5.dp))
-            Text("Квартира", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.flat.value,
-                onValueChange = { viewModel.updateFlat(it) },
-                placeHolder = {
-                    Text("Квартира")
-                }
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-            Text("Сайт", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                value = viewModel.site.value,
-                onValueChange = { viewModel.updateSite(it) },
-                placeHolder = {
-                    Text("Сайт")
-                }
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-            Text("Прочие заметки", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
-            EditCreateField(
-                label = "Заметка...",
-                singleLine = false,
-                minLines = 5,
-                value = viewModel.otherNotes.value,
-                onValueChange = { viewModel.updateOtherNotes(it) }
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-            DeleteButton(
-                onClick = {
-                    if (!deleteButtonClicked) {
-                        deleteButtonClicked = true
-                        if (viewModel.deleteContact()) {
+                // todo
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Профессия", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.professions.value.firstOrNull()?.profession ?: "",
+                    onValueChange = { viewModel.updateProfessionUIS(listOf(ProfessionUI(profession = it))) }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Адрес", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                Text("Город", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.city.value,
+                    onValueChange = { viewModel.updateCity(it) },
+                    placeHolder = {
+                        Text("Город")
+                    }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Улица", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.street.value,
+                    onValueChange = { viewModel.updateStreet(it) },
+                    placeHolder = {
+                        Text("Улица")
+                    }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Дом", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.building.value,
+                    onValueChange = { viewModel.updateBuilding(it) },
+                    placeHolder = {
+                        Text("Дом")
+                    }
+                )
+                Spacer(Modifier.padding(all = 5.dp))
+                Text("Квартира", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.flat.value,
+                    onValueChange = { viewModel.updateFlat(it) },
+                    placeHolder = {
+                        Text("Квартира")
+                    }
+                )
+                Spacer(modifier = Modifier.size(5.dp))
+                Text("Сайт", modifier = Modifier.padding(start = 15.dp), color = Color.Gray)
+                EditCreateField(
+                    value = viewModel.site.value,
+                    onValueChange = { viewModel.updateSite(it) },
+                    placeHolder = {
+                        Text("Сайт")
+                    }
+                )
+                Spacer(modifier = Modifier.size(5.dp))
+                Text(
+                    "Прочие заметки",
+                    modifier = Modifier.padding(start = 15.dp),
+                    color = Color.Gray
+                )
+                EditCreateField(
+                    label = "Заметка...",
+                    singleLine = false,
+                    minLines = 5,
+                    value = viewModel.otherNotes.value,
+                    onValueChange = { viewModel.updateOtherNotes(it) }
+                )
+                Spacer(modifier = Modifier.size(5.dp))
+                DeleteButton(
+                    onClick = {
+                        if (!deleteButtonClicked) {
+                            deleteButtonClicked = true
+                            if (viewModel.deleteContact()) {
+                                Toast.makeText(
+                                    context,
+                                    "Successfully deleted a contact",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Failed to delete a contact",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                deleteButtonClicked = false
+                            }
                             navController.popBackStack(
                                 route = Screen.CONTACTS_LIST_SCREEN_ROUTE,
                                 inclusive = false
                             )
-                            Toast.makeText(
-                                context,
-                                "Successfully deleted a contact",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            Toast.makeText(
-                                context,
-                                "Failed to delete a contact",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            deleteButtonClicked = false
                         }
-
                     }
-                }
-            )
-            Spacer(modifier = Modifier.size(50.dp))
+                )
+                Spacer(modifier = Modifier.size(50.dp))
+            }
         }
     }
 }

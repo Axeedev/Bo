@@ -13,6 +13,7 @@ interface MongoRepository {
     suspend fun insertContact(contact: Contact)
     suspend fun deleteContact(id: ObjectId)
     suspend fun updateContact(contact: Contact)
+    fun getContactFlow(id: ObjectId): Flow<Contact?>
 
     fun getAllMeetings(): Flow<List<Meeting>>
     fun filterMeetings(contact: Contact): Flow<List<Meeting>>

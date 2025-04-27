@@ -20,12 +20,15 @@ import kotlinx.coroutines.runBlocking
 import org.mongodb.kbson.ObjectId
 import javax.inject.Inject
 
+private const val CONTACT_INFO_VIEW_MODEL_ALIAS = "ContactInfoViewModel"
+
 @HiltViewModel
 class ContactInfoViewModel @Inject constructor(
     private val repository: MongoRepository,
     savedStateHandle: SavedStateHandle,
 ): ViewModel() {
     val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
+    val photoPath = mutableStateOf("")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
     val patronymic = mutableStateOf("")
@@ -44,57 +47,57 @@ class ContactInfoViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
-    private val _photoPath = savedStateHandle.getStateFlow<String?>("photoPath", null)
-
     init {
-        viewModelScope.launch {
-            if (contactIdHexString != null) {
-                val foundContact = repository.findContact(ObjectId(hexString = contactIdHexString))?.toUiModel()
-                if (foundContact != null) {
-                    this@ContactInfoViewModel.name.value = foundContact.name ?: ""
-                    this@ContactInfoViewModel.surname.value = foundContact.surname ?: ""
-                    this@ContactInfoViewModel.patronymic.value = foundContact.patronymic ?: ""
-                    this@ContactInfoViewModel.placeOfMeetingUI.value = foundContact.placeOfMeetingUI ?: PlaceOfMeetingUI()
-                    this@ContactInfoViewModel.numbers.value = foundContact.numbers
-                    this@ContactInfoViewModel.dates.value = foundContact.dateUIS
-                    this@ContactInfoViewModel.socialNetworks.value = foundContact.socialNetworkUIS
-                    this@ContactInfoViewModel.professions.value = foundContact.professionUIS
-                    this@ContactInfoViewModel.emails.value = foundContact.emailUIS
-                    this@ContactInfoViewModel.appearance.value = foundContact.appearance ?: ""
-                    this@ContactInfoViewModel.contextOfMeeting.value = foundContact.contextOfMeeting ?: ""
-                    this@ContactInfoViewModel.city.value = foundContact.city ?: ""
-                    this@ContactInfoViewModel.street.value = foundContact.street ?: ""
-                    this@ContactInfoViewModel.building.value = foundContact.building ?: ""
-                    this@ContactInfoViewModel.flat.value = foundContact.flat ?: ""
-                    this@ContactInfoViewModel.site.value = foundContact.site ?: ""
-                    this@ContactInfoViewModel.otherNotes.value = foundContact.otherNotes ?: ""
-                } else {
-                    Log.e("EditContactViewModel", "Failed to find contact with id $contactIdHexString while loading edit screen.")
+        if (contactIdHexString != null) {
+            viewModelScope.launch {
+                repository.getContactFlow(id = ObjectId(contactIdHexString)).collect { contact ->
+                    if (contact != null) {
+                        name.value = contact.name ?: ""
+                        surname.value = contact.surname ?: ""
+                        patronymic.value = contact.patronymic ?: ""
+                        photoPath.value = contact.photoPath
+                        placeOfMeetingUI.value = contact.placeOfMeeting?.toUiModel() ?: PlaceOfMeetingUI()
+                        numbers.value = contact.numbers.toList().map { it.toUiModel() }
+                        dates.value = contact.dates.toList().map { it.toUiModel() }
+                        socialNetworks.value = contact.socialNetworks.toList().map { it.toUiModel() }
+                        professions.value = contact.professions.toList().map { it.toUiModel() }
+                        emails.value = contact.emails.toList().map { it.toUiModel() }
+                        appearance.value = contact.appearance ?: ""
+                        contextOfMeeting.value = contact.contextOfMeeting ?: ""
+                        city.value = contact.city ?: ""
+                        street.value = contact.street ?: ""
+                        building.value = contact.building ?: ""
+                        flat.value = contact.flat ?: ""
+                        site.value = contact.site ?: ""
+                        otherNotes.value = contact.otherNotes ?: ""
+                    } else {
+                        Log.e(CONTACT_INFO_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
+                    }
                 }
-            } else {
-                Log.e("EditContactViewModel", "contactId string from savedStateHandle is null, can not load contact info.")
             }
-            Log.d("EditContactViewModel", "Set up _id for viewModel contact is $contactIdHexString")
+            Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "Set up _id for viewModel contact is $contactIdHexString")
+        } else {
+            Log.e(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactId string from savedStateHandle is null, can not load contact info.")
         }
     }
 
     fun deleteContact(): Boolean {
-        Log.d("EditContactViewModel", "deleteContact() started")
+        Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "deleteContact() started")
         var success = false
         runBlocking {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
-                Log.d("EditContactViewModel", "contactToDeleteId is not null, i.e. $fixedContactId")
+                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
                 repository.deleteContact(id = ObjectId(hexString = fixedContactId))
                 success = true
-                Log.d("EditContactViewModel", "success in delete")
+                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "success in delete")
             } else {
-                Log.d("EditContactViewModel", "contactToDeleteId is null, i.e. $fixedContactId")
-                Log.d("EditContactViewModel", "failure in delete")
+                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is null, i.e. $fixedContactId")
+                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "failure in delete")
                 success = false
             }
         }
-        Log.d("EditContactViewModel", "Return $success")
+        Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "Return $success")
         return success
     }
 }
