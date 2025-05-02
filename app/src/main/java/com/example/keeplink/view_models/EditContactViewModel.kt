@@ -177,6 +177,7 @@ class EditContactViewModel @Inject constructor(
                         flat = this@EditContactViewModel.flat.value
                         site = this@EditContactViewModel.site.value
                         notes = this@EditContactViewModel.otherNotes.value
+                        clientEditTimestamp = System.currentTimeMillis()
                     })
                 }
                 success = true

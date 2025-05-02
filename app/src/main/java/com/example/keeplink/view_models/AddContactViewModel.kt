@@ -1,11 +1,15 @@
 package com.example.keeplink.view_models
 
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.keeplink.auth.TokensKeys
+import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -26,6 +30,8 @@ class AddContactViewModel @Inject constructor(
     private val repository: MongoRepository,
     @ApplicationContext private val applicationContext: Context
 ): ViewModel() {
+    private val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
+
     val objectId = mutableStateOf("")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
@@ -118,6 +124,7 @@ class AddContactViewModel @Inject constructor(
         this.site.value = site
     }
 
+
     fun insertContact() {
         Log.d(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")
         viewModelScope.launch {
@@ -144,8 +151,11 @@ class AddContactViewModel @Inject constructor(
                     flat = this@AddContactViewModel.flat.value
                     site = this@AddContactViewModel.site.value
                     notes = this@AddContactViewModel.otherNotes.value
+                    clientEditTimestamp = System.currentTimeMillis()
+                    ownerId = preferences.getString(TokensKeys.USER_ID, "empty id")
                 })
             }
+            preferences.edit(commit = true) { putBoolean("new_user", false) }
         }
     }
 }

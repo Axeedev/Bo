@@ -3,14 +3,9 @@ package sync
 import android.content.SharedPreferences
 import android.util.Log
 import data.MongoRepository
-import data.MongoRepositoryImpl
-import dev.magus.database.model.Contact
 import dev.magus.database.model.ContactDto
 import dev.magus.database.model.MeetingDto
 import dev.magus.database.model.toContact
-import dev.magus.database.model.toDto
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.toList
 import okio.EOFException
 import retrofit2.HttpException
 
@@ -31,9 +26,6 @@ class SyncRepositoryImpl(
                 add(it)
             }
         }
-//        mongoRepositoryImpl.getData().collect {
-//
-//        }
         val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
         contacts.forEach {
             Log.d(SYNC_IMPL_TAG, contacts.joinToString(", "))
@@ -68,10 +60,15 @@ class SyncRepositoryImpl(
                 val contacts = response.body()?.contactsToUpdate ?: listOf()
                 Log.d("got following contacts:", contacts.joinToString(", "))
                 contacts.forEach {
-                    mongoRepositoryImpl.insertContact(it.toContact())
-                    mongoRepositoryImpl.updateContact(it.toContact())
-                    Log.d("Contact updated:", it.toString())
-
+                    val mongoContact = mongoRepositoryImpl.findContact(it.toContact()._id)
+                    if (mongoContact == null){
+                        Log.d(SYNC_IMPL_TAG, "Got null contact: $it")
+                        mongoRepositoryImpl.insertContact(it.toContact())
+                    }
+                    else {
+                        mongoRepositoryImpl.updateContact(it.toContact())
+                    }
+                    Log.d(SYNC_IMPL_TAG, it.toString())
                 }
 
                 SyncResult.Success()

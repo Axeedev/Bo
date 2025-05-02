@@ -3,6 +3,8 @@ package data
 import android.util.Log
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Tag
+import dev.magus.database.model.toContact
+import dev.magus.database.model.toDto
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +28,9 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun insertContact(contact: Contact) {
-        realm.write { copyToRealm(contact) }
+        realm.write {
+            copyToRealm(contact)
+        }
     }
 
     override suspend fun updateContact(contact: Contact) {
@@ -54,6 +58,8 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 flat = contact.flat
                 notes = contact.notes
                 site = contact.site
+                serverEditTimestamp = contact.serverEditTimestamp
+                clientEditTimestamp = System.currentTimeMillis()
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
         }

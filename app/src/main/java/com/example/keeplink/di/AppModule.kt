@@ -14,11 +14,14 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import data.MongoRepository
+import data.MongoRepositoryImpl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.create
+import sync.SyncRepository
 import javax.inject.Singleton
 
 
@@ -48,7 +51,7 @@ object AppModule {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl("http://172.20.10.3:8080/") // not localhost, local for emulator. Use PC IP
+            .baseUrl("http://192.168.50.4:8080/") // not localhost, local for emulator. Use PC IP
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
@@ -63,7 +66,12 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideAuthRepository(api: AuthApi, preferences: SharedPreferences): AuthRepository {
-        return AuthRepositoryImpl(api, preferences)
+    fun provideAuthRepository(
+        api: AuthApi,
+        preferences: SharedPreferences,
+        mongoRepositoryImpl: MongoRepository,
+        syncRepositoryImpl: SyncRepository
+    ): AuthRepository {
+        return AuthRepositoryImpl(api, preferences,mongoRepositoryImpl, syncRepositoryImpl)
     }
 }
