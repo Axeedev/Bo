@@ -256,7 +256,7 @@ fun EditContactScreen(
             )
             EditCreateField(
                 label = "Где познакомились",
-                value = viewModel.placeOfMeetingUI.value.name ?: "",
+                value = viewModel.contextOfMeeting.value ,
                 onValueChange = { viewModel.updateContextOfMeeting(it) }
             )
             Spacer(Modifier.padding(all = 5.dp))
