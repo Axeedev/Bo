@@ -5,6 +5,7 @@ import io.realm.kotlin.ext.toRealmList
 import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
+import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 
 class Contact : RealmObject {
@@ -64,7 +65,7 @@ fun ContactDto.toContact() = Contact(
     dates = this@toContact.dates.map {
         Date().apply {
             type = it.type
-            date = it.date
+            date = it.kotlinDate?.toEpochMilliseconds()
         }
     }.toRealmList()
     socialNetworks = (this@toContact.socialNetworks?.map {
@@ -112,9 +113,17 @@ fun Contact.toDto(): ContactDto = ContactDto(
         }
     },
     dates = dates.map {
-        DateDto().apply {
-            type = it.type
-            date = it.date
+        val itDateSnapshot = it.date
+        if (itDateSnapshot != null) {
+            DateDto().apply {
+                type = it.type
+                this.kotlinDate = Instant.fromEpochMilliseconds(itDateSnapshot)
+            }
+        } else {
+            DateDto().apply {
+                type = it.type
+                this.kotlinDate = null
+            }
         }
     },
     socialNetworks = socialNetworks.map { SocialNetworkDto().apply {

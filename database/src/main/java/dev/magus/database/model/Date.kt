@@ -7,8 +7,9 @@ import kotlinx.datetime.Instant
 
 class Date : EmbeddedRealmObject {
     var type: String? = null
-    var date: String? = null
+    var date: Long? = null
 }
+
 class DateDto  {
     var type: String? = null
     private var date: RealmInstant? = RealmInstant.from(0, 0)

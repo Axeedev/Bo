@@ -33,7 +33,7 @@ class ContactInfoViewModel @Inject constructor(
     val surname = mutableStateOf("")
     val patronymic = mutableStateOf("")
     val placeOfMeetingUI: MutableState<PlaceOfMeetingUI> = mutableStateOf(PlaceOfMeetingUI())
-    val numbers: MutableState<List<PhoneNumberUI>> = mutableStateOf(emptyList())
+    val telephones: MutableState<List<PhoneNumberUI>> = mutableStateOf(emptyList())
     val dates: MutableState<List<DateUI>> = mutableStateOf(emptyList())
     val socialNetworks: MutableState<List<SocialNetworkUI>> = mutableStateOf(emptyList())
     val professions: MutableState<List<ProfessionUI>> = mutableStateOf(emptyList())
@@ -57,7 +57,7 @@ class ContactInfoViewModel @Inject constructor(
                         patronymic.value = contact.patronymic ?: ""
                         photoPath.value = contact.photoPath
                         placeOfMeetingUI.value = contact.placeOfMeeting?.toUiModel() ?: PlaceOfMeetingUI()
-                        numbers.value = contact.numbers.toList().map { it.toUiModel() }
+                        telephones.value = contact.telephones.toList().map { it.toUiModel() }
                         dates.value = contact.dates.toList().map { it.toUiModel() }
                         socialNetworks.value = contact.socialNetworks.toList().map { it.toUiModel() }
                         professions.value = contact.professions.toList().map { it.toUiModel() }
@@ -66,10 +66,10 @@ class ContactInfoViewModel @Inject constructor(
                         contextOfMeeting.value = contact.contextOfMeeting ?: ""
                         city.value = contact.city ?: ""
                         street.value = contact.street ?: ""
-                        building.value = contact.building ?: ""
+                        building.value = contact.house ?: ""
                         flat.value = contact.flat ?: ""
                         site.value = contact.site ?: ""
-                        otherNotes.value = contact.otherNotes ?: ""
+                        otherNotes.value = contact.notes ?: ""
                     } else {
                         Log.e(CONTACT_INFO_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
                     }

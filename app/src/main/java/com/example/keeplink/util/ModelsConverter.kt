@@ -27,6 +27,7 @@ import dev.magus.database.model.Tag
 import dev.magus.database.model.Topic
 import di.DatabaseModule
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.datetime.Instant
 import java.lang.IllegalStateException
 
 fun Meeting.toUiModel(): MeetingUI {
@@ -101,9 +102,10 @@ fun PhoneNumber.toUiModel(): PhoneNumberUI {
 }
 
 fun Date.toUiModel(): DateUI {
+    val dboDateSnapshot = this@toUiModel.date
     return DateUI(
         type = this@toUiModel.type,
-        date = this@toUiModel.kotlinDate,
+        date = if (dboDateSnapshot != null) Instant.fromEpochMilliseconds(dboDateSnapshot) else null,
     )
 }
 
@@ -220,7 +222,7 @@ fun PhoneNumberUI.toRealmModel(): PhoneNumber {
 fun DateUI.toRealmModel(): Date {
     return Date().apply {
         type = this@toRealmModel.type
-        kotlinDate = this@toRealmModel.date
+        this.date = this@toRealmModel.date?.toEpochMilliseconds()
     }
 }
 

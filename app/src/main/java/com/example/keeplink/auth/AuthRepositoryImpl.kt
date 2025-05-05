@@ -233,7 +233,7 @@ class AuthRepositoryImpl(
 
     private suspend fun checkExistingContacts(preferences: SharedPreferences) {
         val contacts = mutableListOf<ContactDto>()
-        mongoRepositoryImpl.getData().first().map {
+        mongoRepositoryImpl.getAllContacts().first().map {
             Log.d(AUTH_REPOSITORY_IMPL_TAG, it.toString())
             contacts.add(it.toDto())
         }

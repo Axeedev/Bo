@@ -76,9 +76,6 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.ContactInfoViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
-import dev.magus.database.model.MeetingStatus
-import java.time.Instant
-import kotlinx.datetime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,9 +105,9 @@ fun ContactInfoScreen(
     val appearance = viewModel.appearance.value
     val place = viewModel.placeOfMeetingUI.value.name ?: ""
     val date = viewModel.dates.value.joinToString(", ") {
-        it.date ?: ""
+        (it.date ?: "").toString()
     }
-    val numbers = viewModel.numbers.value.joinToString(", "){
+    val numbers = viewModel.telephones.value.joinToString(", "){
         it.number ?: ""
     }
     val socialNetwork = viewModel.socialNetworks.value.joinToString(", "){"${it.socialNetworkTypeUIKotlin.name.lowercase()}: ${it.link}"}

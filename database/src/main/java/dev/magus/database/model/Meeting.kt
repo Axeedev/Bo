@@ -66,7 +66,7 @@ data class MeetingDto(
 fun Meeting.toDto(): MeetingDto = MeetingDto(
     id = _id.toHexString(),
     timestamp = timestamp.epochSeconds,
-    status = status,
+    status = meetingStatusKotlin.title,
     description = description,
     contactsIds = contactsIds.map { it.toHexString() }
 )
