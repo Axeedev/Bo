@@ -6,3 +6,7 @@ class Email (
 ) : EmbeddedRealmObject {
     var email: String? = null
 }
+class EmailDto (
+) {
+    var email: String? = null
+}

@@ -41,12 +41,14 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
-
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.moshi)
+    implementation(libs.moshi.kotlin)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-
     implementation(libs.realm.kotlin.library.base)
     implementation(libs.realm.android)
     implementation(libs.realm.gradle.plugin)
     ksp(libs.realm.compiler)
+    implementation(libs.logging.interceptor)
 }

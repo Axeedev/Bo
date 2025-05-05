@@ -56,6 +56,21 @@ class Meeting(
 
 }
 
+data class MeetingDto(
+    val id: String,
+    val timestamp: Long,
+    val status: String?,
+    val description: String?,
+    val contactsIds: List<String>
+)
+fun Meeting.toDto(): MeetingDto = MeetingDto(
+    id = _id.toHexString(),
+    timestamp = timestamp.epochSeconds,
+    status = status,
+    description = description,
+    contactsIds = contactsIds.map { it.toHexString() }
+)
+
 fun RealmInstant.toInstant(): Instant {
     val sec: Long = this.epochSeconds
     val nano: Int = this.nanosecondsOfSecond

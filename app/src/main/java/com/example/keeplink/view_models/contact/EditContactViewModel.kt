@@ -74,7 +74,7 @@ class EditContactViewModel @Inject constructor(
                         patronymic.value = contact.patronymic ?: ""
                         _photoPath.value = contact.photoPath
                         placeOfMeetingUI.value = contact.placeOfMeeting?.toUiModel() ?: PlaceOfMeetingUI()
-                        numbers.value = contact.numbers.toList().map { it.toUiModel() }
+                        numbers.value = contact.telephones.toList().map { it.toUiModel() }
                         dates.value = contact.dates.toList().map { it.toUiModel() }
                         socialNetworks.value = contact.socialNetworks.toList().map { it.toUiModel() }
                         professions.value = contact.professions.toList().map { it.toUiModel() }
@@ -83,10 +83,10 @@ class EditContactViewModel @Inject constructor(
                         contextOfMeeting.value = contact.contextOfMeeting ?: ""
                         city.value = contact.city ?: ""
                         street.value = contact.street ?: ""
-                        building.value = contact.building ?: ""
+                        building.value = contact.house ?: ""
                         flat.value = contact.flat ?: ""
                         site.value = contact.site ?: ""
-                        otherNotes.value = contact.otherNotes ?: ""
+                        otherNotes.value = contact.notes ?: ""
                         _isLoading.value = false
                     } else {
                         Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
@@ -94,17 +94,6 @@ class EditContactViewModel @Inject constructor(
                     }
                 }
             }
-
-//            // Отдельная корутина для photoPath
-//            viewModelScope.launch {
-//                savedStateHandle.getStateFlow<String?>("photoPath", null).collect { newPhotoPath ->
-//                    if (newPhotoPath != null) {
-//                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Updated _photoPath to $newPhotoPath from SavedStateHandle")
-//                        _photoPath.value = newPhotoPath
-//                    }
-//                }
-//            }
-
             Log.d("EditContactViewModel", "Set up _id for viewModel contact is $contactIdHexString")
         } else {
             Log.e("EditContactViewModel", "contactId string from savedStateHandle is null, can not load contact info.")
@@ -199,7 +188,7 @@ class EditContactViewModel @Inject constructor(
                         patronymic = this@EditContactViewModel.patronymic.value
                         photoPath = this@EditContactViewModel._photoPath.value ?: ""
                         placeOfMeeting = this@EditContactViewModel.placeOfMeetingUI.value.toRealmModel()
-                        numbers = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
+                        telephones = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                         dates = this@EditContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
                         socialNetworks = this@EditContactViewModel.socialNetworks.value.map { it.toRealmModel() }.toRealmList()
                         professions = this@EditContactViewModel.professions.value.map { it.toRealmModel() }.toRealmList()
@@ -208,10 +197,11 @@ class EditContactViewModel @Inject constructor(
                         contextOfMeeting = this@EditContactViewModel.contextOfMeeting.value
                         city = this@EditContactViewModel.city.value
                         street = this@EditContactViewModel.street.value
-                        building = this@EditContactViewModel.building.value
+                        house = this@EditContactViewModel.building.value
                         flat = this@EditContactViewModel.flat.value
                         site = this@EditContactViewModel.site.value
-                        otherNotes = this@EditContactViewModel.otherNotes.value
+                        notes = this@EditContactViewModel.otherNotes.value
+                        clientEditTimestamp = System.currentTimeMillis()
                     })
                     true
                 }

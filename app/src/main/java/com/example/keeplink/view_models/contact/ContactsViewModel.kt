@@ -1,5 +1,6 @@
 package com.example.keeplink.view_models.contact
 
+import android.app.Application
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -18,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ContactsViewModel @Inject constructor(
-    private val repository: MongoRepository
+    private val repository: MongoRepository,
 ) : ViewModel() {
     var data = mutableStateOf(emptyList<ContactUI>())
     var filtered = mutableStateOf(false)
@@ -38,6 +39,7 @@ class ContactsViewModel @Inject constructor(
             Log.d(this.javaClass.name, "Collected data: ${data.value}")
         }
     }
+
 
     fun insertContact(contactUI: ContactUI){
         viewModelScope.launch {

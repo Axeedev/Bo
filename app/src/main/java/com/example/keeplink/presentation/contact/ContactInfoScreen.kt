@@ -76,6 +76,9 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.ContactInfoViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import dev.magus.database.model.MeetingStatus
+import java.time.Instant
+import kotlinx.datetime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,10 +93,6 @@ fun ContactInfoScreen(
     var isClickable by remember { mutableStateOf(true) }
     var selectedTab by remember { mutableStateOf("О контакте") }
 
-    val numbers =
-        StringBuilder().apply { viewModel.numbers.value.forEach { this.append(it) } }.toString()
-            .split(" ")
-
     val name = if (viewModel.name.value == "") {
         "Имя"
     } else {
@@ -107,16 +106,24 @@ fun ContactInfoScreen(
 
     val contextOfMeeting = viewModel.contextOfMeeting.value
     val appearance = viewModel.appearance.value
-    val place = viewModel.placeOfMeetingUI.value.toString()
-    val date = viewModel.dates.value.toString()
-    val phoneNumber = if (numbers.isEmpty()) "Phone number" else numbers.toString()//TODO переделать
-    val socialNetwork = viewModel.socialNetworks.value.toString()
-    val email = viewModel.emails.value.toString()
+    val place = viewModel.placeOfMeetingUI.value.name ?: ""
+    val date = viewModel.dates.value.joinToString(", ") {
+        it.date ?: ""
+    }
+    val numbers = viewModel.numbers.value.joinToString(", "){
+        it.number ?: ""
+    }
+    val socialNetwork = viewModel.socialNetworks.value.joinToString(", "){"${it.socialNetworkTypeUIKotlin.name.lowercase()}: ${it.link}"}
+    val email = viewModel.emails.value.joinToString(", "){
+        it.email ?: ""
+    }
     val city = viewModel.city.value
     val street = viewModel.street.value
     val building = viewModel.building.value
     val site = viewModel.site.value
-    val professions = viewModel.professions.value.toString()
+    val professions = viewModel.professions.value.joinToString(", "){
+        it.profession ?: ""
+    }
     val notes = viewModel.otherNotes.value
 
 
@@ -263,19 +270,19 @@ fun ContactInfoScreen(
             )
             when (selectedTab) {
                 "О контакте" -> ShowContactInfo(
-                    contextOfMeeting = viewModel.contextOfMeeting.value,
-                    appearance = viewModel.appearance.value,
-                    place = viewModel.placeOfMeetingUI.value.name.toString(),
-                    date = viewModel.dates.value.toString(),
-                    phoneNumber = if (numbers.isEmpty()) "Phone number" else numbers.toString(),//TODO переделать
-                    socialNetwork = viewModel.socialNetworks.value.toString(),
-                    email = viewModel.emails.value.toString(),
-                    city = viewModel.city.value,
-                    street = viewModel.street.value,
-                    building = viewModel.building.value,
-                    site = viewModel.site.value,
-                    professions = viewModel.professions.value.toString(),
-                    notes = viewModel.otherNotes.value
+                    contextOfMeeting = contextOfMeeting,
+                    appearance = appearance,
+                    place = place,
+                    date = date,
+                    phoneNumber = numbers,
+                    socialNetwork = socialNetwork,
+                    email = email,
+                    city = city,
+                    street = street,
+                    building = building,
+                    site = site,
+                    professions = professions,
+                    notes = notes
                 )
                 "Встречи" -> ShowMeetingList(
                     meetings = meetingList,

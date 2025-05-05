@@ -1,11 +1,15 @@
 package com.example.keeplink.view_models.contact
 
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.keeplink.auth.TokensKeys
+import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -26,6 +30,8 @@ class AddContactViewModel @Inject constructor(
     private val repository: MongoRepository,
     @ApplicationContext private val applicationContext: Context
 ): ViewModel() {
+    private val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
+
     val objectId = mutableStateOf("")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
@@ -131,7 +137,7 @@ class AddContactViewModel @Inject constructor(
                     patronymic = this@AddContactViewModel.patronymic.value
                     photoPath = this@AddContactViewModel.photoPath.value
                     placeOfMeeting = this@AddContactViewModel.placeOfMeetingUI.value.toRealmModel()
-                    numbers = this@AddContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
+                    telephones = this@AddContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                     dates = this@AddContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
                     socialNetworks = this@AddContactViewModel.socialNetworks.value.map { it.toRealmModel() }.toRealmList()
                     professions = this@AddContactViewModel.professions.value.map { it.toRealmModel() }.toRealmList()
@@ -140,12 +146,15 @@ class AddContactViewModel @Inject constructor(
                     contextOfMeeting = this@AddContactViewModel.contextOfMeeting.value
                     city = this@AddContactViewModel.city.value
                     street = this@AddContactViewModel.street.value
-                    building = this@AddContactViewModel.building.value
+                    house = this@AddContactViewModel.building.value
                     flat = this@AddContactViewModel.flat.value
                     site = this@AddContactViewModel.site.value
-                    otherNotes = this@AddContactViewModel.otherNotes.value
+                    notes = this@AddContactViewModel.otherNotes.value
+                    clientEditTimestamp = System.currentTimeMillis()
+                    ownerId = preferences.getString(TokensKeys.USER_ID, "empty id")
                 })
             }
+            preferences.edit(commit = true) { putBoolean("new_user", false) }
         }
     }
 }

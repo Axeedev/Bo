@@ -4,6 +4,8 @@ import android.util.Log
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Meeting
 import dev.magus.database.model.Tag
+import dev.magus.database.model.toContact
+import dev.magus.database.model.toDto
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import io.realm.kotlin.ext.toRealmList
@@ -26,7 +28,9 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun insertContact(contact: Contact) {
-        realm.write { copyToRealm(contact) }
+        realm.write {
+            copyToRealm(contact)
+        }
     }
 
     override suspend fun updateContact(contact: Contact) {
@@ -41,7 +45,7 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 photoPath = contact.photoPath
                 placeOfMeeting = contact.placeOfMeeting
                 tags = contact.tags
-                numbers = contact.numbers
+                telephones = contact.telephones
                 dates = contact.dates
                 socialNetworks = contact.socialNetworks
                 professions = contact.professions
@@ -50,10 +54,12 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 contextOfMeeting = contact.contextOfMeeting
                 city = contact.city
                 street = contact.street
-                building = contact.building
+                house = contact.house
                 flat = contact.flat
-                otherNotes = contact.otherNotes
+                notes = contact.notes
                 site = contact.site
+                serverEditTimestamp = contact.serverEditTimestamp
+                clientEditTimestamp = System.currentTimeMillis()
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
         }

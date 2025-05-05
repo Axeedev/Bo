@@ -1,5 +1,11 @@
 package di
 
+import android.app.Application
+import android.content.Context.MODE_PRIVATE
+import android.content.SharedPreferences
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,6 +25,17 @@ import dev.magus.database.model.Topic
 import dev.magus.database.model.User
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import sync.SyncApi
+import sync.SyncInterceptor
+import sync.SyncRepository
+import sync.SyncRepositoryImpl
+import sync.TokenProvider
+import sync.TokenProviderImpl
 import javax.inject.Singleton
 
 
@@ -50,9 +67,58 @@ object DatabaseModule {
         return Realm.open(config)
     }
 
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
+
+        val interceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        return OkHttpClient.Builder()
+            .addInterceptor(syncInterceptor)
+            .addInterceptor(interceptor)
+            .build()
+    }
+
     @Singleton
     @Provides
     fun provideMongoRepository(realm: Realm): MongoRepository {
         return MongoRepositoryImpl(realm = realm)
     }
+
+    @Provides
+    fun provideTokenProvider(sharedPreferences: SharedPreferences):TokenProvider = TokenProviderImpl(sharedPreferences)
+
+
+    @Provides
+    fun provideInterceptor(tokenProvider: TokenProvider) = SyncInterceptor(tokenProvider)
+
+
+
+    @Singleton
+    @Provides
+    fun provideSyncApi(okHttpClient: OkHttpClient): SyncApi {
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+        return Retrofit.Builder()
+            .baseUrl("http://192.168.50.4:8080/")
+            .client(okHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+            .create(SyncApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideSyncRepository(
+        api: SyncApi,
+        preferences: SharedPreferences,
+        mongoRepositoryImpl: MongoRepository
+    ): SyncRepository {
+        return SyncRepositoryImpl(api, preferences, mongoRepositoryImpl)
+    }
+
+
+
 }

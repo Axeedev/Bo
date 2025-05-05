@@ -11,40 +11,69 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.Button
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.TokensKeys
+import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.presentation.items.ContactListItem
+import com.example.keeplink.ui.theme.KeepLinkAppTheme
+import com.example.keeplink.ui.theme.purple
+import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.contact.AddContactViewModel
 import com.example.keeplink.view_models.contact.ContactsViewModel
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import androidx.compose.material3.FloatingActionButton
+
 
 @Composable
 fun ContactsListScreen(
-    navController: NavController = rememberNavController(),
     modifier: Modifier = Modifier,
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
+    isSystemInDarkTheme: Boolean = false,
 ) {
+    setSystemBarsColor(systemUiController, isSystemInDarkTheme)
+
     val viewModel: ContactsViewModel = hiltViewModel()
     val contacts by viewModel.data
 
