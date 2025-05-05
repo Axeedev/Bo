@@ -1,31 +1,24 @@
-import dev.magus.database.model.Contact
-import sync.ContactsIdToSever
+import io.realm.DynamicRealm
+import io.realm.kotlin.migration.RealmMigration
 
-//fun test()
-//{
-//
-//    val contactsToServer: MutableList<Contact> = contacts.toMutableList()
-//    val contactsIdToServer: MutableList<ContactsIdToSever> = mutableListOf()
-//    contacts.forEach {
-//        it.serverEditTimestamp?.let { serverEditTime ->
-//            it.clientEditTimestamp?.let { clientEditTime ->
-//                if (clientEditTime < serverEditTime) {
-//                    contactsToServer.add(it)
-//                } else {
-//                    contactsIdToServer.add(
-//                        ContactsIdToSever(
-//                            it._id,
-//                            clientEditTime,
-//                            serverEditTime
-//                        )
-//                    )
-//                }
-//            }
-//        }
-//    }
-//    contactsToServer.forEach(::println)
-//    contactsIdToServer.forEach(::println)
-//}
-//fun main() {
-//    test()
-//}
+class RealmMigrationImpl : io.realm.RealmMigration{
+    override fun migrate(realm: DynamicRealm, oldVersion: Long, newVersion: Long) {
+        val schema = realm.schema
+
+        if (oldVersion == 0L) {
+            val dateSchema = schema.get("Date")
+            dateSchema?.let {
+                it.removeField("date")
+                it.addField("date", Int::class.javaPrimitiveType!!)
+            }
+
+            val snSchema = schema.get("SocialNetwork")
+            snSchema?.removeField("socialNetworkTypeRealm")
+            snSchema?.addField("socialNetworkType", String::class.java)
+
+            val topicSchema = schema.get("Topic")
+            topicSchema?.addField("answer", String::class.java)
+
+        }
+    }
+}

@@ -1,8 +1,11 @@
 package di
 
+import RealmMigrationImpl
 import android.app.Application
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
+import android.graphics.Insets.add
+import android.system.Os.remove
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Binds
@@ -25,6 +28,8 @@ import dev.magus.database.model.Topic
 import dev.magus.database.model.User
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
+import io.realm.kotlin.migration.AutomaticSchemaMigration
+import io.realm.kotlin.schema.RealmPropertyType
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor

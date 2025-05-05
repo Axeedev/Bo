@@ -65,7 +65,7 @@ fun ContactDto.toContact() = Contact(
     dates = this@toContact.dates.map {
         Date().apply {
             type = it.type
-            date = it.kotlinDate?.toEpochMilliseconds()
+            date = it.date
         }
     }.toRealmList()
     socialNetworks = (this@toContact.socialNetworks?.map {
@@ -117,12 +117,12 @@ fun Contact.toDto(): ContactDto = ContactDto(
         if (itDateSnapshot != null) {
             DateDto().apply {
                 type = it.type
-                this.kotlinDate = Instant.fromEpochMilliseconds(itDateSnapshot)
+                date = it.date
             }
         } else {
             DateDto().apply {
                 type = it.type
-                this.kotlinDate = null
+                date = it.date
             }
         }
     },

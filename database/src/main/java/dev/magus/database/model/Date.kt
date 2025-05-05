@@ -12,13 +12,5 @@ class Date : EmbeddedRealmObject {
 
 class DateDto  {
     var type: String? = null
-    private var date: RealmInstant? = RealmInstant.from(0, 0)
-    @Ignore
-    var kotlinDate: Instant?
-        get() {
-            return date?.toInstant()
-        }
-        set(value) {
-            date = value?.toRealmInstant()
-        }
+    var date: Long? = null
 }

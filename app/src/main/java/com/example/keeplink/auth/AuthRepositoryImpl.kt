@@ -68,7 +68,7 @@ class AuthRepositoryImpl(
                     password = password
                 )
             )
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, response.body()?.accessToken ?: "empty")
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, " token access: ${response.body()?.accessToken}")
             if (response.code() in 200..299) {
                 checkExistingContacts(preferences)
                 saveTokens(response)
@@ -89,6 +89,7 @@ class AuthRepositoryImpl(
                 AuthResult.UnknownError()
             }
         } catch (exception: Exception) {
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, exception.printStackTrace().toString())
             AuthResult.UnknownError()
         }
     }
@@ -187,10 +188,11 @@ class AuthRepositoryImpl(
                 System.currentTimeMillis() + refreshTokenDuration.toLong() * 1000
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
 
+
             val accessToken = authResponse.accessToken
             val userId = authResponse.userId
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "id got : $userId")
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, accessToken)
+            Log.d(AUTH_REPOSITORY_IMPL_TAG, "access token $accessToken")
             val responseBody = response.body()
             val accessTokenExpiration: Long
             if (responseBody != null) {
