@@ -102,7 +102,6 @@ fun PermissionCheckDialog() {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
                         // Пользователь отклонил с "Не спрашивать снова" или это первый запрос
-                        // Запускаем запрос, но если он не показывается, пользователь должен идти в настройки
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }

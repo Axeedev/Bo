@@ -1,5 +1,6 @@
 package com.example.keeplink.view_models.contact
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -15,23 +16,30 @@ import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import data.MongoRepository
 import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.mongodb.kbson.ObjectId
+import java.io.File
+import android.net.Uri
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 private const val CONTACT_EDIT_VIEW_MODEL_ALIAS = "EditContactViewModel"
 
 @HiltViewModel
 class EditContactViewModel @Inject constructor(
     private val repository: MongoRepository,
-    savedStateHandle: SavedStateHandle,
-): ViewModel() {
+    private val savedStateHandle: SavedStateHandle,
+    @ApplicationContext private val context: Context,
+) : ViewModel() {
     val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
@@ -181,12 +189,28 @@ class EditContactViewModel @Inject constructor(
                     Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Error: null value got in contactId field instead of ObjectID hex string")
                     false
                 } else {
+                    var finalPhotoPath = _photoPath.value
+                    if (finalPhotoPath != null) {
+                        val file = File(finalPhotoPath.toUri().path)
+                        if (file.parentFile == context.cacheDir) {
+                            val photosDir = File(context.filesDir, "contactsPhotos")
+                            if (!photosDir.exists()) {
+                                photosDir.mkdir()
+                            }
+                            val permanentFile = File(photosDir, "contact_${fixedContactId}.jpeg")
+                            withContext(Dispatchers.IO) {
+                                file.copyTo(permanentFile, overwrite = true)
+                                file.delete()
+                            }
+                            finalPhotoPath = permanentFile.absolutePath
+                        }
+                    }
                     repository.updateContact(contact = Contact().apply {
                         _id = ObjectId(hexString = fixedContactId)
                         name = this@EditContactViewModel.name.value
                         surname = this@EditContactViewModel.surname.value
                         patronymic = this@EditContactViewModel.patronymic.value
-                        photoPath = this@EditContactViewModel._photoPath.value ?: ""
+                        photoPath = finalPhotoPath ?: ""
                         placeOfMeeting = this@EditContactViewModel.placeOfMeetingUI.value.toRealmModel()
                         telephones = this@EditContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
                         dates = this@EditContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
@@ -221,6 +245,17 @@ class EditContactViewModel @Inject constructor(
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
                 Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
+                // Delete the contact's photo file if it exists
+                val photoFile = File(context.filesDir, "contactsPhotos/contact_$fixedContactId.jpeg")
+                withContext(Dispatchers.IO) {
+                    if (photoFile.exists()) {
+                        val deleted = photoFile.delete()
+                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Photo file deletion for contact $fixedContactId: $deleted")
+                    } else {
+                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "No photo file found for contact $fixedContactId")
+                    }
+                }
+                // Delete the contact from the database
                 repository.deleteContact(id = ObjectId(hexString = fixedContactId))
                 success = true
                 Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "success in delete")

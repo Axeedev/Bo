@@ -6,6 +6,8 @@ import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
+import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.auth.TokensKeys
@@ -22,8 +24,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import data.MongoRepository
 import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.mongodb.kbson.ObjectId
+import java.io.File
 import javax.inject.Inject
+
+private const val ADD_CONTACT_VIEW_MODEL_ALIAS = "AddContactViewModel"
 
 @HiltViewModel
 class AddContactViewModel @Inject constructor(
@@ -32,11 +42,9 @@ class AddContactViewModel @Inject constructor(
 ): ViewModel() {
     private val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
 
-    val objectId = mutableStateOf("")
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
     val patronymic = mutableStateOf("")
-    val photoPath = mutableStateOf("")
     val placeOfMeetingUI: MutableState<PlaceOfMeetingUI> = mutableStateOf(PlaceOfMeetingUI())
     val numbers: MutableState<List<PhoneNumberUI>> = mutableStateOf(emptyList())
     val dates: MutableState<List<DateUI>> = mutableStateOf(emptyList())
@@ -52,6 +60,9 @@ class AddContactViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
+    private val _photoPath = MutableStateFlow<String?>(null)
+    val photoPath: StateFlow<String?> = _photoPath
+
     fun updateName(name: String) {
         this.name.value = name
     }
@@ -64,8 +75,9 @@ class AddContactViewModel @Inject constructor(
         this.patronymic.value = patronymic
     }
 
-    fun updatePhotoPath(photoPath: String) {
-        this.photoPath.value = photoPath
+    fun updatePhotoPath(newPhotoPath: String?) {
+        Log.d(ADD_CONTACT_VIEW_MODEL_ALIAS, "Updating _photoPath to $newPhotoPath")
+        _photoPath.value = newPhotoPath
     }
 
     fun updatePlaceOfMeetingUI(placeOfMeetingUI: PlaceOfMeetingUI) {
@@ -128,20 +140,46 @@ class AddContactViewModel @Inject constructor(
         Log.d(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")
         viewModelScope.launch {
             if (name.value.isNotEmpty() || surname.value.isNotEmpty() || patronymic.value.isNotEmpty()) {
+                val contactId = ObjectId()
+                var finalPhotoPath = _photoPath.value
+                if (finalPhotoPath != null) {
+                    val file = File(finalPhotoPath.toUri().path)
+                    if (file.parentFile == applicationContext.cacheDir) {
+                        val photosDir = File(applicationContext.filesDir, "contactsPhotos")
+                        if (!photosDir.exists()) {
+                            photosDir.mkdir()
+                        }
+                        val permanentFile =
+                            File(photosDir, "contact_${contactId.toHexString()}.jpeg")
+                        withContext(Dispatchers.IO) {
+                            file.copyTo(permanentFile, overwrite = true)
+                            file.delete()
+                        }
+                        finalPhotoPath = permanentFile.absolutePath
+                    }
+                }
                 repository.insertContact(contact = Contact().apply {
+                    _id = contactId
                     name = this@AddContactViewModel.name.value
                     surname = this@AddContactViewModel.surname.value
                     patronymic = this@AddContactViewModel.patronymic.value
-                    name = this@AddContactViewModel.name.value
-                    surname = this@AddContactViewModel.surname.value
-                    patronymic = this@AddContactViewModel.patronymic.value
-                    photoPath = this@AddContactViewModel.photoPath.value
+                    photoPath = finalPhotoPath ?: ""
                     placeOfMeeting = this@AddContactViewModel.placeOfMeetingUI.value.toRealmModel()
-                    telephones = this@AddContactViewModel.numbers.value.map { it.toRealmModel() }.toRealmList()
-                    dates = this@AddContactViewModel.dates.value.map { it.toRealmModel() }.toRealmList()
-                    socialNetworks = this@AddContactViewModel.socialNetworks.value.map { it.toRealmModel() }.toRealmList()
-                    professions = this@AddContactViewModel.professions.value.map { it.toRealmModel() }.toRealmList()
-                    emails = this@AddContactViewModel.emails.value.map { it.toRealmModel() }.toRealmList()
+                    telephones = this@AddContactViewModel.numbers.value
+                        .map { it.toRealmModel() }
+                        .toRealmList()
+                    dates = this@AddContactViewModel.dates.value
+                        .map { it.toRealmModel() }
+                        .toRealmList()
+                    socialNetworks = this@AddContactViewModel.socialNetworks.value
+                        .map { it.toRealmModel() }
+                        .toRealmList()
+                    professions = this@AddContactViewModel.professions.value
+                        .map { it.toRealmModel() }
+                        .toRealmList()
+                    emails = this@AddContactViewModel.emails.value
+                        .map { it.toRealmModel() }
+                        .toRealmList()
                     appearance = this@AddContactViewModel.appearance.value
                     contextOfMeeting = this@AddContactViewModel.contextOfMeeting.value
                     city = this@AddContactViewModel.city.value
@@ -151,10 +189,10 @@ class AddContactViewModel @Inject constructor(
                     site = this@AddContactViewModel.site.value
                     notes = this@AddContactViewModel.otherNotes.value
                     clientEditTimestamp = System.currentTimeMillis()
-                    ownerId = preferences.getString(TokensKeys.USER_ID, "empty id")
+                    ownerId = preferences.getString(TokensKeys.USER_ID, null)
                 })
+                preferences.edit(commit = true) { putBoolean("new_user", false) }
             }
-            preferences.edit(commit = true) { putBoolean("new_user", false) }
         }
     }
 }

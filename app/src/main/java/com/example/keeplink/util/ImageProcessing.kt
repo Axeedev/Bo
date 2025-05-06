@@ -7,6 +7,7 @@ import android.util.Log
 import com.example.keeplink.view_models.contact.AvatarCropViewModel
 import java.io.File
 import java.io.FileOutputStream
+import androidx.core.graphics.scale
 
 const val COMPRESSED_IMAGE_TARGET_WIDTH = 640
 const val COMPRESSED_IMAGE_TARGET_HEIGHT = 640
@@ -18,12 +19,7 @@ fun saveBitmap(
     context: Context,
     viewModel: AvatarCropViewModel
 ): Uri? {
-    val resizedBitmap = Bitmap.createScaledBitmap(
-        bitmap,
-        COMPRESSED_IMAGE_TARGET_WIDTH,
-        COMPRESSED_IMAGE_TARGET_HEIGHT,
-        true
-    )
+    val resizedBitmap = bitmap.scale(COMPRESSED_IMAGE_TARGET_WIDTH, COMPRESSED_IMAGE_TARGET_HEIGHT)
 
     val outputFile = File(context.cacheDir, OUTPUT_FILE_NAME)
 

@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 private const val AVATAR_CROP_VIEW_MODEL_ALIAS = "AvatarCropViewModel"
 
@@ -66,7 +67,7 @@ class AvatarCropViewModel @Inject constructor(
         viewModelScope.launch {
             if (imageUriString != null) {
                 try {
-                    val uri: Uri = Uri.parse(imageUriString)
+                    val uri: Uri = imageUriString.toUri()
                     val bitmap = uriToBitmap(applicationContext, uri)
                     if (bitmap != null) {
                         imageLoadState = ImageLoadState.Success(bitmap)
@@ -75,7 +76,7 @@ class AvatarCropViewModel @Inject constructor(
                         Log.e("AvatarCropViewModel", "Failed to get bitmap, bitmap is null.")
                     }
                 } catch (e: RuntimeException) {
-                    Log.e("AvatarCropViewModel", "Error while parsing uri string arg.")
+                    Log.e("AvatarCropViewModel", "Error while parsing uri string arg: $e")
                     imageLoadState = ImageLoadState.Error
                 }
             }

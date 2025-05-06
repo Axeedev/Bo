@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.contact
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.util.Log
 import android.widget.Toast
@@ -7,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,13 +67,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
-import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
 import com.example.keeplink.model.ProfessionUI
@@ -87,8 +85,9 @@ import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
 
-private const val CONTACT_EDIT_SCREEN_ALIAS = "ContactEditScreen"
+private const val TAG = "ContactEditScreen"
 
+@SuppressLint("RestrictedApi")
 @Composable
 fun EditContactScreen(
     navController: NavController,
@@ -101,19 +100,11 @@ fun EditContactScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val photoPath by viewModel.photoPath.collectAsState()
-//    val bitmap =  if(viewModel.photoPath.value != ""){
-//        val decodedBytes = android.util.Base64.decode(viewModel.photoPath.value,0)
-//        val decodedString = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
-//        remember { mutableStateOf<Bitmap?>(decodedString) }
-//    } else remember { mutableStateOf<Bitmap?>(null) }
-
-//    val imageUri = remember { mutableStateOf<Uri?>(null) }
-//    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         navController.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>("photoPath", null)?.collect { newPhotoPath ->
             if (newPhotoPath != null && newPhotoPath != photoPath) {
-                Log.d(CONTACT_EDIT_SCREEN_ALIAS, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
+                Log.d(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
                 viewModel.updatePhotoPath(newPhotoPath)
             }
         }
@@ -208,7 +199,7 @@ fun EditContactScreen(
                         .padding(all = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Log.d(CONTACT_EDIT_SCREEN_ALIAS, "Rendering Image with photoPath: $photoPath")
+                    Log.d(TAG, "Rendering Image with photoPath: $photoPath")
 
                     Image(
                         painter = if (!photoPath.isNullOrEmpty()) {
@@ -246,7 +237,7 @@ fun EditContactScreen(
 
                 EditMenuWithScrollStateSample()
                 Log.d(
-                    CONTACT_EDIT_SCREEN_ALIAS,
+                    TAG,
                     "field 'name' is taking value '${viewModel.name.value}'"
                 )
                 EditCreateField(
@@ -425,10 +416,12 @@ fun EditContactScreen(
                                 ).show()
                                 deleteButtonClicked = false
                             }
+                            Log.d(TAG, "navController pop back stack. Nav controller stack is ${navController.currentBackStack.value}")
                             navController.popBackStack(
-                                route = Screen.CONTACTS_LIST_SCREEN_ROUTE,
+                                route = Screen.MAIN_SCREEN_ROUTE,
                                 inclusive = false
                             )
+                            Log.d(TAG, "navController pop back stack done. Nav controller stack is ${navController.currentBackStack.value}")
                         }
                     }
                 )

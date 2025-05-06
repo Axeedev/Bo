@@ -2,9 +2,11 @@ package com.example.keeplink.presentation.contact
 
 import android.app.Activity
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,9 +34,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,6 +61,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.model.DateUI
@@ -70,6 +77,8 @@ import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+
+private const val TAG = "ContactAddScreen"
 
 @Composable
 fun AddContactScreen(
@@ -88,16 +97,17 @@ fun AddContactScreen(
             navController.navigate(Screen.AVATAR_CROP_SCREEN_ROUTE + "?avatarImageUri=$uri")
         }
     }
-    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-//    val avatarPath by viewModel.photoPath.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val photoPath by viewModel.photoPath.collectAsState()
 
-    // Отображение аватарки, если она есть
-//    if (avatarPath != null) {
-//        Image(
-//            painter = rememberImagePainter(data = File(avatarPath)),
-//            contentDescription = "User Avatar"
-//        )
-//    }
+    LaunchedEffect(Unit) {
+        navController.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>("photoPath", null)?.collect { newPhotoPath ->
+            if (newPhotoPath != null && newPhotoPath != photoPath) {
+                Log.d(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
+                viewModel.updatePhotoPath(newPhotoPath)
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier
@@ -150,10 +160,16 @@ fun AddContactScreen(
                     .padding(all = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = selectedImageUri,
-                    modifier = Modifier.size(50.dp)
+                Image(
+                    painter = if (!photoPath.isNullOrEmpty()) {
+                        rememberAsyncImagePainter(model = photoPath)
+                    } else {
+                        painterResource(R.drawable.ic_person)
+                    },
+                    modifier = Modifier
+                        .size(50.dp)
                         .clip(shape = CircleShape),
+
                     contentScale = ContentScale.Crop,
                     contentDescription = "Add photo from gallery"
                 )
