@@ -2,7 +2,9 @@ package com.example.keeplink.presentation.meetings
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -182,7 +184,75 @@ fun MeetingEditScreen(
                         }
                         Spacer(Modifier.padding(top = 8.dp))
                     }
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White,)
+                        ) {
 
+                            Row (
+                                modifier = Modifier
+                                    .padding(start = 16.dp, top = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ){
+                                Icon(
+                                    painterResource(R.drawable.ic_clock),
+                                    contentDescription = "AI generated topic"
+                                )
+                                Text(
+                                    text = "Сгенерированная ИИ тема",
+                                    color = Color(0xFF0003A0)
+                                )
+                            }
+
+
+
+                            OutlinedTextField(
+                                value =  "",
+                                onValueChange = {
+
+
+
+                                },
+                                label = { Text("Название темы") },
+                                shape = RoundedCornerShape(
+                                    bottomStart = 6.dp,
+                                    bottomEnd = 6.dp,
+                                    topStart = 12.dp,
+                                    topEnd = 12.dp
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp, start = 12.dp, end = 12.dp)
+                            )
+                            OutlinedTextField(
+                                value =  "",
+                                onValueChange = {
+
+
+
+                                },
+                                label = { Text("Описание темы") },
+                                shape = RoundedCornerShape(
+                                    topStart = 6.dp,
+                                    topEnd = 6.dp,
+                                    bottomStart = 12.dp,
+                                    bottomEnd = 12.dp
+                                ),
+                                minLines = 2,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 6.dp)
+                            )
+                        }
+                        Spacer(Modifier.padding(top = 8.dp))
+
+                    }
                     item {
                         TextButton(
                             onClick = { viewModel.addBlankTopic() },
