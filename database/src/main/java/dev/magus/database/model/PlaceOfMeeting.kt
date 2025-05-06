@@ -10,5 +10,5 @@ class PlaceOfMeeting(
 class PlaceOfMeetingDto(
 
 ) {
-    var name: String? = null
+    var name: String = ""
 }

@@ -20,7 +20,7 @@ interface AuthApi {
 
     @GET("authenticate")
     suspend fun authenticate(
-        @Header("Authorization") accessToken: String // todo make an interceptor which will add token to all requests
+        @Header("Authorization") accessToken: String
     )
 
     @POST("api/auth/refresh")

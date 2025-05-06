@@ -104,7 +104,7 @@ fun Contact.toDto(): ContactDto = ContactDto(
     surname = surname,
     patronymic = patronymic,
     photoPath = photoPath,
-    placeOfMeeting = PlaceOfMeetingDto().apply { name = placeOfMeeting?.name },
+    placeOfMeeting = PlaceOfMeetingDto().apply { name = placeOfMeeting?.name ?: "" },
     tags = tags.map { it.name ?: "" },
     telephones = telephones.map {
         PhoneNumberDto().apply {

@@ -24,8 +24,6 @@ class AuthRepositoryImpl(
     private val syncRepositoryImpl: SyncRepository,
 ) : AuthRepository {
 
-
-
     override suspend fun signUp(
         phoneNumber: String,
         password: String,
@@ -70,8 +68,8 @@ class AuthRepositoryImpl(
             )
             Log.d(AUTH_REPOSITORY_IMPL_TAG, " token access: ${response.body()?.accessToken}")
             if (response.code() in 200..299) {
-                checkExistingContacts(preferences)
                 saveTokens(response)
+                checkExistingContacts(preferences)
                 AuthResult.Authorized()
             } else if (response.code() == 401) {
                 AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
@@ -96,7 +94,6 @@ class AuthRepositoryImpl(
 
     override suspend fun authenticate(): AuthResult<Unit> {
         return try {
-            // todo implement logic
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "Auth check")
             val refreshTokenExpiration =
                 preferences.getLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, 0L);
@@ -115,7 +112,6 @@ class AuthRepositoryImpl(
                     val response = api.refreshToken(refreshToken)
                     saveTokens(response)
                     checkExistingContacts(preferences)
-
 
                     return AuthResult.Authorized()
                 } else {
@@ -203,13 +199,16 @@ class AuthRepositoryImpl(
                 return
             }
 
-            preferences.edit().apply {
-                putString(TokensKeys.USER_ID, userId)
-                putString(TokensKeys.KEY_ACCESS_TOKEN, accessToken)
-                putLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, accessTokenExpiration)
-                putString(TokensKeys.KEY_REFRESH_TOKEN, refreshToken)
-                putLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, refreshTokenExpiration)
-            }.apply()
+            Log.d("AuthRepositoryImpl", "set user id to $userId")
+            preferences.edit {
+                apply {
+                    putString(TokensKeys.USER_ID, userId)
+                    putString(TokensKeys.KEY_ACCESS_TOKEN, accessToken)
+                    putLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, accessTokenExpiration)
+                    putString(TokensKeys.KEY_REFRESH_TOKEN, refreshToken)
+                    putLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, refreshTokenExpiration)
+                }
+            }
         } catch (exception: Exception) {
             Log.e(AUTH_REPOSITORY_IMPL_TAG, "Exception while saving tokens from server: $exception")
         }
@@ -244,8 +243,6 @@ class AuthRepositoryImpl(
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "In the scope!")
             val response= syncRepositoryImpl.sendContacts(contacts = contacts.toList())
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "response: $response")
-
-
         }
     }
 }
