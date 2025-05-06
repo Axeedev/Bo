@@ -31,7 +31,9 @@ class ContactsViewModel @Inject constructor(
             Log.d(this.javaClass.name, "viewModel scope launched block")
             repository.getAllContacts().collect { contacts ->
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
-                data.value = contacts.map { contact ->
+                data.value = contacts.filter {
+                    it.deletionTimestamp == null
+                }.map { contact ->
                     contact.toUiModel()
                 }
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
