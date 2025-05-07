@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
+import com.example.keeplink.model.MeetingUI
 import com.example.keeplink.model.PhoneNumberUI
 import com.example.keeplink.model.PlaceOfMeetingUI
 import com.example.keeplink.model.ProfessionUI
@@ -15,6 +16,7 @@ import com.example.keeplink.model.SocialNetworkUI
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.mongodb.kbson.ObjectId
@@ -47,6 +49,8 @@ class ContactInfoViewModel @Inject constructor(
     val site = mutableStateOf("")
     val otherNotes = mutableStateOf("")
 
+    val meetings: MutableState<List<MeetingUI>> = mutableStateOf(emptyList())
+
     init {
         if (contactIdHexString != null) {
             viewModelScope.launch {
@@ -73,6 +77,16 @@ class ContactInfoViewModel @Inject constructor(
                     } else {
                         Log.e(CONTACT_INFO_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
                     }
+                }
+            }
+            viewModelScope.launch {
+                repository.getAllMeetings().collect { meetings ->
+                    this@ContactInfoViewModel.meetings.value = meetings
+                        .filter {
+                            contactIdHexString in it.contactsIds.toList().map { it.toHexString() }
+                        }.map {
+                            it.toUiModel()
+                        }
                 }
             }
             Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "Set up _id for viewModel contact is $contactIdHexString")

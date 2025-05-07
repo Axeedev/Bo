@@ -27,41 +27,100 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         return realm.query<Contact>(query = "_id = $0", id).first().find()
     }
 
-    override suspend fun insertContact(contact: Contact) {
+    override suspend fun insertContact(contact: Contact, clientEditTimestamp: Long) {
         realm.write {
-            copyToRealm(contact)
+            copyToRealm(
+                Contact().apply {
+                    this.name = contact.name
+                    this.surname = contact.surname
+                    this.patronymic = contact.patronymic
+                    this.photoPath = contact.photoPath
+                    this.placeOfMeeting = contact.placeOfMeeting
+                    this.tags = contact.tags
+                    this.telephones = contact.telephones
+                    this.dates = contact.dates
+                    this.socialNetworks = contact.socialNetworks
+                    this.professions = contact.professions
+                    this.emails = contact.emails
+                    this.appearance = contact.appearance
+                    this.contextOfMeeting = contact.contextOfMeeting
+                    this.city = contact.city
+                    this.street = contact.street
+                    this.house = contact.house
+                    this.flat = contact.flat
+                    this.notes = contact.notes
+                    this.site = contact.site
+                    this.serverEditTimestamp = null
+                    this.clientEditTimestamp = clientEditTimestamp
+                    this.deletionTimestamp = null
+                }
+            )
         }
     }
 
-    override suspend fun updateContact(contact: Contact) {
+    override suspend fun updateContact(contact: Contact, clientEditTimestamp: Long) {
         Log.d("MongoRepositoryImpl", "updateContact() fun called with contact $contact.")
         realm.write {
             val queriedContact = query<Contact>(query = "_id == $0", contact._id).first().find()
             Log.d("MongoRepositoryImpl", "Realm is writing to queries contact: $queriedContact")
             queriedContact?.apply {
-                name = contact.name
-                surname = contact.surname
-                patronymic = contact.patronymic
-                photoPath = contact.photoPath
-                placeOfMeeting = contact.placeOfMeeting
-                tags = contact.tags
-                telephones = contact.telephones
-                dates = contact.dates
-                socialNetworks = contact.socialNetworks
-                professions = contact.professions
-                emails = contact.emails
-                appearance = contact.appearance
-                contextOfMeeting = contact.contextOfMeeting
-                city = contact.city
-                street = contact.street
-                house = contact.house
-                flat = contact.flat
-                notes = contact.notes
-                site = contact.site
-                serverEditTimestamp = contact.serverEditTimestamp
-                clientEditTimestamp = System.currentTimeMillis()
+                this.name = contact.name
+                this.surname = contact.surname
+                this.patronymic = contact.patronymic
+                this.photoPath = contact.photoPath
+                this.placeOfMeeting = contact.placeOfMeeting
+                this.tags = contact.tags
+                this.telephones = contact.telephones
+                this.dates = contact.dates
+                this.socialNetworks = contact.socialNetworks
+                this.professions = contact.professions
+                this.emails = contact.emails
+                this.appearance = contact.appearance
+                this.contextOfMeeting = contact.contextOfMeeting
+                this.city = contact.city
+                this.street = contact.street
+                this.house = contact.house
+                this.flat = contact.flat
+                this.notes = contact.notes
+                this.site = contact.site
+                this.serverEditTimestamp = contact.serverEditTimestamp
+                this.clientEditTimestamp = clientEditTimestamp
+                this.deletionTimestamp = contact.deletionTimestamp
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
+        }
+    }
+
+    override suspend fun archiveContact(id: ObjectId, deletionTimestamp: Long) {
+        realm.write {
+            val queriedContact = query<Contact>(query = "_id == $0", id).first().find()
+            Log.d("MongoRepositoryImpl", "Realm is archiving contact: $queriedContact")
+            val currentTimeMillis = System.currentTimeMillis()
+            queriedContact?.apply {
+                this.name = queriedContact.name
+                this.surname = queriedContact.surname
+                this.patronymic = queriedContact.patronymic
+                this.photoPath = queriedContact.photoPath
+                this.placeOfMeeting = queriedContact.placeOfMeeting
+                this.tags = queriedContact.tags
+                this.telephones = queriedContact.telephones
+                this.dates = queriedContact.dates
+                this.socialNetworks = queriedContact.socialNetworks
+                this.professions = queriedContact.professions
+                this.emails = queriedContact.emails
+                this.appearance = queriedContact.appearance
+                this.contextOfMeeting = queriedContact.contextOfMeeting
+                this.city = queriedContact.city
+                this.street = queriedContact.street
+                this.house = queriedContact.house
+                this.flat = queriedContact.flat
+                this.notes = queriedContact.notes
+                this.site = queriedContact.site
+                this.serverEditTimestamp = queriedContact.serverEditTimestamp
+                this.clientEditTimestamp = currentTimeMillis
+                this.deletionTimestamp = deletionTimestamp
+            }
+            Log.d("MongoRepositoryImpl", "Realm is archiving contact, now it is: $queriedContact")
         }
     }
 
@@ -97,8 +156,33 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         return realm.query<Meeting>(query = "_id = $0", id).first().find()
     }
 
-    override suspend fun insertMeeting(meeting: Meeting) {
-        realm.write { copyToRealm(meeting) }
+    override suspend fun insertMeeting(meeting: Meeting, clientEditTimestamp: Long) {
+        realm.write {
+            copyToRealm(Meeting().apply {
+                this.clientEditTimestamp = clientEditTimestamp
+                this.serverEditTimestamp = meeting.serverEditTimestamp
+                this.deletionTimestamp = meeting.deletionTimestamp
+                this.timestamp = meeting.timestamp
+                this.description = meeting.description
+                this.contactsIds = meeting.contactsIds
+                this.topics = meeting.topics
+            })
+        }
+    }
+
+    override suspend fun archiveMeeting(id: ObjectId, deletionTimestamp: Long) {
+        realm.write {
+            val queriedMeeting = query<Meeting>(query = "_id == $0", id).first().find()
+            queriedMeeting?.apply {
+                this.clientEditTimestamp = clientEditTimestamp
+                this.serverEditTimestamp = queriedMeeting.serverEditTimestamp
+                this.deletionTimestamp = deletionTimestamp
+                this.timestamp = queriedMeeting.timestamp
+                this.description = queriedMeeting.description
+                this.contactsIds = queriedMeeting.contactsIds
+                this.topics = queriedMeeting.topics
+            }
+        }
     }
 
     override suspend fun deleteMeeting(id: ObjectId) {
@@ -120,15 +204,18 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
         }
     }
 
-    override suspend fun updateMeeting(meeting: Meeting) {
+    override suspend fun updateMeeting(meeting: Meeting, clientEditTimestamp: Long) {
         realm.write {
             val queriedMeeting = query<Meeting>(query = "_id == $0", meeting._id).first().find()
             Log.d("MongoRepositoryImpl", "Realm is writing to queries meeting: $queriedMeeting")
             queriedMeeting?.apply {
-                timestamp = meeting.timestamp
-                description = meeting.description
-                contactsIds = meeting.contactsIds
-                topics = meeting.topics
+                this.clientEditTimestamp = clientEditTimestamp
+                this.serverEditTimestamp = meeting.serverEditTimestamp
+                this.deletionTimestamp = meeting.deletionTimestamp
+                this.timestamp = meeting.timestamp
+                this.description = meeting.description
+                this.contactsIds = meeting.contactsIds
+                this.topics = meeting.topics
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
         }

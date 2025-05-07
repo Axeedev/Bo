@@ -18,11 +18,6 @@ interface AuthApi {
         @Body request: SignInRequest
     ): Response<AuthResponse>
 
-    @GET("authenticate")
-    suspend fun authenticate(
-        @Header("Authorization") accessToken: String
-    )
-
     @POST("api/auth/refresh")
     suspend fun refreshToken(
         @Header("Cookie") refreshToken: String

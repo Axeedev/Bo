@@ -20,7 +20,6 @@ const val AUTH_REPOSITORY_IMPL_TAG = "AuthRepositoryImpl"
 class AuthRepositoryImpl(
     private val api: AuthApi,
     private val preferences: SharedPreferences,
-    private val mongoRepositoryImpl: MongoRepository,
     private val syncRepositoryImpl: SyncRepository,
 ) : AuthRepository {
 
@@ -230,19 +229,5 @@ class AuthRepositoryImpl(
             Log.e(AUTH_REPOSITORY_IMPL_TAG, "refresh duration not found in cookie")
         }
         return Pair(refreshToken, refreshTokenDuration)
-    }
-
-    private suspend fun checkExistingContacts(preferences: SharedPreferences) {
-        val contacts = mutableListOf<ContactDto>()
-        mongoRepositoryImpl.getAllContacts().first().map {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, it.toString())
-            contacts.add(it.toDto())
-        }
-        Log.d(AUTH_REPOSITORY_IMPL_TAG, "Request done!")
-        if (preferences.getString("access_token", "") != null) {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "In the scope!")
-            val response= syncRepositoryImpl.sendContacts(contacts = contacts.toList())
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "response: $response")
-        }
     }
 }

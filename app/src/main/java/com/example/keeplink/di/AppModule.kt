@@ -16,6 +16,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import data.MongoRepository
 import data.MongoRepositoryImpl
+import io.realm.kotlin.Realm
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -51,7 +52,7 @@ object AppModule {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.143:8080/") // not localhost, local for emulator. Use PC IP
+            .baseUrl("http://192.168.0.143:8081/") // not localhost, local for emulator. Use PC IP
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()

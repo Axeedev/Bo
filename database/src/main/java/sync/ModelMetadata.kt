@@ -1,8 +1,8 @@
 package sync
 
 
-data class ContactsIdToSever(
+data class ModelMetadata(
     val id: String,
     var clientEditTimestamp: Long? = null,
-    var serverEditTimestamp: Long? = null
+    var serverEditTimestamp: Long? = null,
 )

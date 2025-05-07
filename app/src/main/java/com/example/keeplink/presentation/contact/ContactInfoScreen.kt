@@ -238,33 +238,6 @@ fun ContactInfoScreen(
                     },
                 )
             }
-            val meetingList = listOf(
-                MeetingUI().apply {
-                    description = "Нет запланированных тем для обсуждения"
-                    timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                    status = MeetingStatusUI.IN_PROGRESS
-                },
-                MeetingUI().apply {
-                    description = "Нет запланированных тем для обсуждения"
-                    timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                    status = MeetingStatusUI.OVER
-                },
-                MeetingUI().apply {
-                    description = "Нет запланированных тем для обсуждения"
-                    timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                    status = MeetingStatusUI.PLANNED
-                },
-                MeetingUI().apply {
-                    description = "Нет запланированных тем для обсуждения"
-                    timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                    status = MeetingStatusUI.PLANNED
-                },
-                MeetingUI().apply {
-                    description = "Нет запланированных тем для обсуждения"
-                    timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                    status = MeetingStatusUI.PLANNED
-                }
-            )
             when (selectedTab) {
                 "О контакте" -> ShowContactInfo(
                     contextOfMeeting = contextOfMeeting,
@@ -282,7 +255,7 @@ fun ContactInfoScreen(
                     notes = notes
                 )
                 "Встречи" -> ShowMeetingList(
-                    meetings = meetingList,
+                    meetings = viewModel.meetings.value,
                     navController = navController,
                     modifier = Modifier.fillMaxSize()
                 )

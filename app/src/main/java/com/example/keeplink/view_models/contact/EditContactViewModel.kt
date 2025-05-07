@@ -31,6 +31,13 @@ import java.io.File
 import android.net.Uri
 import javax.inject.Inject
 import androidx.core.net.toUri
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.keeplink.auth.AUTH_REPOSITORY_IMPL_TAG
+import data.MongoRepositoryImpl
+import dev.magus.database.model.ContactDto
+import dev.magus.database.model.toDto
+import kotlinx.coroutines.flow.first
+import sync.SyncRepository
 
 private const val CONTACT_EDIT_VIEW_MODEL_ALIAS = "EditContactViewModel"
 
@@ -39,6 +46,8 @@ class EditContactViewModel @Inject constructor(
     private val repository: MongoRepository,
     private val savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
+    private val syncRepositoryImpl: SyncRepository,
+    private val mongoRepositoryImpl: MongoRepository,
 ) : ViewModel() {
     val contactIdHexString: String? = savedStateHandle.get<String>("contactIdHexString")
     val name = mutableStateOf("")
@@ -241,7 +250,7 @@ class EditContactViewModel @Inject constructor(
     fun deleteContact(): Boolean {
         Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "deleteContact() started")
         var success = false
-        runBlocking {
+        runBlocking(Dispatchers.IO) {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
                 Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
@@ -264,6 +273,21 @@ class EditContactViewModel @Inject constructor(
                 Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "failure in delete")
                 success = false
             }
+
+            val contacts: MutableList<ContactDto> = mutableListOf()
+            mongoRepositoryImpl.getAllContacts().first()
+                .map {
+                    Log.d(AUTH_REPOSITORY_IMPL_TAG, it.toString())
+                    if (it._id.toHexString() != contactIdHexString) {
+                        contacts.add(it.toDto())
+                    } else {
+                        it.deletionTimestamp = System.currentTimeMillis()
+                        contacts.add(it.toDto())
+                    }
+                }
+            syncRepositoryImpl.sendContacts(
+                contacts = contacts.toList()
+            )
         }
         Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Return $success")
         return success

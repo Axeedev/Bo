@@ -32,7 +32,7 @@ class ContactsViewModel @Inject constructor(
             repository.getAllContacts().collect { contacts ->
                 Log.d(this.javaClass.name, "Received contacts: $contacts")
                 data.value = contacts.filter {
-                    it.deletionTimestamp == null
+                    it.deletionTimestamp == null || it.deletionTimestamp == 0L
                 }.map { contact ->
                     contact.toUiModel()
                 }

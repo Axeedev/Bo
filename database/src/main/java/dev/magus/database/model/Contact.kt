@@ -7,6 +7,7 @@ import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
 import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
+import sync.ModelMetadata
 
 class Contact : RealmObject {
     @PrimaryKey
@@ -151,5 +152,10 @@ fun Contact.toDto(): ContactDto = ContactDto(
     deletionTimestamp = deletionTimestamp
 )
 
-
-
+fun Contact.toModelMetadata(): ModelMetadata {
+    return ModelMetadata(
+        this@toModelMetadata._id.toHexString(),
+        this@toModelMetadata.clientEditTimestamp,
+        this@toModelMetadata.serverEditTimestamp,
+    )
+}
