@@ -9,6 +9,5 @@ class Test @Inject constructor(
     preferences: SharedPreferences,
     mongoRepositoryImpl: MongoRepository
 ){
-    val repository = SyncRepositoryImpl(api, preferences, mongoRepositoryImpl)
-
+    val repository = SyncRepositoryImpl(api, mongoRepositoryImpl)
 }

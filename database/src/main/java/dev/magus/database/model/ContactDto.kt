@@ -1,12 +1,10 @@
 package dev.magus.database.model
 
-import sync.ModelMetadata
-
 data class ContactDto(
     val id: String,
-    val clientEditTimestamp: Long?,
-    val serverEditTimestamp: Long?,
-    var deletionTimestamp: Long?,
+    val updatedAtClient: Long?,
+    val updatedAtServer: Long?,
+    var deletedAt: Long?,
     val name: String?,
     val surname: String?,
     val patronymic: String?,

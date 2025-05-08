@@ -24,4 +24,6 @@ interface MongoRepository {
     suspend fun deleteMeeting(id: ObjectId)
     suspend fun updateMeeting(meeting: Meeting, clientEditTimestamp: Long)
     fun getMeetingFlow(id: ObjectId): Flow<Meeting?>
+
+    suspend fun clearAllData()
 }

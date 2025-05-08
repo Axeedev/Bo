@@ -3,6 +3,7 @@ package com.example.keeplink.presentation.contact
 import android.app.Activity
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,6 +65,7 @@ import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
+import com.example.keeplink.auth.TokensKeys.Companion.USER_ID
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
@@ -75,6 +77,8 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.AddContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -150,8 +154,13 @@ fun AddContactScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     SaveButton {
-                        viewModel.insertContact()
-                        navController.popBackStack()
+                        if (viewModel.preferences.getString(USER_ID, null) != null) {
+                            Log.d("ContactAddScreen", "USER_ID is not null, it is: ${viewModel.preferences.getString(USER_ID, null)}")
+                            viewModel.insertContact()
+                            navController.popBackStack()
+                        } else {
+                            Toast.makeText(context, "Ошибка при сохранении контакта", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }

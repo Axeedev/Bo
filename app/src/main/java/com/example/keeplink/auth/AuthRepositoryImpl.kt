@@ -2,17 +2,10 @@ package com.example.keeplink.auth
 
 import android.content.SharedPreferences
 import android.util.Log
-import data.MongoRepository
-import dev.magus.database.model.ContactDto
-import dev.magus.database.model.toDto
-import kotlinx.coroutines.flow.first
 import okhttp3.Headers
 import retrofit2.HttpException
 import retrofit2.Response
 import sync.SyncRepository
-import sync.SyncResult
-import sync.Test
-import javax.inject.Inject
 import androidx.core.content.edit
 
 const val AUTH_REPOSITORY_IMPL_TAG = "AuthRepositoryImpl"
@@ -39,7 +32,7 @@ class AuthRepositoryImpl(
             saveTokens(response)
             preferences.edit(commit = true) { putBoolean("new_user", true) }
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "New user")
-            checkExistingContacts(preferences)
+            syncRepositoryImpl.synchronize()
             AuthResult.Authorized()
         } catch (exception: HttpException) {
             Log.e(AUTH_REPOSITORY_IMPL_TAG, "Caught Http exception $exception")
@@ -68,7 +61,7 @@ class AuthRepositoryImpl(
             Log.d(AUTH_REPOSITORY_IMPL_TAG, " token access: ${response.body()?.accessToken}")
             if (response.code() in 200..299) {
                 saveTokens(response)
-                checkExistingContacts(preferences)
+                syncRepositoryImpl.synchronize()
                 AuthResult.Authorized()
             } else if (response.code() == 401) {
                 AuthResult.Unauthorized(UnauthorizedReason.WRONG_PASSWORD)
@@ -110,7 +103,7 @@ class AuthRepositoryImpl(
                     Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, refresh")
                     val response = api.refreshToken(refreshToken)
                     saveTokens(response)
-                    checkExistingContacts(preferences)
+                    syncRepositoryImpl.synchronize()
 
                     return AuthResult.Authorized()
                 } else {
@@ -122,10 +115,12 @@ class AuthRepositoryImpl(
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "All tokens are OK, do auth")
             val accessToken = preferences.getString(TokensKeys.KEY_ACCESS_TOKEN, null)
             if (accessToken != null) {
-                checkExistingContacts(preferences)
-//                api.authenticate(accessToken)
+                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Do sync")
+                syncRepositoryImpl.synchronize()
+                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Done sync")
                 return AuthResult.Authorized()
             } else {
+                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Unauthorized")
                 return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
         } catch (exception: HttpException) {

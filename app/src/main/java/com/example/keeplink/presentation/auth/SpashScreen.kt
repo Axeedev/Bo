@@ -1,5 +1,6 @@
 package com.example.keeplink.presentation.auth
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,14 +31,17 @@ fun SplashScreen(
     authViewModel: AuthViewModel
 ) {
     LaunchedEffect(Unit) {
+        Log.d("SlashScreen", "Starting collect results")
         authViewModel.authResults.collect { result ->
             when (result) {
                 is AuthResult.Authorized -> {
+                    Log.d("SlashScreen", "authed")
                     navController.navigate(Screen.MAIN_SCREEN_ROUTE) {
                         popUpTo(Screen.SPLASH_SCREEN_ROUTE) { inclusive = true }
                     }
                 }
                 else -> {
+                    Log.d("SlashScreen", "not authed")
                     navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
                         popUpTo(Screen.SPLASH_SCREEN_ROUTE) { inclusive = true }
                     }

@@ -119,7 +119,7 @@ class MeetingEditViewModel @Inject constructor(
                     description = this@MeetingEditViewModel.description
                     topics = this@MeetingEditViewModel.topics.map { it.toRealmModel() }.toRealmList()
                     contactsIds = this@MeetingEditViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
-                })
+                }, System.currentTimeMillis())
                 onSuccess() // Вызываем callback после успешного обновления
             } else {
                 Log.w(MEETING_EDIT_VIEW_MODEL_ALIAS, "Update failed: contacts empty or meetingIdHexString is null")

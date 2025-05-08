@@ -5,7 +5,6 @@ import io.realm.kotlin.ext.toRealmList
 import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
-import kotlinx.datetime.Instant
 import org.mongodb.kbson.ObjectId
 import sync.ModelMetadata
 
@@ -44,9 +43,9 @@ class Contact : RealmObject {
 fun ContactDto.toContact() = Contact(
 ).apply {
     _id = ObjectId(this@toContact.id)
-    clientEditTimestamp = this@toContact.clientEditTimestamp
-    serverEditTimestamp = this@toContact.serverEditTimestamp
-    deletionTimestamp = this@toContact.deletionTimestamp
+    clientEditTimestamp = this@toContact.updatedAtClient
+    serverEditTimestamp = this@toContact.updatedAtServer
+    deletionTimestamp = this@toContact.deletedAt
     name = this@toContact.name
     surname = this@toContact.surname
     patronymic = this@toContact.patronymic
@@ -147,9 +146,9 @@ fun Contact.toDto(): ContactDto = ContactDto(
     notes = notes,
     site = site,
     ownerId = ownerId,
-    clientEditTimestamp = clientEditTimestamp,
-    serverEditTimestamp = serverEditTimestamp,
-    deletionTimestamp = deletionTimestamp
+    updatedAtClient = clientEditTimestamp,
+    updatedAtServer = serverEditTimestamp,
+    deletedAt = deletionTimestamp
 )
 
 fun Contact.toModelMetadata(): ModelMetadata {

@@ -9,10 +9,15 @@ import dev.magus.database.model.toDto
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import org.mongodb.kbson.ObjectId
 import java.lang.IllegalArgumentException
+
+private const val TAG = "MongoRepositoryImpl"
 
 class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     override fun getAllContacts(): Flow<List<Contact>> {
@@ -28,33 +33,40 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun insertContact(contact: Contact, clientEditTimestamp: Long) {
-        realm.write {
-            copyToRealm(
-                Contact().apply {
-                    this.name = contact.name
-                    this.surname = contact.surname
-                    this.patronymic = contact.patronymic
-                    this.photoPath = contact.photoPath
-                    this.placeOfMeeting = contact.placeOfMeeting
-                    this.tags = contact.tags
-                    this.telephones = contact.telephones
-                    this.dates = contact.dates
-                    this.socialNetworks = contact.socialNetworks
-                    this.professions = contact.professions
-                    this.emails = contact.emails
-                    this.appearance = contact.appearance
-                    this.contextOfMeeting = contact.contextOfMeeting
-                    this.city = contact.city
-                    this.street = contact.street
-                    this.house = contact.house
-                    this.flat = contact.flat
-                    this.notes = contact.notes
-                    this.site = contact.site
-                    this.serverEditTimestamp = null
-                    this.clientEditTimestamp = clientEditTimestamp
-                    this.deletionTimestamp = null
-                }
-            )
+        Log.d(TAG, "Realm is writing new contact: $contact")
+        try {
+            realm.write {
+                copyToRealm(
+                    Contact().apply {
+                        this._id = contact._id
+                        this.name = contact.name
+                        this.surname = contact.surname
+                        this.patronymic = contact.patronymic
+                        this.photoPath = contact.photoPath
+                        this.placeOfMeeting = contact.placeOfMeeting
+                        this.tags = contact.tags
+                        this.telephones = contact.telephones
+                        this.dates = contact.dates
+                        this.socialNetworks = contact.socialNetworks
+                        this.professions = contact.professions
+                        this.emails = contact.emails
+                        this.appearance = contact.appearance
+                        this.contextOfMeeting = contact.contextOfMeeting
+                        this.city = contact.city
+                        this.street = contact.street
+                        this.house = contact.house
+                        this.flat = contact.flat
+                        this.notes = contact.notes
+                        this.site = contact.site
+                        this.serverEditTimestamp = contact.serverEditTimestamp
+                        this.clientEditTimestamp = clientEditTimestamp
+                        this.deletionTimestamp = contact.deletionTimestamp
+                        this.ownerId = contact.ownerId
+                    }
+                )
+            }
+        } catch (e: IllegalArgumentException) {
+            Log.e(TAG, "Tried to add duplicate contact into db, cancelling insertion. Details: $e")
         }
     }
 
@@ -157,16 +169,22 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     }
 
     override suspend fun insertMeeting(meeting: Meeting, clientEditTimestamp: Long) {
-        realm.write {
-            copyToRealm(Meeting().apply {
-                this.clientEditTimestamp = clientEditTimestamp
-                this.serverEditTimestamp = meeting.serverEditTimestamp
-                this.deletionTimestamp = meeting.deletionTimestamp
-                this.timestamp = meeting.timestamp
-                this.description = meeting.description
-                this.contactsIds = meeting.contactsIds
-                this.topics = meeting.topics
-            })
+        try {
+            realm.write {
+                copyToRealm(Meeting().apply {
+                    this._id = meeting._id
+                    this.clientEditTimestamp = clientEditTimestamp
+                    this.serverEditTimestamp = meeting.serverEditTimestamp
+                    this.deletionTimestamp = meeting.deletionTimestamp
+                    this.timestamp = meeting.timestamp
+                    this.description = meeting.description
+                    this.contactsIds = meeting.contactsIds
+                    this.topics = meeting.topics
+                    this.ownerId = meeting.ownerId
+                })
+            }
+        } catch (e: IllegalArgumentException) {
+            Log.e(TAG, "Tried to add duplicate meeting into db, cancelling insertion. Details: $e")
         }
     }
 
@@ -218,6 +236,20 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
                 this.topics = meeting.topics
             }
             Log.d("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
+        }
+    }
+
+    override suspend fun clearAllData() {
+        if (realm.isClosed() == true) {
+            Log.e(TAG, "Fatal: realm is closed")
+        } else {
+            Log.i(TAG, "Realm is not closed, all ok")
+        }
+        val allContacts = getAllContacts().first().forEach {
+            deleteContact(it._id)
+        }
+        val allMeetings = getAllMeetings().first().forEach {
+            deleteMeeting(it._id)
         }
     }
 }

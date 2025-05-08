@@ -12,14 +12,20 @@ import com.example.keeplink.auth.IsUserRegisteredResult
 import com.example.keeplink.util.AuthState
 import com.example.keeplink.util.AuthUiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import data.MongoRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
+
+private const val TAG = "AuthViewModel"
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val repository: AuthRepository,
+    private val mongoRepository: MongoRepository,
 ): ViewModel() {
     var state by mutableStateOf(AuthState())
 
@@ -31,6 +37,14 @@ class AuthViewModel @Inject constructor(
 
     init {
         authenticate()
+    }
+
+    fun clearData() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                mongoRepository.clearAllData()
+            }
+        }
     }
 
     fun onEvent(event: AuthUiEvent) {
@@ -86,6 +100,7 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun authenticate() {
+        Log.d(TAG, "Authenticate")
         viewModelScope.launch {
             state = state.copy(isLoading = true)
             val result = repository.authenticate()

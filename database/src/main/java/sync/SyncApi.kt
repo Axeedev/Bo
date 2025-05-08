@@ -12,5 +12,4 @@ interface SyncApi {
         @Body request: SyncRequest
     ) : Response<SyncResponse>
 
-
 }

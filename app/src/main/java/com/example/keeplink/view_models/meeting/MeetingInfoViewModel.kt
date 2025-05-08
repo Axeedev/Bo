@@ -147,7 +147,8 @@ class MeetingInfoViewModel @Inject constructor(
                             description = this@MeetingInfoViewModel.description.value
                             topics = this@MeetingInfoViewModel.topics.map { it.toRealmModel() }.toRealmList()
                             contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
-                        }
+                        },
+                        System.currentTimeMillis()
                     )
                 }
                 success = true

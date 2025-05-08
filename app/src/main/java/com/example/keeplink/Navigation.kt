@@ -27,14 +27,16 @@ import com.example.keeplink.presentation.meetings.MeetingInfoScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
+import com.example.keeplink.util.AuthState
 import com.example.keeplink.view_models.AuthViewModel
+import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
     val systemUiController = rememberSystemUiController()
     val isSystemInDarkTheme = isSystemInDarkTheme()
-    val authViewModel: AuthViewModel = hiltViewModel()
+    var authViewModel: AuthViewModel = hiltViewModel()
     Log.d("Navigation", "isSystemInDarkTheme: $isSystemInDarkTheme")
 
     NavHost(
@@ -81,8 +83,10 @@ fun Navigation() {
         }
 
         composable(route = Screen.WELCOME_SCREEN_ROUTE) {
+            authViewModel = hiltViewModel()
             WelcomeScreen(
                 navController = navController,
+                systemUiController = systemUiController,
                 viewModel = authViewModel,
             )
         }

@@ -26,17 +26,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.mongodb.kbson.ObjectId
 import java.io.File
-import android.net.Uri
 import javax.inject.Inject
 import androidx.core.net.toUri
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.keeplink.auth.AUTH_REPOSITORY_IMPL_TAG
-import data.MongoRepositoryImpl
 import dev.magus.database.model.ContactDto
 import dev.magus.database.model.toDto
 import kotlinx.coroutines.flow.first
+import org.mongodb.kbson.ObjectId
 import sync.SyncRepository
 
 private const val CONTACT_EDIT_VIEW_MODEL_ALIAS = "EditContactViewModel"
@@ -234,8 +231,7 @@ class EditContactViewModel @Inject constructor(
                         flat = this@EditContactViewModel.flat.value
                         site = this@EditContactViewModel.site.value
                         notes = this@EditContactViewModel.otherNotes.value
-                        clientEditTimestamp = System.currentTimeMillis()
-                    })
+                    }, System.currentTimeMillis())
                     true
                 }
             } else {
@@ -285,9 +281,7 @@ class EditContactViewModel @Inject constructor(
                         contacts.add(it.toDto())
                     }
                 }
-            syncRepositoryImpl.sendContacts(
-                contacts = contacts.toList()
-            )
+            syncRepositoryImpl.synchronize()
         }
         Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Return $success")
         return success

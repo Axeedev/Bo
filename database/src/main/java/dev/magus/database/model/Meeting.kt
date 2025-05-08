@@ -1,6 +1,5 @@
 package dev.magus.database.model
 
-import android.util.Log
 import io.realm.kotlin.ext.realmListOf
 import io.realm.kotlin.ext.toRealmList
 import io.realm.kotlin.types.RealmInstant
@@ -12,8 +11,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
 import sync.ModelMetadata
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 class Meeting(
 
@@ -55,9 +52,7 @@ class Meeting(
     var topics: RealmList<Topic> = realmListOf()
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
-    override fun toString(): String {
-        return "Meeting(_id=$_id, topics=$topics, description=$description, contactsIds=$contactsIds, timestamp=$timestamp, meetingStatusKotlin=$meetingStatusKotlin)"
-    }
+    var ownerId: String = ObjectId().toHexString()
 }
 
 data class MeetingDto(
@@ -65,10 +60,11 @@ data class MeetingDto(
     val updatedAtClient: Long?,
     val updatedAtServer: Long?,
     val deletedAt: Long?,
-    val timestamp: Long,
-    val status: String?,
+    val date: Long,
     val description: String?,
-    val contactsIds: List<String>
+    val topics: List<Topic>,
+    val contactsIds: List<String>,
+    val ownerId: String,
 )
 
 fun MeetingDto.toRealmModel(): Meeting {
@@ -79,7 +75,8 @@ fun MeetingDto.toRealmModel(): Meeting {
         this.deletionTimestamp = this@toRealmModel.deletedAt
         this.contactsIds = this@toRealmModel.contactsIds.map { ObjectId(it) }.toRealmList()
         this.description = this@toRealmModel.description
-        this.timestamp = Instant.fromEpochSeconds(this@toRealmModel.timestamp)
+        this.topics = this@toRealmModel.topics.toRealmList()
+        this.timestamp = Instant.fromEpochSeconds(this@toRealmModel.date)
     }
 }
 
@@ -88,10 +85,11 @@ fun Meeting.toDto(): MeetingDto = MeetingDto(
     updatedAtClient = this.clientEditTimestamp,
     updatedAtServer = this.serverEditTimestamp,
     deletedAt = this.deletionTimestamp,
-    timestamp = timestamp.epochSeconds,
-    status = meetingStatusKotlin.title,
+    date = timestamp.epochSeconds,
     description = description,
-    contactsIds = contactsIds.map { it.toHexString() }
+    topics = topics,
+    contactsIds = contactsIds.map { it.toHexString() },
+    ownerId = ownerId
 )
 
 fun Meeting.toModelMetadata(): ModelMetadata = ModelMetadata(

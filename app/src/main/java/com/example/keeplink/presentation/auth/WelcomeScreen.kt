@@ -41,14 +41,19 @@ import com.example.keeplink.auth.AuthResult
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.ui.theme.fontFamily
 import com.example.keeplink.view_models.AuthViewModel
+import com.google.accompanist.systemuicontroller.SystemUiController
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 @Composable
 fun WelcomeScreen(
-    navController: NavController,
+    navController: NavController = rememberNavController(),
+    systemUiController: SystemUiController = rememberSystemUiController(),
     viewModel: AuthViewModel
 ) {
-
-
+    systemUiController.setSystemBarsColor(
+        color = Color.Black,
+        darkIcons = false
+    )
 
     val context = LocalContext.current
     LaunchedEffect(viewModel, context) {
@@ -58,6 +63,7 @@ fun WelcomeScreen(
                     navController.navigate(Screen.MAIN_SCREEN_ROUTE)
                 }
                 is AuthResult.Unauthorized -> {
+                    viewModel.clearData()
                     Toast.makeText(
                         context,
                         "You are not authorized",
@@ -165,6 +171,6 @@ fun WelcomeScreen(
 @Preview(showBackground = true)
 @Composable
 fun DefaultPreview2() {
-    KeepLinkAppTheme { WelcomeScreen(rememberNavController(), hiltViewModel()) }
+    KeepLinkAppTheme { WelcomeScreen(rememberNavController(), rememberSystemUiController(), hiltViewModel()) }
 
 }

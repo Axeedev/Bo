@@ -42,19 +42,6 @@ class ContactsViewModel @Inject constructor(
         }
     }
 
-
-    fun insertContact(contactUI: ContactUI){
-        viewModelScope.launch {
-            repository.insertContact(contact = contactUI.toRealmModel())
-        }
-    }
-
-    fun updateContact(contactUI: ContactUI){
-        viewModelScope.launch {
-            repository.updateContact(contact = contactUI.toRealmModel())
-        }
-    }
-
     fun deleteContact(id: ObjectId){
         viewModelScope.launch {
             repository.deleteContact(id)

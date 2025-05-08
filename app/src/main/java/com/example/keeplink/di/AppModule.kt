@@ -52,7 +52,7 @@ object AppModule {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.143:8081/") // not localhost, local for emulator. Use PC IP
+            .baseUrl("http://172.24.112.1:8081/") // not localhost, local for emulator. Use PC IP
             .client(okHttpClient)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
@@ -73,6 +73,6 @@ object AppModule {
         mongoRepositoryImpl: MongoRepository,
         syncRepositoryImpl: SyncRepository
     ): AuthRepository {
-        return AuthRepositoryImpl(api, preferences,mongoRepositoryImpl, syncRepositoryImpl)
+        return AuthRepositoryImpl(api, preferences, syncRepositoryImpl)
     }
 }

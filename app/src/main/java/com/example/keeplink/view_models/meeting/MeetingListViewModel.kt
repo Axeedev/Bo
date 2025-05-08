@@ -31,18 +31,6 @@ class MeetingListViewModel @Inject constructor(
         }
     }
 
-    fun insertMeeting(meetingUI: MeetingUI){
-        viewModelScope.launch {
-            repository.insertMeeting(meeting = meetingUI.toRealmModel())
-        }
-    }
-
-    fun updateMeeting(meetingUI: MeetingUI){
-        viewModelScope.launch {
-            repository.updateMeeting(meeting = meetingUI.toRealmModel())
-        }
-    }
-
     fun deleteMeeting(id: ObjectId){
         viewModelScope.launch {
             repository.deleteMeeting(id)

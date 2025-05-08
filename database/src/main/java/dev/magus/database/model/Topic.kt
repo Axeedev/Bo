@@ -4,11 +4,12 @@ import io.realm.kotlin.types.RealmObject
 
 class Topic(
 ) : RealmObject {
-    var description : String = ""
     var name : String? = null
+    var description : String = ""
     var answer: String? = null
+    var contactId: String? = null
 
     override fun toString(): String {
-        return "Topic(description='$description', name=$name, answer=$answer)"
+        return "Topic(name=$name, description='$description', answer=$answer, contactId=$contactId)"
     }
 }

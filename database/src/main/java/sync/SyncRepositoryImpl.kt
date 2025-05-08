@@ -1,6 +1,5 @@
 package sync
 
-import android.content.SharedPreferences
 import android.util.Log
 import data.MongoRepository
 import dev.magus.database.model.ContactDto
@@ -9,6 +8,7 @@ import dev.magus.database.model.toContact
 import dev.magus.database.model.toDto
 import dev.magus.database.model.toModelMetadata
 import dev.magus.database.model.toRealmModel
+import kotlinx.coroutines.flow.first
 import okio.EOFException
 import retrofit2.HttpException
 
@@ -16,72 +16,82 @@ private const val TAG = "SyncRepositoryImpl"
 
 class SyncRepositoryImpl(
     private val api: SyncApi,
-    private val preferences: SharedPreferences,
     private val mongoRepositoryImpl: MongoRepository
 ) : SyncRepository {
 
-    override suspend fun sendContacts() : SyncResult<Unit>{
+    override suspend fun synchronize() : SyncResult<Unit>{
+        Log.d(TAG, "get all contacts")
         val contactsFlow = mongoRepositoryImpl.getAllContacts()
         val meetingsFlow = mongoRepositoryImpl.getAllMeetings()
 
         val contactsToServer: MutableList<ContactDto> = mutableListOf()
         val contactsMetadataToServer: MutableList<ModelMetadata> = mutableListOf()
-        contactsFlow.collect { contacts ->
-            contacts.forEach {
-                val clientEditTimestamp = it.clientEditTimestamp
-                val serverEditTimestamp = it.serverEditTimestamp
-                val deletionTimestamp = it.deletionTimestamp
-                if (deletionTimestamp == null) {
-                    if (clientEditTimestamp != null) {
-                        if (serverEditTimestamp == null || clientEditTimestamp > serverEditTimestamp) {
-                            contactsToServer.add(it.toDto())
-                        } else {
-                            contactsMetadataToServer.add(it.toModelMetadata())
-                        }
-                    } else {
-                        Log.e(TAG, "Client edit timestamp is null, but is should not be null")
-                        contactsMetadataToServer.add(it.toModelMetadata())
-                    }
-                } else {
-                    if (serverEditTimestamp == null || deletionTimestamp > serverEditTimestamp) {
+        Log.d(TAG, "init lists")
+        val contacts = contactsFlow.first()
+        Log.d(TAG, "Got contacts: $contacts")
+        contacts.forEach {
+            val clientEditTimestamp = it.clientEditTimestamp
+            val serverEditTimestamp = it.serverEditTimestamp
+            val deletionTimestamp = it.deletionTimestamp
+            if (deletionTimestamp == null) {
+                if (clientEditTimestamp != null) {
+                    if (serverEditTimestamp == null || clientEditTimestamp > serverEditTimestamp) {
                         contactsToServer.add(it.toDto())
                     } else {
                         contactsMetadataToServer.add(it.toModelMetadata())
                     }
+                } else {
+                    Log.e(TAG, "Client edit timestamp is null, but is should not be null")
+                    contactsMetadataToServer.add(it.toModelMetadata())
+                }
+            } else {
+                if (serverEditTimestamp == null || deletionTimestamp > serverEditTimestamp) {
+                    contactsToServer.add(it.toDto())
+                } else {
+                    contactsMetadataToServer.add(it.toModelMetadata())
                 }
             }
         }
 
+
         val meetingsToServer: MutableList<MeetingDto> = mutableListOf()
         val meetingsMetadataToServer: MutableList<ModelMetadata> = mutableListOf()
-        meetingsFlow.collect { meetings ->
-            meetings.forEach {
-                val clientEditTimestamp = it.clientEditTimestamp
-                val serverEditTimestamp = it.serverEditTimestamp
-                val deletionTimestamp = it.deletionTimestamp
-                if (deletionTimestamp == null) {
-                    if (clientEditTimestamp != null) {
-                        if (serverEditTimestamp == null || clientEditTimestamp > serverEditTimestamp) {
-                            meetingsToServer.add(it.toDto())
-                        } else {
-                            meetingsMetadataToServer.add(it.toModelMetadata())
-                        }
-                    } else {
-                        Log.e(TAG, "Client edit timestamp is null, but is should not be null")
-                        meetingsMetadataToServer.add(it.toModelMetadata())
-                    }
-                } else {
-                    if (serverEditTimestamp == null || deletionTimestamp > serverEditTimestamp) {
+        Log.d(TAG, "Lets collect meetings")
+        val meetings = meetingsFlow.first()
+        Log.d(TAG, "got meetings: $meetings")
+        meetings.forEach {
+            val clientEditTimestamp = it.clientEditTimestamp
+            val serverEditTimestamp = it.serverEditTimestamp
+            val deletionTimestamp = it.deletionTimestamp
+            if (deletionTimestamp == null) {
+                if (clientEditTimestamp != null) {
+                    if (serverEditTimestamp == null || clientEditTimestamp > serverEditTimestamp) {
                         meetingsToServer.add(it.toDto())
                     } else {
                         meetingsMetadataToServer.add(it.toModelMetadata())
                     }
+                } else {
+                    Log.e(TAG, "Client edit timestamp is null, but is should not be null")
+                    meetingsMetadataToServer.add(it.toModelMetadata())
+                }
+            } else {
+                if (serverEditTimestamp == null || deletionTimestamp > serverEditTimestamp) {
+                    meetingsToServer.add(it.toDto())
+                } else {
+                    meetingsMetadataToServer.add(it.toModelMetadata())
                 }
             }
         }
 
         return try {
             Log.d(SYNC_IMPL_TAG, "not sent")
+            Log.d(TAG, "List before sent of contacts: ${contactsToServer.toList()}")
+            Log.d(TAG, "Build request is ${SyncRequest(
+                contactUpdatesFromClient = contactsToServer.toList(),
+                contactUpdatesFromServer = contactsMetadataToServer.toList(),
+                meetingUpdatesFromClient = meetingsToServer.toList(),
+                meetingUpdatesFromServer = meetingsMetadataToServer.toList(),
+            )}")
             val response = api.sendContacts(
                 SyncRequest(
                     contactUpdatesFromClient = contactsToServer.toList(),
@@ -103,10 +113,10 @@ class SyncRepositoryImpl(
                     val mongoContact = mongoRepositoryImpl.findContact(it.toContact()._id)
                     if (mongoContact == null) {
                         Log.d(SYNC_IMPL_TAG, "Got new contact: $it")
-                        mongoRepositoryImpl.insertContact(it.toContact(), it.serverEditTimestamp ?: System.currentTimeMillis())
+                        mongoRepositoryImpl.insertContact(it.toContact(), it.updatedAtServer ?: System.currentTimeMillis())
                     } else {
                         Log.d(SYNC_IMPL_TAG, "Updating contact to new: $it")
-                        mongoRepositoryImpl.updateContact(it.toContact(), it.serverEditTimestamp ?: System.currentTimeMillis())
+                        mongoRepositoryImpl.updateContact(it.toContact(), it.updatedAtServer ?: System.currentTimeMillis())
                     }
                     Log.d(SYNC_IMPL_TAG, "Finished processing contact $it")
                 }

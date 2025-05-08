@@ -7,7 +7,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.keeplink.auth.TokensKeys
@@ -25,22 +24,27 @@ import data.MongoRepository
 import dev.magus.database.model.Contact
 import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mongodb.kbson.ObjectId
+import sync.SyncRepository
 import java.io.File
 import javax.inject.Inject
 
-private const val ADD_CONTACT_VIEW_MODEL_ALIAS = "AddContactViewModel"
+private const val TAG = "AddContactViewModel"
 
 @HiltViewModel
 class AddContactViewModel @Inject constructor(
     private val repository: MongoRepository,
-    @ApplicationContext private val applicationContext: Context
+    @ApplicationContext private val applicationContext: Context,
+    private val syncRepository: SyncRepository,
 ): ViewModel() {
-    private val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
+     val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
+// todo make prefs private
 
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
@@ -76,7 +80,7 @@ class AddContactViewModel @Inject constructor(
     }
 
     fun updatePhotoPath(newPhotoPath: String?) {
-        Log.d(ADD_CONTACT_VIEW_MODEL_ALIAS, "Updating _photoPath to $newPhotoPath")
+        Log.d(TAG, "Updating _photoPath to $newPhotoPath")
         _photoPath.value = newPhotoPath
     }
 
@@ -136,7 +140,8 @@ class AddContactViewModel @Inject constructor(
         this.site.value = site
     }
 
-    fun insertContact() {
+    fun insertContact(): SharedFlow<Boolean> {
+        val flow = MutableSharedFlow<Boolean>()
         Log.d(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")
         viewModelScope.launch {
             if (name.value.isNotEmpty() || surname.value.isNotEmpty() || patronymic.value.isNotEmpty()) {
@@ -158,6 +163,8 @@ class AddContactViewModel @Inject constructor(
                         finalPhotoPath = permanentFile.absolutePath
                     }
                 }
+                val ownerId = preferences.getString(TokensKeys.USER_ID, null)
+                Log.d(TAG, "Got owner id $ownerId")
                 repository.insertContact(contact = Contact().apply {
                     _id = contactId
                     name = this@AddContactViewModel.name.value
@@ -189,10 +196,13 @@ class AddContactViewModel @Inject constructor(
                     site = this@AddContactViewModel.site.value
                     notes = this@AddContactViewModel.otherNotes.value
                     clientEditTimestamp = System.currentTimeMillis()
-                    ownerId = preferences.getString(TokensKeys.USER_ID, null)
-                })
+                    this.ownerId = ownerId
+                }, System.currentTimeMillis())
+                flow.emit(true)
+                syncRepository.synchronize()
                 preferences.edit(commit = true) { putBoolean("new_user", false) }
             }
         }
+        return flow
     }
 }
