@@ -30,10 +30,4 @@ class MeetingListViewModel @Inject constructor(
             Log.d(this.javaClass.name, "Collected data: ${data.value}")
         }
     }
-
-    fun deleteMeeting(id: ObjectId){
-        viewModelScope.launch {
-            repository.deleteMeeting(id)
-        }
-    }
 }

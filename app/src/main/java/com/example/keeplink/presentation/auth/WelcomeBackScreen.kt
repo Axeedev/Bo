@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -65,6 +66,7 @@ fun WelcomeBackScreen(
     var backgroundAlpha by remember { mutableStateOf(1.0f) }
     var showNoInternetDialog by remember { mutableStateOf(false) }
     var password by remember{ mutableStateOf("") }
+    var loginButtonClicked by remember { mutableStateOf<Boolean>(false) }
     val context = LocalContext.current
 
     if (showNoInternetDialog) {
@@ -76,6 +78,7 @@ fun WelcomeBackScreen(
     Scaffold(modifier = Modifier
         .fillMaxSize()
         .background(Color.Black)
+        .alpha(backgroundAlpha)
         .systemBarsPadding()
     ) { innerPadding ->
         LaunchedEffect(Unit) {
@@ -193,11 +196,17 @@ fun WelcomeBackScreen(
                         .fillMaxWidth()
                         .padding(all = 25.dp),
                     onClick = {
-                        viewModel.onEvent(AuthUiEvent.SignIn)
-                        if (!isInternetAvailable(context)) {
-                            showNoInternetDialog = true
+                        if (!loginButtonClicked) {
+                            loginButtonClicked = true
+                            if (!isInternetAvailable(context)) {
+                                showNoInternetDialog = true
+                                loginButtonClicked = false
+                            } else {
+                                viewModel.onEvent(AuthUiEvent.SignIn)
+                                loginButtonClicked = false
+                            }
                         } else {
-                            viewModel.onEvent(AuthUiEvent.SignIn)
+                            loginButtonClicked = false
                         }
                     },
                     shape = RoundedCornerShape(percent = 50),

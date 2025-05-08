@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.presentation.contact.ContactsListScreen
@@ -37,6 +38,7 @@ import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
 import com.example.keeplink.ui.theme.purple
 import com.example.keeplink.util.setSystemBarsColor
+import com.example.keeplink.view_models.MainScreenViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
@@ -45,10 +47,9 @@ fun MainScreen(
     navController: NavController = rememberNavController(),
     systemUiController: SystemUiController = rememberSystemUiController(),
     isSystemInDarkTheme: Boolean = false,
+    viewModel: MainScreenViewModel = hiltViewModel()
 ) {
     setSystemBarsColor(systemUiController, isSystemInDarkTheme)
-
-    var selectedScreen by remember { mutableIntStateOf(0) }
 
     Scaffold(
         modifier = Modifier
@@ -71,16 +72,16 @@ fun MainScreen(
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                if (selectedScreen == index) selectedIcons[index] else unselectedIcons[index],
+                                if (viewModel.selectedScreen == index) selectedIcons[index] else unselectedIcons[index],
                                 contentDescription = item
                             )
                         },
                         label = {
                             Text(text=item, fontSize=fontSize)
                         },
-                        selected = selectedScreen == index,
+                        selected = viewModel.selectedScreen == index,
                         onClick = {
-                            selectedScreen = index
+                            viewModel.selectedScreen = index
                         },
                         alwaysShowLabel = false
                     )
@@ -99,7 +100,7 @@ fun MainScreen(
             .padding(innerPadding)
             .fillMaxSize()
         ) {
-            when (selectedScreen) {
+            when (viewModel.selectedScreen) {
                 0 -> ContactsListScreen(
                     modifier = Modifier.fillMaxSize(),
                     navController = navController,

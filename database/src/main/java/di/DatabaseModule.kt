@@ -118,7 +118,6 @@ object DatabaseModule {
     @Provides
     fun provideSyncRepository(
         api: SyncApi,
-        preferences: SharedPreferences,
         mongoRepositoryImpl: MongoRepository
     ): SyncRepository {
         return SyncRepositoryImpl(api, mongoRepositoryImpl)

@@ -59,6 +59,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
@@ -73,7 +74,6 @@ fun PhoneNumberScreen(
     navController: NavController = rememberNavController(),
     viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var phone by remember { mutableStateOf("") }
     var backgroundAlpha by remember { mutableStateOf(1.0f) }
     var showNoInternetDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -143,9 +143,8 @@ fun PhoneNumberScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 OutlinedTextField(
-                    value = phone,
+                    value = viewModel.state.phoneNumber,
                     onValueChange = {
-                        phone = it
                         viewModel.state = viewModel.state.copy(phoneNumber = it)
                     },
                     modifier = Modifier.border(

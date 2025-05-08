@@ -1,5 +1,6 @@
 package com.example.keeplink.view_models.meeting
 
+import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateListOf
@@ -8,6 +9,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.keeplink.auth.TokensKeys.Companion.USER_ID
 import com.example.keeplink.model.TopicUI
 import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.toRealmModel
@@ -22,6 +24,8 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
+import sync.SyncRepository
+import sync.SyncRepositoryImpl
 import javax.inject.Inject
 
 private const val MEETING_INFO_VIEW_MODEL_ALIAS = "MeetingInfoViewModel"
@@ -29,6 +33,8 @@ private const val MEETING_INFO_VIEW_MODEL_ALIAS = "MeetingInfoViewModel"
 @HiltViewModel
 class MeetingInfoViewModel @Inject constructor(
     private val repository: MongoRepository,
+    private val syncRepository: SyncRepository,
+    private val sharedPreferences: SharedPreferences,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -124,7 +130,8 @@ class MeetingInfoViewModel @Inject constructor(
         viewModelScope.launch {
             val timestampSnapshot = this@MeetingInfoViewModel.timestamp.value
             val contactsInvited: Boolean = this@MeetingInfoViewModel.contactsIds.isNotEmpty()
-            if (timestampSnapshot != null && contactsInvited) {
+            val userId = sharedPreferences.getString(USER_ID, null)
+            if (timestampSnapshot != null && contactsInvited && userId != null) {
                 val fixedMeetingId = this@MeetingInfoViewModel.meetingIdHexString
                 if (fixedMeetingId == null) {
                     Log.e(
@@ -132,25 +139,18 @@ class MeetingInfoViewModel @Inject constructor(
                         "Error: null value got in contactId field instead of ObjectID hex string"
                     )
                 } else {
-                    Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Update meeting to be: ${
-                        Meeting().apply {
-                            _id = ObjectId(hexString = fixedMeetingId)
-                            timestamp = timestampSnapshot
-                            description = this@MeetingInfoViewModel.description.value
-                            topics = this@MeetingInfoViewModel.topics.map { it.toRealmModel() }.toRealmList()
-                            contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
-                        }
-                    }")
                     repository.updateMeeting(meeting = Meeting().apply {
                             _id = ObjectId(hexString = fixedMeetingId)
                             timestamp = timestampSnapshot
                             description = this@MeetingInfoViewModel.description.value
                             topics = this@MeetingInfoViewModel.topics.map { it.toRealmModel() }.toRealmList()
                             contactsIds = this@MeetingInfoViewModel.contactsIds.toRealmList()
+                            ownerId = userId
                         },
                         System.currentTimeMillis()
                     )
                 }
+                syncRepository.synchronize()
                 success = true
             } else {
                 success = false
