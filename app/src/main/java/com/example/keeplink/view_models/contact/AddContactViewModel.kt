@@ -9,7 +9,7 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.auth.TokensKeys
+import shared_preferences.TokensKeys
 import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mongodb.kbson.ObjectId
+import shared_preferences.UserAuthDataRepository
 import sync.SyncRepository
 import java.io.File
 import javax.inject.Inject
@@ -41,10 +42,9 @@ private const val TAG = "AddContactViewModel"
 class AddContactViewModel @Inject constructor(
     private val repository: MongoRepository,
     @ApplicationContext private val applicationContext: Context,
+    private val userAuthDataRepository: UserAuthDataRepository,
     private val syncRepository: SyncRepository,
 ): ViewModel() {
-     val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
-// todo make prefs private
 
     val name = mutableStateOf("")
     val surname = mutableStateOf("")
@@ -163,7 +163,7 @@ class AddContactViewModel @Inject constructor(
                         finalPhotoPath = permanentFile.absolutePath
                     }
                 }
-                val ownerId = preferences.getString(TokensKeys.USER_ID, null)
+                val ownerId = userAuthDataRepository.getUserId()
                 Log.d(TAG, "Got owner id $ownerId")
                 repository.insertContact(contact = Contact().apply {
                     _id = contactId
@@ -200,7 +200,6 @@ class AddContactViewModel @Inject constructor(
                 }, System.currentTimeMillis())
                 flow.emit(true)
                 syncRepository.synchronize()
-                preferences.edit(commit = true) { putBoolean("new_user", false) }
             }
         }
         return flow

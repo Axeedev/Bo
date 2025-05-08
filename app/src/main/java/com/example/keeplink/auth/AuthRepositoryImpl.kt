@@ -1,18 +1,19 @@
 package com.example.keeplink.auth
 
-import android.content.SharedPreferences
 import android.util.Log
 import okhttp3.Headers
 import retrofit2.HttpException
 import retrofit2.Response
 import sync.SyncRepository
 import androidx.core.content.edit
+import shared_preferences.TokensKeys
+import shared_preferences.UserAuthDataRepository
 
 const val AUTH_REPOSITORY_IMPL_TAG = "AuthRepositoryImpl"
 
 class AuthRepositoryImpl(
     private val api: AuthApi,
-    private val preferences: SharedPreferences,
+    private val userAuthDataRepository: UserAuthDataRepository,
     private val syncRepositoryImpl: SyncRepository,
 ) : AuthRepository {
 
@@ -30,7 +31,6 @@ class AuthRepositoryImpl(
                 )
             )
             saveTokens(response)
-            preferences.edit(commit = true) { putBoolean("new_user", true) }
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "New user")
             syncRepositoryImpl.synchronize()
             AuthResult.Authorized()
@@ -88,17 +88,18 @@ class AuthRepositoryImpl(
         return try {
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "Auth check")
             val refreshTokenExpiration =
-                preferences.getLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, 0L);
+                userAuthDataRepository.getRefreshTokenExpiration()
             if (refreshTokenExpiration < System.currentTimeMillis()) {
                 Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated refresh token, unauth")
                 return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
 
             val accessTokenExpiration =
-                preferences.getLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, 0L);
+                userAuthDataRepository.getAccessTokenExpiration()
             if (accessTokenExpiration < System.currentTimeMillis()) {
                 Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, lets refresh")
-                val refreshToken = preferences.getString(TokensKeys.KEY_REFRESH_TOKEN, null)
+                val refreshToken =
+                    userAuthDataRepository.getRefreshToken()
                 if (refreshToken != null) {
                     Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, refresh")
                     val response = api.refreshToken(refreshToken)
@@ -113,7 +114,7 @@ class AuthRepositoryImpl(
             }
 
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "All tokens are OK, do auth")
-            val accessToken = preferences.getString(TokensKeys.KEY_ACCESS_TOKEN, null)
+            val accessToken = userAuthDataRepository.getAccessToken()
             if (accessToken != null) {
                 Log.d(AUTH_REPOSITORY_IMPL_TAG, "Do sync")
                 syncRepositoryImpl.synchronize()
@@ -194,15 +195,11 @@ class AuthRepositoryImpl(
             }
 
             Log.d("AuthRepositoryImpl", "set user id to $userId")
-            preferences.edit {
-                apply {
-                    putString(TokensKeys.USER_ID, userId)
-                    putString(TokensKeys.KEY_ACCESS_TOKEN, accessToken)
-                    putLong(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION, accessTokenExpiration)
-                    putString(TokensKeys.KEY_REFRESH_TOKEN, refreshToken)
-                    putLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, refreshTokenExpiration)
-                }
-            }
+            userAuthDataRepository.setUserId(userId)
+            userAuthDataRepository.setAccessToken(accessToken)
+            userAuthDataRepository.setRefreshToken(refreshToken)
+            userAuthDataRepository.setAccessTokenExpiration(accessTokenExpiration)
+            userAuthDataRepository.setRefreshTokenExpiration(refreshTokenExpiration)
         } catch (exception: Exception) {
             Log.e(AUTH_REPOSITORY_IMPL_TAG, "Exception while saving tokens from server: $exception")
         }

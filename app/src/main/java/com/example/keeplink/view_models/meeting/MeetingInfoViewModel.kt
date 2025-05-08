@@ -9,7 +9,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.auth.TokensKeys.Companion.USER_ID
+import shared_preferences.TokensKeys.Companion.USER_ID
 import com.example.keeplink.model.TopicUI
 import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.toRealmModel
@@ -24,6 +24,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.mongodb.kbson.ObjectId
+import shared_preferences.UserAuthDataRepository
 import sync.SyncRepository
 import sync.SyncRepositoryImpl
 import javax.inject.Inject
@@ -34,7 +35,7 @@ private const val MEETING_INFO_VIEW_MODEL_ALIAS = "MeetingInfoViewModel"
 class MeetingInfoViewModel @Inject constructor(
     private val repository: MongoRepository,
     private val syncRepository: SyncRepository,
-    private val sharedPreferences: SharedPreferences,
+    private val userAuthDataRepository: UserAuthDataRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -130,7 +131,7 @@ class MeetingInfoViewModel @Inject constructor(
         viewModelScope.launch {
             val timestampSnapshot = this@MeetingInfoViewModel.timestamp.value
             val contactsInvited: Boolean = this@MeetingInfoViewModel.contactsIds.isNotEmpty()
-            val userId = sharedPreferences.getString(USER_ID, null)
+            val userId = userAuthDataRepository.getUserId()
             if (timestampSnapshot != null && contactsInvited && userId != null) {
                 val fixedMeetingId = this@MeetingInfoViewModel.meetingIdHexString
                 if (fixedMeetingId == null) {

@@ -51,7 +51,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
-import com.example.keeplink.auth.TokensKeys
+import shared_preferences.TokensKeys
 import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.presentation.items.ContactListItem

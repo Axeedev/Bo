@@ -148,8 +148,6 @@ class SyncRepositoryImpl(
             SyncResult.Failure()
         }
 
-
-
     }
 
     companion object{

@@ -35,18 +35,19 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
+import shared_preferences.UserAuthDataRepository
+import shared_preferences.UserAuthDataRepositoryImpl
 import sync.SyncApi
 import sync.SyncInterceptor
 import sync.SyncRepository
 import sync.SyncRepositoryImpl
-import sync.TokenProvider
-import sync.TokenProviderImpl
 import javax.inject.Singleton
 
 
 @InstallIn(SingletonComponent::class)
 @Module
 object DatabaseModule {
+    const val SHARED_PREFERENCES_KEY = "shared_preferences"
 
     @Singleton
     @Provides
@@ -72,10 +73,27 @@ object DatabaseModule {
         return Realm.open(config)
     }
 
+    @Singleton
+    @Provides
+    fun provideMongoRepository(realm: Realm): MongoRepository {
+        return MongoRepositoryImpl(realm = realm)
+    }
+
+    @Singleton
+    @Provides
+    fun provideAuthDataRepository(sharedPreferences: SharedPreferences): UserAuthDataRepository {
+        return UserAuthDataRepositoryImpl(sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSharedPreferences(app: Application): SharedPreferences {
+        return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
+    }
+
     @Provides
     @Singleton
     fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
-
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
@@ -85,20 +103,8 @@ object DatabaseModule {
             .build()
     }
 
-    @Singleton
     @Provides
-    fun provideMongoRepository(realm: Realm): MongoRepository {
-        return MongoRepositoryImpl(realm = realm)
-    }
-
-    @Provides
-    fun provideTokenProvider(sharedPreferences: SharedPreferences):TokenProvider = TokenProviderImpl(sharedPreferences)
-
-
-    @Provides
-    fun provideInterceptor(tokenProvider: TokenProvider) = SyncInterceptor(tokenProvider)
-
-
+    fun provideInterceptor(userAuthDataRepository: UserAuthDataRepository) = SyncInterceptor(userAuthDataRepository)
 
     @Singleton
     @Provides

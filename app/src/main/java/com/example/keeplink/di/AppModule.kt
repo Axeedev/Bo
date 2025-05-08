@@ -29,20 +29,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    const val SHARED_PREFERENCES_KEY = "shared_preferences"
-
-
-//    @Provides
-//    @Singleton
-//    fun provideOkHttpClient(): OkHttpClient {
-//        val logging = HttpLoggingInterceptor().apply {
-//            level = HttpLoggingInterceptor.Level.BODY
-//        }
-//
-//        return OkHttpClient.Builder()
-//            .addInterceptor(logging)
-//            .build()
-//    }
 
     @Provides
     @Singleton
@@ -61,16 +47,9 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideSharedPreferences(app: Application): SharedPreferences {
-        return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
-    }
-
-    @Provides
-    @Singleton
     fun provideAuthRepository(
         api: AuthApi,
         preferences: SharedPreferences,
-        mongoRepositoryImpl: MongoRepository,
         syncRepositoryImpl: SyncRepository
     ): AuthRepository {
         return AuthRepositoryImpl(api, preferences, syncRepositoryImpl)

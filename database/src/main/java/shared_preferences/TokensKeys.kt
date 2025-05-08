@@ -1,4 +1,4 @@
-package com.example.keeplink.auth
+package shared_preferences
 
 sealed class TokensKeys(val key: String) {
     companion object {

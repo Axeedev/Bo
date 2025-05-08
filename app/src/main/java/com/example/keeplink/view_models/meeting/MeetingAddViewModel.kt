@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.keeplink.auth.TokensKeys
+import shared_preferences.TokensKeys
 import com.example.keeplink.di.AppModule
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TopicUI
@@ -27,6 +27,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
+import shared_preferences.UserAuthDataRepository
 import sync.SyncRepository
 import javax.inject.Inject
 
@@ -35,11 +36,9 @@ private const val TAG = "MeetingAddViewModel"
 @HiltViewModel
 class MeetingAddViewModel @Inject constructor(
     private val repository: MongoRepository,
-    @ApplicationContext private val applicationContext: Context,
+    private val userAuthDataRepository: UserAuthDataRepository,
     private val syncRepository: SyncRepository,
 ) : ViewModel() {
-    val preferences = applicationContext.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, MODE_PRIVATE)
-
     var date by mutableStateOf(LocalDate.fromEpochDays(0))
     var time by mutableStateOf(LocalTime.fromMillisecondOfDay(0))
     val topics: SnapshotStateList<TopicUI> = mutableStateListOf(TopicUI())
@@ -78,7 +77,7 @@ class MeetingAddViewModel @Inject constructor(
         viewModelScope.launch {
             val contactsInvited: Boolean = this@MeetingAddViewModel.contacts.value.isNotEmpty()
             val selectedDateTime = this@MeetingAddViewModel.date.atTime(this@MeetingAddViewModel.time)
-            val ownerId = preferences.getString(TokensKeys.USER_ID, null)
+            val ownerId = userAuthDataRepository.getUserId()
             Log.d(TAG, "Got owner id $ownerId from preferences")
             if (contactsInvited && ownerId != null) {
                 repository.insertMeeting(meeting = Meeting().apply {

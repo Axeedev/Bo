@@ -65,7 +65,7 @@ import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import com.example.keeplink.R
 import com.example.keeplink.Screen
-import com.example.keeplink.auth.TokensKeys.Companion.USER_ID
+import shared_preferences.TokensKeys.Companion.USER_ID
 import com.example.keeplink.model.DateUI
 import com.example.keeplink.model.EmailUI
 import com.example.keeplink.model.PhoneNumberUI
