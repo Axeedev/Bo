@@ -16,7 +16,7 @@ import com.example.keeplink.presentation.contact.ContactsListScreen
 import com.example.keeplink.presentation.contact.EditContactScreen
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.example.keeplink.presentation.auth.NewUserRegistrationScreen
-import com.example.keeplink.presentation.auth.PhoneNumberScreen
+import com.example.keeplink.presentation.auth.EmailScreen
 import com.example.keeplink.presentation.auth.SplashScreen
 import com.example.keeplink.presentation.auth.WelcomeBackScreen
 import com.example.keeplink.presentation.auth.WelcomeScreen
@@ -27,10 +27,8 @@ import com.example.keeplink.presentation.meetings.MeetingInfoScreen
 import com.example.keeplink.presentation.meetings.MeetingsScreen
 import com.example.keeplink.presentation.notifications.NotificationsScreen
 import com.example.keeplink.presentation.settings.SettingsScreen
-import com.example.keeplink.util.AuthState
 import com.example.keeplink.view_models.AuthViewModel
 import com.example.keeplink.view_models.MainScreenViewModel
-import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun Navigation() {
@@ -95,7 +93,7 @@ fun Navigation() {
         }
 
         composable(route = Screen.PHONE_NUMBER_SCREEN_ROUTE) {
-            PhoneNumberScreen(
+            EmailScreen(
                 navController = navController,
                 viewModel = authViewModel,
             )

@@ -5,8 +5,6 @@ import okhttp3.Headers
 import retrofit2.HttpException
 import retrofit2.Response
 import sync.SyncRepository
-import androidx.core.content.edit
-import shared_preferences.TokensKeys
 import shared_preferences.UserAuthDataRepository
 
 const val AUTH_REPOSITORY_IMPL_TAG = "AuthRepositoryImpl"
@@ -18,14 +16,14 @@ class AuthRepositoryImpl(
 ) : AuthRepository {
 
     override suspend fun signUp(
-        phoneNumber: String,
+        email: String,
         password: String,
         username: String
     ): AuthResult<Unit> {
         return try {
             val response = api.signUp(
                 request = SignUpRequest(
-                    phoneNumber = phoneNumber,
+                    email = email,
                     password = password,
                     username = username
                 )
@@ -49,12 +47,12 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun signIn(phoneNumber: String, password: String): AuthResult<Unit> {
+    override suspend fun signIn(email: String, password: String): AuthResult<Unit> {
         return try {
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "Started")
             val response = api.signIn(
                 request = SignInRequest(
-                    phoneNumber = phoneNumber,
+                    email = email,
                     password = password
                 )
             )
@@ -145,7 +143,7 @@ class AuthRepositoryImpl(
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "Got phone number $phoneNumber")
             val response = api.isUserRegistered(
                 request = IsUserRegisteredRequest(
-                    phoneNumber = phoneNumber
+                    email = phoneNumber
                 )
             )
             if (response.exists) {
@@ -178,8 +176,7 @@ class AuthRepositoryImpl(
             val refreshTokenExpiration =
                 System.currentTimeMillis() + refreshTokenDuration.toLong() * 1000
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
-
-
+            
             val accessToken = authResponse.accessToken
             val userId = authResponse.userId
             Log.d(AUTH_REPOSITORY_IMPL_TAG, "id got : $userId")

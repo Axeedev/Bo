@@ -162,7 +162,7 @@ fun NewUserRegistrationScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 Text(
-                    text = viewModel.state.phoneNumber,
+                    text = viewModel.state.email,
                     color = Color("#B0B0B0".toColorInt()),
                     fontSize = 18.sp
                 )

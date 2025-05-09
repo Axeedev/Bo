@@ -36,7 +36,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,7 +48,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
 import com.example.keeplink.auth.AuthResult
-import com.example.keeplink.auth.IsUserRegisteredResult
 import com.example.keeplink.auth.UnauthorizedReason
 import com.example.keeplink.ui.theme.KeepLinkAppTheme
 import com.example.keeplink.util.AuthUiEvent
@@ -142,7 +140,7 @@ fun WelcomeBackScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 Text(
-                    text = viewModel.state.phoneNumber,
+                    text = viewModel.state.email,
                     color = Color("#B0B0B0".toColorInt()),
                     fontSize = 18.sp
                 )

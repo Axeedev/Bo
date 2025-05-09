@@ -59,7 +59,6 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
@@ -68,9 +67,10 @@ import com.example.keeplink.util.AuthUiEvent
 import com.example.keeplink.util.isInternetAvailable
 import com.example.keeplink.view_models.AuthViewModel
 
+private const val TAG = "EmailScreen"
 
 @Composable
-fun PhoneNumberScreen(
+fun EmailScreen(
     navController: NavController = rememberNavController(),
     viewModel: AuthViewModel = hiltViewModel()
 ) {
@@ -101,12 +101,10 @@ fun PhoneNumberScreen(
                         is IsUserRegisteredResult.IsRegistered -> {
                             navController.navigate(Screen.WELCOME_BACK_SCREEN_ROUTE)
                             errorMessage = null
-                            Log.d("PhoneNumberScreen", "Exists: true")
                         }
                         is IsUserRegisteredResult.IsNotRegistered -> {
                             navController.navigate(Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE)
                             errorMessage = null
-                            Log.d("PhoneNumberScreen", "Exists: false")
                         }
                         is IsUserRegisteredResult.UnknownError -> {
                             errorMessage = "Ошибка при подключении к серверу. Повторите попытку позже."
@@ -137,15 +135,15 @@ fun PhoneNumberScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 Text(
-                    text = "Введите ваш номер телефона",
+                    text = "Введите ваш email",
                     color = Color("#B0B0B0".toColorInt()),
                     fontSize = 18.sp
                 )
                 Spacer(Modifier.height(15.dp))
                 OutlinedTextField(
-                    value = viewModel.state.phoneNumber,
+                    value = viewModel.state.email,
                     onValueChange = {
-                        viewModel.state = viewModel.state.copy(phoneNumber = it)
+                        viewModel.state = viewModel.state.copy(email = it)
                     },
                     modifier = Modifier.border(
                         border = BorderStroke(
@@ -158,7 +156,7 @@ fun PhoneNumberScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     placeholder = {
                         Text(
-                            text = "+_(___) ___ - __ - __",
+                            text = "example@mail.com",
                             fontSize = 20.sp,
                             color = Color("#3A3A3A".toColorInt())
                         )
@@ -172,7 +170,7 @@ fun PhoneNumberScreen(
 
                 if (errorMessage != null) {
                     Text(
-                        text = errorMessage!!,
+                        text = errorMessage ?: "Неизвестная ошибка, попробуйте позже",
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
                     )
@@ -187,7 +185,7 @@ fun PhoneNumberScreen(
                         if (!isInternetAvailable(context)) {
                             showNoInternetDialog = true
                         } else {
-                            viewModel.onEvent(AuthUiEvent.CheckPhoneNumber)
+                            viewModel.onEvent(AuthUiEvent.CheckEmail)
                         }
                     },
                     shape = RoundedCornerShape(percent = 50),
@@ -217,7 +215,6 @@ fun PhoneNumberScreen(
                         .align(Alignment.Center)
                         .size(48.dp)
                 )
-                Log.d("PhoneNumberScreen", "is loading")
             } else {
                 backgroundAlpha = 1f
             }
@@ -322,7 +319,7 @@ fun BackButton(
 @Preview(showSystemUi = true)
 fun PreviewPhone() {
     val viewModel: AuthViewModel = hiltViewModel()
-    PhoneNumberScreen()
+    EmailScreen()
 }
 
 class RussianPhoneVisualTransformation : VisualTransformation {

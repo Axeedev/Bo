@@ -141,7 +141,7 @@ fun WelcomeScreen(
                     .fillMaxWidth()
                     .padding(start = 30.dp, end = 30.dp)
                     .height(50.dp)
-            ) { Text("Продолжить с номером телефона", color = Color.White) }
+            ) { Text("Продолжить с email", color = Color.White) }
             Spacer(Modifier.height(50.dp))
             Row (Modifier.fillMaxWidth()){
                 Button(

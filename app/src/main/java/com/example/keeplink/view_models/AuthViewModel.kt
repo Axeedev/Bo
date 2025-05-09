@@ -1,7 +1,6 @@
 package com.example.keeplink.view_models
 
 import android.util.Log
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -50,8 +49,8 @@ class AuthViewModel @Inject constructor(
 
     fun onEvent(event: AuthUiEvent) {
         when (event) {
-            is AuthUiEvent.PhoneNumberChanged -> {
-                state = state.copy(phoneNumber = event.value)
+            is AuthUiEvent.EmailChanged -> {
+                state = state.copy(email = event.value)
             }
             is AuthUiEvent.SignInPasswordChanged -> {
                 state = state.copy(signInPassword = event.value)
@@ -68,7 +67,7 @@ class AuthViewModel @Inject constructor(
             is AuthUiEvent.SignUp -> {
                 signUp()
             }
-            is AuthUiEvent.CheckPhoneNumber -> {
+            is AuthUiEvent.CheckEmail -> {
                 checkPhoneNumber()
             }
         }
@@ -79,7 +78,7 @@ class AuthViewModel @Inject constructor(
             state = state.copy(isLoading = true)
             Log.d("AuthViewModel", "Sign UP called")
             val result = repository.signUp(
-                phoneNumber = state.phoneNumber,
+                email = state.email,
                 password = state.signUpPassword,
                 username = state.signUpUsername
             )
@@ -92,7 +91,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             state = state.copy(isLoading = true)
             val result = repository.signIn(
-                phoneNumber = state.phoneNumber,
+                email = state.email,
                 password = state.signInPassword
             )
             resultChannel.send(result)
@@ -114,7 +113,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             Log.d("AuthViewModel", "Started to check PhoneNumber")
             state = state.copy(isLoading = true)
-            val result = repository.checkPhoneNumber(state.phoneNumber)
+            val result = repository.checkPhoneNumber(state.email)
             isUserRegisteredChannel.send(result)
             state = state.copy(isLoading = false)
             Log.d("AuthViewModel", "Ended to check PhoneNumber, result is $isUserRegisteredChannel")

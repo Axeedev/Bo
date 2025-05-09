@@ -2,13 +2,13 @@ package com.example.keeplink.auth
 
 interface AuthRepository {
     suspend fun signUp(
-        phoneNumber: String,
+        email: String,
         password: String,
         username: String
     ): AuthResult<Unit>
 
     suspend fun signIn(
-        phoneNumber: String,
+        email: String,
         password: String
     ): AuthResult<Unit>
 
