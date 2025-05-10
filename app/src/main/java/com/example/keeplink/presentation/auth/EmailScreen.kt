@@ -76,7 +76,6 @@ fun EmailScreen(
 ) {
     var backgroundAlpha by remember { mutableStateOf(1.0f) }
     var showNoInternetDialog by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
 
     if (showNoInternetDialog) {
@@ -100,17 +99,15 @@ fun EmailScreen(
                     when (result) {
                         is IsUserRegisteredResult.IsRegistered -> {
                             navController.navigate(Screen.WELCOME_BACK_SCREEN_ROUTE)
-                            errorMessage = null
                         }
                         is IsUserRegisteredResult.IsNotRegistered -> {
                             navController.navigate(Screen.NEW_USER_REGISTRATION_SCREEN_ROUTE)
-                            errorMessage = null
                         }
                         is IsUserRegisteredResult.UnknownError -> {
-                            errorMessage = "Ошибка при подключении к серверу. Повторите попытку позже."
+                            viewModel.onEvent(AuthUiEvent.ErrorChanged("Ошибка при подключении к серверу. Повторите попытку позже."))
                         }
                         null -> {
-                            errorMessage = null
+                            // do nothing
                         }
                     }
                 }
@@ -143,7 +140,7 @@ fun EmailScreen(
                 OutlinedTextField(
                     value = viewModel.state.email,
                     onValueChange = {
-                        viewModel.state = viewModel.state.copy(email = it)
+                        viewModel.onEvent(AuthUiEvent.EmailChanged(it))
                     },
                     modifier = Modifier.border(
                         border = BorderStroke(
@@ -152,7 +149,6 @@ fun EmailScreen(
                         ),
                         shape = RoundedCornerShape(percent = 20)
                     ),
-//                visualTransformation = RussianPhoneVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     placeholder = {
                         Text(
@@ -168,9 +164,9 @@ fun EmailScreen(
                     )
                 )
 
-                if (errorMessage != null) {
+                if (viewModel.state.error.isNotBlank()) {
                     Text(
-                        text = errorMessage ?: "Неизвестная ошибка, попробуйте позже",
+                        text = viewModel.state.error,
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
                     )

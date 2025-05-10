@@ -60,10 +60,8 @@ fun WelcomeBackScreen(
     navController: NavController,
     viewModel: AuthViewModel
 ) {
-    var errorMessage by remember { mutableStateOf<String?>(null) }
     var backgroundAlpha by remember { mutableStateOf(1.0f) }
     var showNoInternetDialog by remember { mutableStateOf(false) }
-    var password by remember{ mutableStateOf("") }
     var loginButtonClicked by remember { mutableStateOf<Boolean>(false) }
     val context = LocalContext.current
 
@@ -88,10 +86,9 @@ fun WelcomeBackScreen(
                                 inclusive = true
                             }
                         }
-                        errorMessage = null
                     }
                     is AuthResult.Unauthorized -> {
-                        errorMessage = when (result.reason) {
+                        val errorMessage = when (result.reason) {
                             UnauthorizedReason.WRONG_PASSWORD -> {
                                 "Неверный пароль. Попробуйте снова."
                             }
@@ -105,12 +102,14 @@ fun WelcomeBackScreen(
                             }
 
                             UnauthorizedReason.NOT_AUTHENTICATED -> {
-                                null
+                                "Неизвестная ошибка. Попробуйте позже."
                             }
                         }
+
+                        viewModel.onEvent(AuthUiEvent.ErrorChanged(errorMessage))
                     }
                     is AuthResult.UnknownError -> {
-                        errorMessage = "Неизвестная ошибка. Попробуйте позже."
+                        viewModel.onEvent(AuthUiEvent.ErrorChanged("Неизвестная ошибка. Попробуйте позже."))
                     }
                 }
             }
@@ -157,10 +156,9 @@ fun WelcomeBackScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 OutlinedTextField(
-                    value = password,
+                    value = viewModel.state.signInPassword,
                     onValueChange = {
-                        password = it
-                        viewModel.state = viewModel.state.copy(signInPassword = it)
+                        viewModel.onEvent(AuthUiEvent.SignInPasswordChanged(it))
                     },
                     modifier = Modifier.border(
                         border = BorderStroke(
@@ -178,9 +176,9 @@ fun WelcomeBackScreen(
                     )
                 )
 
-                if (errorMessage != null) {
+                if (viewModel.state.error.isNotBlank()) {
                     Text(
-                        text = errorMessage!!,
+                        text = viewModel.state.error,
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
                     )

@@ -47,6 +47,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun clearErrors() {
+        onEvent(AuthUiEvent.ErrorChanged(""))
+    }
+
     fun onEvent(event: AuthUiEvent) {
         when (event) {
             is AuthUiEvent.EmailChanged -> {
@@ -56,6 +60,7 @@ class AuthViewModel @Inject constructor(
                 state = state.copy(signInPassword = event.value)
             }
             is AuthUiEvent.SignIn -> {
+                clearErrors()
                 signIn()
             }
             is AuthUiEvent.SignUpPasswordChanged -> {
@@ -65,10 +70,29 @@ class AuthViewModel @Inject constructor(
                 state = state.copy(signUpUsername = event.value)
             }
             is AuthUiEvent.SignUp -> {
-                signUp()
+                clearErrors()
+                if (state.signUpPassword == state.signUpConfirmPassword) {
+                    signUp()
+                } else {
+                    state = state.copy(error = "Пароли не совпадают")
+                }
             }
             is AuthUiEvent.CheckEmail -> {
-                checkPhoneNumber()
+                if (!isValidEmail(state.email)) {
+                    state = state.copy(error = "Некорректный формат email")
+                } else {
+                    checkEmailExistence()
+                    clearErrors()
+                }
+            }
+            is AuthUiEvent.ErrorChanged -> {
+                state = state.copy(error = event.error)
+            }
+            is AuthUiEvent.SignUpConfirmPasswordChanged -> {
+                state = state.copy(signUpConfirmPassword = event.value)
+            }
+            is AuthUiEvent.NameChanged -> {
+                state = state.copy(name = event.value)
             }
         }
     }
@@ -109,14 +133,19 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    private fun checkPhoneNumber() {
+    private fun checkEmailExistence() {
         viewModelScope.launch {
-            Log.d("AuthViewModel", "Started to check PhoneNumber")
+            Log.d("AuthViewModel", "Started to check email")
             state = state.copy(isLoading = true)
             val result = repository.checkPhoneNumber(state.email)
             isUserRegisteredChannel.send(result)
             state = state.copy(isLoading = false)
-            Log.d("AuthViewModel", "Ended to check PhoneNumber, result is $isUserRegisteredChannel")
+            Log.d("AuthViewModel", "Ended to check email, result is $isUserRegisteredChannel")
         }
+    }
+
+    private fun isValidEmail(email: String): Boolean {
+        val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\$"
+        return email.matches(emailRegex.toRegex())
     }
 }

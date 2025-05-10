@@ -62,14 +62,11 @@ fun NewUserRegistrationScreen(
     navController: NavController,
     viewModel: AuthViewModel
 ) {
-    var password by remember { mutableStateOf("") }
-    var passwordAgain by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
     var backgroundAlpha by remember { mutableStateOf(1.0f) }
 
-    var errorMessage by remember { mutableStateOf<String?>(null) }
     var showNoInternetDialog by remember { mutableStateOf(false) }
     var signupButtonClicked by remember { mutableStateOf<Boolean>(false) }
+    Log.d(TAG, "signupbuttonclicked: $signupButtonClicked")
     val context = LocalContext.current
 
     if (showNoInternetDialog) {
@@ -87,10 +84,9 @@ fun NewUserRegistrationScreen(
                             inclusive = true
                         }
                     }
-                    errorMessage = null
                 }
                 is AuthResult.Unauthorized -> {
-                    errorMessage = when (result.reason) {
+                    val errorMessage = when (result.reason) {
                         UnauthorizedReason.WRONG_PASSWORD -> {
                             "Неверный пароль. Попробуйте снова."
                         }
@@ -104,12 +100,13 @@ fun NewUserRegistrationScreen(
                         }
 
                         UnauthorizedReason.NOT_AUTHENTICATED -> {
-                            null
+                            "Неизвестная ошибка. Попробуйте позднее."
                         }
                     }
+                    viewModel.onEvent(AuthUiEvent.ErrorChanged(errorMessage))
                 }
                 is AuthResult.UnknownError -> {
-                    errorMessage = "Неизвестная ошибка. Попробуйте позже."
+                    viewModel.onEvent(AuthUiEvent.ErrorChanged("Неизвестная ошибка. Попробуйте позже."))
                 }
             }
         }
@@ -174,10 +171,9 @@ fun NewUserRegistrationScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 OutlinedTextField(
-                    value = password,
+                    value = viewModel.state.signUpPassword,
                     onValueChange = {
-                        password = it
-                        viewModel.state = viewModel.state.copy(signUpPassword = it)
+                        viewModel.onEvent(AuthUiEvent.SignUpPasswordChanged(it))
                     },
                     modifier = Modifier.border(
                         border = BorderStroke(
@@ -204,8 +200,10 @@ fun NewUserRegistrationScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 OutlinedTextField(
-                    value = passwordAgain,
-                    onValueChange = { passwordAgain = it }, // todo check passwords match
+                    value = viewModel.state.signUpConfirmPassword,
+                    onValueChange = {
+                        viewModel.onEvent(AuthUiEvent.SignUpConfirmPasswordChanged(it))
+                    },
                     modifier = Modifier.border(
                         border = BorderStroke(
                             0.5.dp,
@@ -231,10 +229,9 @@ fun NewUserRegistrationScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 OutlinedTextField(
-                    value = name,
+                    value = viewModel.state.name,
                     onValueChange = {
-                        viewModel.state = viewModel.state.copy(signUpUsername = it)
-                        name = it
+                        viewModel.onEvent(AuthUiEvent.NameChanged(it))
                     },
                     modifier = Modifier.border(
                         border = BorderStroke(
@@ -243,12 +240,11 @@ fun NewUserRegistrationScreen(
                         ),
                         shape = RoundedCornerShape(percent = 20)
                     ),
-//                visualTransformation = RussianPhoneVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     placeholder = {
                         Text(
-                            text = "Как вас зовут?",
-                            fontSize = 20.sp,
+                            text = "Как приложению к вам обращаться?",
+                            fontSize = 14.sp,
                             color = Color("#3A3A3A".toColorInt())
                         )
                     },
@@ -259,9 +255,9 @@ fun NewUserRegistrationScreen(
                         textColor = Color.White
                     )
                 )
-                if (errorMessage != null) {
+                if (viewModel.state.error.isNotBlank()) { // todo check passwords match
                     Text(
-                        text = errorMessage!!,
+                        text = viewModel.state.error,
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 32.dp).padding(top = 8.dp)
                     )
