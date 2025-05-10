@@ -140,6 +140,10 @@ class AddContactViewModel @Inject constructor(
         this.site.value = site
     }
 
+    fun getUserId(): String? {
+        return userAuthDataRepository.getUserId()
+    }
+
     fun insertContact(): SharedFlow<Boolean> {
         val flow = MutableSharedFlow<Boolean>()
         Log.d(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")

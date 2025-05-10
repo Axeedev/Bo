@@ -22,6 +22,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.create
+import shared_preferences.UserAuthDataRepositoryImpl
 import sync.SyncRepository
 import javax.inject.Singleton
 
@@ -49,9 +50,9 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(
         api: AuthApi,
-        preferences: SharedPreferences,
+        userAuthDataRepository: UserAuthDataRepositoryImpl, 
         syncRepositoryImpl: SyncRepository
     ): AuthRepository {
-        return AuthRepositoryImpl(api, preferences, syncRepositoryImpl)
+        return AuthRepositoryImpl(api, userAuthDataRepository, syncRepositoryImpl)
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -116,11 +117,12 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
+                painter = painterResource(R.drawable.bond_saver_transparent),
                 contentDescription = "null",
+                Modifier.size(128.dp)
             )
             Text(
-                text = "KeepLink",
+                text = "BondSaver",
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 50.sp,
@@ -128,7 +130,7 @@ fun WelcomeScreen(
             )
             Spacer(Modifier.height(15.dp))
             Text(
-                text = "Сделаем нетворкинг проще",
+                text = "Нетворкинг - это просто",
                 color = Color("#B5B5B5".toColorInt()),
                 fontSize = 18.sp
             )

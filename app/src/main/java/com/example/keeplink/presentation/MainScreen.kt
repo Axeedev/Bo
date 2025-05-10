@@ -90,7 +90,7 @@ fun MainScreen(
         },
         topBar = {
             TopAppBar (
-                title = { Text("KeepLink") },
+                title = { Text("BondSaver") },
                 backgroundColor = purple,
                 contentColor = Color.White
             )

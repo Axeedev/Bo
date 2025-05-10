@@ -7,33 +7,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.Screen
 import shared_preferences.TokensKeys
 import com.example.keeplink.di.AppModule
+import com.example.keeplink.view_models.SettingsViewModel
+import com.example.keeplink.view_models.contact.ContactsViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 @Composable
 fun SettingsScreen(
-    navController: NavController = rememberNavController(),
     modifier: Modifier = Modifier,
+    navController: NavController = rememberNavController(),
 ) {
-
-    val context = LocalContext.current
-    val sharedPreferences = remember {
-        context.getSharedPreferences(AppModule.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
-    }
+    val settingsViewModel: SettingsViewModel = hiltViewModel()
 
     Button(
         onClick = {
-            sharedPreferences.edit()
-                .remove(TokensKeys.KEY_ACCESS_TOKEN)
-                .remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
-                .remove(TokensKeys.KEY_REFRESH_TOKEN)
-                .remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
-                .apply()
+            settingsViewModel.deleteAuthInfo()
+            settingsViewModel.clearLocalData()
             navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
                 popUpTo(Screen.CONTACTS_LIST_SCREEN_ROUTE) {
                     inclusive = true

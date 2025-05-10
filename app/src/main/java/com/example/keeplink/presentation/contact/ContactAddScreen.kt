@@ -154,8 +154,8 @@ fun AddContactScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     SaveButton {
-                        if (viewModel.preferences.getString(USER_ID, null) != null) {
-                            Log.d("ContactAddScreen", "USER_ID is not null, it is: ${viewModel.preferences.getString(USER_ID, null)}")
+                        if (viewModel.getUserId() != null) {
+                            Log.d("ContactAddScreen", "USER_ID is not null, it is: ${viewModel.getUserId()}")
                             viewModel.insertContact()
                             navController.popBackStack()
                         } else {

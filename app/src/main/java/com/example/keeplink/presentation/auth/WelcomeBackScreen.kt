@@ -129,12 +129,12 @@ fun WelcomeBackScreen(
             ) {
 
                 Image(
-                    painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
+                    painter = painterResource(R.drawable.bond_saver_black_cropped),
                     contentDescription = "App icon"
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    text = "KeepLink",
+                    text = "BondSaver",
                     color = Color.White,
                     fontSize = 40.sp
                 )

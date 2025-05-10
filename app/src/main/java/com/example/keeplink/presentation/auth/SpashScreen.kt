@@ -17,8 +17,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
@@ -61,8 +63,13 @@ fun SplashScreenContent() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(R.drawable.keeplink_loco),
-            contentDescription = "KeepLink logo"
+            painter = painterResource(R.drawable.bond_saver_transparent),
+            contentDescription = "BondSaver logo"
+        )
+        Text(
+            text = "BondSaver",
+            fontSize = 36.sp,
+            fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.padding(vertical = 50.dp))
         CircularProgressIndicator()

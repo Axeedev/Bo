@@ -57,4 +57,34 @@ class UserAuthDataRepositoryImpl @Inject constructor(
             putLong(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION, expirationTimestamp)
         }
     }
+
+    override fun deleteUserId() {
+        sharedPreferences.edit {
+            remove(TokensKeys.USER_ID)
+        }
+    }
+
+    override fun deleteAccessToken() {
+        sharedPreferences.edit {
+            remove(TokensKeys.KEY_ACCESS_TOKEN)
+        }
+    }
+
+    override fun deleteRefreshToken() {
+        sharedPreferences.edit {
+            remove(TokensKeys.KEY_REFRESH_TOKEN)
+        }
+    }
+
+    override fun deleteAccessTokenExpiration() {
+        sharedPreferences.edit {
+            remove(TokensKeys.KEY_ACCESS_TOKEN_EXPIRATION)
+        }
+    }
+
+    override fun deleteRefreshTokenExpiration() {
+        sharedPreferences.edit {
+            remove(TokensKeys.KEY_REFRESH_TOKEN_EXPIRATION)
+        }
+    }
 }

@@ -151,12 +151,12 @@ fun NewUserRegistrationScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(
-                    painter = painterResource(R.drawable.logo_keeplink_transparent_bg),
+                    painter = painterResource(R.drawable.bond_saver_black_cropped),
                     contentDescription = "App icon"
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    text = "KeepLink",
+                    text = "BondSaver",
                     color = Color.White,
                     fontSize = 40.sp
                 )
@@ -168,7 +168,7 @@ fun NewUserRegistrationScreen(
                 )
                 Spacer(Modifier.height(15.dp))
                 Text(
-                    text = "С возвращением!",
+                    text = "Давайте знакомиться!",
                     color = Color("#B0B0B0".toColorInt()),
                     fontSize = 18.sp
                 )

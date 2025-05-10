@@ -12,4 +12,10 @@ interface UserAuthDataRepository {
     fun setRefreshToken(refreshToken: String)
     fun setAccessTokenExpiration(expirationTimestamp: Long)
     fun setRefreshTokenExpiration(expirationTimestamp: Long)
+
+    fun deleteUserId()
+    fun deleteAccessToken()
+    fun deleteRefreshToken()
+    fun deleteAccessTokenExpiration()
+    fun deleteRefreshTokenExpiration()
 }
