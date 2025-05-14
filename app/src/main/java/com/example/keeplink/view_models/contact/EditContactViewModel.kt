@@ -29,14 +29,15 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 import androidx.core.net.toUri
-import com.example.keeplink.auth.AUTH_REPOSITORY_IMPL_TAG
-import dev.magus.database.model.ContactDto
-import dev.magus.database.model.toDto
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import org.mongodb.kbson.ObjectId
 import sync.SyncRepository
 
-private const val CONTACT_EDIT_VIEW_MODEL_ALIAS = "EditContactViewModel"
+private const val TAG = "EditContactViewModel"
 
 @HiltViewModel
 class EditContactViewModel @Inject constructor(
@@ -68,7 +69,7 @@ class EditContactViewModel @Inject constructor(
     private val _photoPath = MutableStateFlow<String?>(null)
     val photoPath: StateFlow<String?> = _photoPath
         get() {
-            Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "photoPath getter called, result: '${field.value}'")
+            Log.d(TAG, "photoPath getter called, result: '${field.value}'")
             return field
         }
 
@@ -76,13 +77,13 @@ class EditContactViewModel @Inject constructor(
     val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
-        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "$CONTACT_EDIT_VIEW_MODEL_ALIAS's savedStateHandle is $savedStateHandle")
+        Log.d(TAG, "$TAG's savedStateHandle is $savedStateHandle")
 
         if (contactIdHexString != null) {
             viewModelScope.launch {
                 repository.getContactFlow(id = ObjectId(contactIdHexString)).collect { contact ->
                     if (contact != null) {
-                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Loaded contact $contact")
+                        Log.d(TAG, "Loaded contact $contact")
                         name.value = contact.name ?: ""
                         surname.value = contact.surname ?: ""
                         patronymic.value = contact.patronymic ?: ""
@@ -103,7 +104,7 @@ class EditContactViewModel @Inject constructor(
                         otherNotes.value = contact.notes ?: ""
                         _isLoading.value = false
                     } else {
-                        Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Flow returned null contact for id $contactIdHexString")
+                        Log.e(TAG, "Flow returned null contact for id $contactIdHexString")
                         _isLoading.value = false
                     }
                 }
@@ -115,7 +116,7 @@ class EditContactViewModel @Inject constructor(
     }
 
     fun updatePhotoPath(newPhotoPath: String?) {
-        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Updating _photoPath to $newPhotoPath")
+        Log.d(TAG, "Updating _photoPath to $newPhotoPath")
         _photoPath.value = newPhotoPath
     }
 
@@ -192,7 +193,7 @@ class EditContactViewModel @Inject constructor(
             if (name.value.isNotEmpty() || surname.value.isNotEmpty() || patronymic.value.isNotEmpty()) {
                 val fixedContactId = contactIdHexString
                 if (fixedContactId == null) {
-                    Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Error: null value got in contactId field instead of ObjectID hex string")
+                    Log.e(TAG, "Error: null value got in contactId field instead of ObjectID hex string")
                     false
                 } else {
                     var finalPhotoPath = _photoPath.value
@@ -238,52 +239,39 @@ class EditContactViewModel @Inject constructor(
                 false
             }
         } catch (e: Exception) {
-            Log.e(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Failed to update contact: ${e.message}", e)
+            Log.e(TAG, "Failed to update contact: ${e.message}", e)
             false
         }
     }
 
-    fun deleteContact(): Boolean {
-        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "deleteContact() started")
-        var success = false
-        runBlocking(Dispatchers.IO) {
+    fun deleteContact(): MutableSharedFlow<Boolean> {
+        Log.d(TAG, "deleteContact() started")
+        val sharedFlow = MutableSharedFlow<Boolean>()
+        viewModelScope.launch(Dispatchers.IO) {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
-                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
+                Log.d(TAG, "contactToDeleteId is not null, i.e. $fixedContactId")
                 // Delete the contact's photo file if it exists
                 val photoFile = File(context.filesDir, "contactsPhotos/contact_$fixedContactId.jpeg")
                 withContext(Dispatchers.IO) {
                     if (photoFile.exists()) {
                         val deleted = photoFile.delete()
-                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Photo file deletion for contact $fixedContactId: $deleted")
+                        Log.d(TAG, "Photo file deletion for contact $fixedContactId: $deleted")
                     } else {
-                        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "No photo file found for contact $fixedContactId")
+                        Log.d(TAG, "No photo file found for contact $fixedContactId")
                     }
                 }
-                // Delete the contact from the database
-                repository.deleteContact(id = ObjectId(hexString = fixedContactId))
-                success = true
-                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "success in delete")
+                var job = launch { repository.archiveContact(id = ObjectId(hexString = fixedContactId), System.currentTimeMillis()) }
+                job.join()
+                syncRepositoryImpl.synchronize()
+                sharedFlow.emit(true)
+                Log.d(TAG, "success in delete")
             } else {
-                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "contactToDeleteId is null, i.e. $fixedContactId")
-                Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "failure in delete")
-                success = false
+                Log.d(TAG, "contactToDeleteId is null, i.e. $fixedContactId")
+                Log.d(TAG, "failure in delete")
+                sharedFlow.emit(false)
             }
-
-            val contacts: MutableList<ContactDto> = mutableListOf()
-            mongoRepositoryImpl.getAllContacts().first()
-                .map {
-                    Log.d(AUTH_REPOSITORY_IMPL_TAG, it.toString())
-                    if (it._id.toHexString() != contactIdHexString) {
-                        contacts.add(it.toDto())
-                    } else {
-                        it.deletionTimestamp = System.currentTimeMillis()
-                        contacts.add(it.toDto())
-                    }
-                }
-            syncRepositoryImpl.synchronize()
         }
-        Log.d(CONTACT_EDIT_VIEW_MODEL_ALIAS, "Return $success")
-        return success
+        return sharedFlow
     }
 }

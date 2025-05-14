@@ -83,6 +83,7 @@ import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.contact.EditContactViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val TAG = "ContactEditScreen"
@@ -400,28 +401,37 @@ fun EditContactScreen(
                 Spacer(modifier = Modifier.size(5.dp))
                 DeleteButton(
                     onClick = {
-                        if (!deleteButtonClicked) {
-                            deleteButtonClicked = true
-                            if (viewModel.deleteContact()) {
-                                Toast.makeText(
-                                    context,
-                                    "Successfully deleted a contact",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    "Failed to delete a contact",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                                deleteButtonClicked = false
+                        coroutineScope.launch {
+                            if (!deleteButtonClicked) {
+                                deleteButtonClicked = true
+                                val sharedFlow = viewModel.deleteContact()
+                                if (sharedFlow.first()) {
+                                    Toast.makeText(
+                                        context,
+                                        "Successfully deleted a contact",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Failed to delete a contact",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    deleteButtonClicked = false
+                                }
+                                Log.d(
+                                    TAG,
+                                    "navController pop back stack. Nav controller stack is ${navController.currentBackStack.value}"
+                                )
+                                navController.popBackStack(
+                                    route = Screen.MAIN_SCREEN_ROUTE,
+                                    inclusive = false
+                                )
+                                Log.d(
+                                    TAG,
+                                    "navController pop back stack done. Nav controller stack is ${navController.currentBackStack.value}"
+                                )
                             }
-                            Log.d(TAG, "navController pop back stack. Nav controller stack is ${navController.currentBackStack.value}")
-                            navController.popBackStack(
-                                route = Screen.MAIN_SCREEN_ROUTE,
-                                inclusive = false
-                            )
-                            Log.d(TAG, "navController pop back stack done. Nav controller stack is ${navController.currentBackStack.value}")
                         }
                     }
                 )
@@ -528,7 +538,7 @@ fun EditCreateField(
 }
 
 @Composable
-fun DeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DeleteButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val redDelete = Color(0xFFE57373) // A lighter, unsaturated red
 
     OutlinedButton(
@@ -547,7 +557,7 @@ fun DeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             tint = redDelete
         )
         Spacer(modifier = Modifier.width(4.dp))
-        Text(text = "Delete", color = redDelete)
+        Text(text = "Удалить", color = redDelete)
     }
 }
 

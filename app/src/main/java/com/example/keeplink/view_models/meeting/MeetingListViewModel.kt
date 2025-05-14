@@ -22,9 +22,9 @@ class MeetingListViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.getAllMeetings().collect { meetings ->
-                data.value = meetings.map { meeting ->
-                    meeting.toUiModel()
-                }
+                data.value = meetings
+                    .filter { it.deletionTimestamp == 0L || it.deletionTimestamp == null }
+                    .map { meeting -> meeting.toUiModel() }
                 Log.d(this.javaClass.name, "Received meetings: $meetings")
             }
             Log.d(this.javaClass.name, "Collected data: ${data.value}")

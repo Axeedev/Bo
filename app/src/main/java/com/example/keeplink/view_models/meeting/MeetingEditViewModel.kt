@@ -8,30 +8,36 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TopicUI
-import com.example.keeplink.util.convertContactToAlias
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import data.MongoRepository
 import dev.magus.database.model.Meeting
 import io.realm.kotlin.ext.toRealmList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import okhttp3.internal.wait
 import org.mongodb.kbson.ObjectId
+import sync.SyncRepository
 import javax.inject.Inject
 
-private const val MEETING_EDIT_VIEW_MODEL_ALIAS = "MeetingEditViewModel"
+private const val TAG = "MeetingEditViewModel"
 
 @HiltViewModel
 class MeetingEditViewModel @Inject constructor(
     private val repository: MongoRepository,
+    private val syncRepositoryImpl: SyncRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -61,7 +67,7 @@ class MeetingEditViewModel @Inject constructor(
         if (meetingIdHexString != null) {
             val meeting: Meeting? = repository.findMeeting(id = ObjectId(meetingIdHexString))
             if (meeting == null) {
-                Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "failed to find meeting with id meetingIdHexString.")
+                Log.e(TAG, "failed to find meeting with id meetingIdHexString.")
                 return
             }
             this@MeetingEditViewModel.date = meeting.timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).date
@@ -76,13 +82,13 @@ class MeetingEditViewModel @Inject constructor(
                     .filterNotNull()
             )
         } else {
-            Log.e(MEETING_EDIT_VIEW_MODEL_ALIAS, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
+            Log.e(TAG, "meetingIdHexString from savedStateHandle is null, can not load meeting info.")
         }
     }
 
     fun addBlankTopic() {
         this.topics.add(TopicUI())
-        Log.d(MEETING_EDIT_VIEW_MODEL_ALIAS, "Added blank topic, topics: ${topics}")
+        Log.d(TAG, "Added blank topic, topics: ${topics}")
     }
 
     fun updateDate(date: LocalDate) {
@@ -106,7 +112,7 @@ class MeetingEditViewModel @Inject constructor(
             val contactsInvited: Boolean = this@MeetingEditViewModel.contacts.value.isNotEmpty()
             val selectedDateTime = this@MeetingEditViewModel.date.atTime(this@MeetingEditViewModel.time)
             if (contactsInvited && this@MeetingEditViewModel.meetingIdHexString != null) {
-                Log.d(MEETING_EDIT_VIEW_MODEL_ALIAS, "Update meeting with id ${this@MeetingEditViewModel.meetingIdHexString} to be ${Meeting().apply {
+                Log.d(TAG, "Update meeting with id ${this@MeetingEditViewModel.meetingIdHexString} to be ${Meeting().apply {
                     _id = ObjectId(this@MeetingEditViewModel.meetingIdHexString)
                     timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
                     description = this@MeetingEditViewModel.description
@@ -120,10 +126,31 @@ class MeetingEditViewModel @Inject constructor(
                     topics = this@MeetingEditViewModel.topics.map { it.toRealmModel() }.toRealmList()
                     contactsIds = this@MeetingEditViewModel.contacts.value.map { it.toRealmModel()._id }.toRealmList()
                 }, System.currentTimeMillis())
-                onSuccess() // Вызываем callback после успешного обновления
+                onSuccess()
             } else {
-                Log.w(MEETING_EDIT_VIEW_MODEL_ALIAS, "Update failed: contacts empty or meetingIdHexString is null")
+                Log.w(TAG, "Update failed: contacts empty or meetingIdHexString is null")
             }
+        }
+    }
+
+    fun deleteMeetingFromDatabase(onSuccess: () -> Unit = {}) {
+        var success = false
+        viewModelScope.launch(Dispatchers.IO) {
+            val fixedMeetingId = meetingIdHexString
+            var job: Job
+            if (fixedMeetingId != null) {
+                job = launch { repository.archiveMeeting(ObjectId(meetingIdHexString), System.currentTimeMillis()) }
+                success = true
+                Log.d(TAG, "success in delete")
+                onSuccess()
+            } else {
+                Log.d(TAG, "contactToDeleteId is null, i.e. $fixedMeetingId")
+                Log.d(TAG, "failure in delete")
+                success = false
+                return@launch
+            }
+            job.join()
+            syncRepositoryImpl.synchronize()
         }
     }
 }

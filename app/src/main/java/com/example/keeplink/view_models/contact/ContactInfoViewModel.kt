@@ -84,7 +84,9 @@ class ContactInfoViewModel @Inject constructor(
                     this@ContactInfoViewModel.meetings.value = meetings
                         .filter {
                             contactIdHexString in it.contactsIds.toList().map { it.toHexString() }
-                        }.map {
+                        }
+                        .filter { it.deletionTimestamp == 0L || it.deletionTimestamp == null }
+                        .map {
                             it.toUiModel()
                         }
                 }

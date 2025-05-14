@@ -10,6 +10,7 @@ import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -109,26 +110,6 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
             Log.d("MongoRepositoryImpl", "Realm is archiving contact: $queriedContact")
             val currentTimeMillis = System.currentTimeMillis()
             queriedContact?.apply {
-                this.name = queriedContact.name
-                this.surname = queriedContact.surname
-                this.patronymic = queriedContact.patronymic
-                this.photoPath = queriedContact.photoPath
-                this.placeOfMeeting = queriedContact.placeOfMeeting
-                this.tags = queriedContact.tags
-                this.telephones = queriedContact.telephones
-                this.dates = queriedContact.dates
-                this.socialNetworks = queriedContact.socialNetworks
-                this.professions = queriedContact.professions
-                this.emails = queriedContact.emails
-                this.appearance = queriedContact.appearance
-                this.contextOfMeeting = queriedContact.contextOfMeeting
-                this.city = queriedContact.city
-                this.street = queriedContact.street
-                this.house = queriedContact.house
-                this.flat = queriedContact.flat
-                this.notes = queriedContact.notes
-                this.site = queriedContact.site
-                this.serverEditTimestamp = queriedContact.serverEditTimestamp
                 this.clientEditTimestamp = currentTimeMillis
                 this.deletionTimestamp = deletionTimestamp
             }

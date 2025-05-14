@@ -48,10 +48,14 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.keeplink.R
 import com.example.keeplink.Screen
+import com.example.keeplink.presentation.contact.DeleteButton
 import com.example.keeplink.util.setSystemBarsColor
 import com.example.keeplink.view_models.meeting.MeetingEditViewModel
 import com.google.accompanist.systemuicontroller.SystemUiController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -63,9 +67,10 @@ fun MeetingEditScreen(
 ) {
     setSystemBarsColor(systemUiController, isSystemInDarkTheme)
     val context = LocalContext.current
-    val isLoading =remember {   mutableStateOf(false)}
+    val isLoading = remember {   mutableStateOf(false)}
     var showDialog by remember { mutableStateOf(false) }
     val viewModel: MeetingEditViewModel = hiltViewModel()
+    val deleteButtonClicked by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.background(Color.White),
@@ -223,6 +228,21 @@ fun MeetingEditScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Сгенерировать темы")
+                            }
+                        }
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.width(12.dp))
+                    }
+
+                    item {
+                        DeleteButton {
+                            viewModel.deleteMeetingFromDatabase {
+                                runBlocking(Dispatchers.Main) {
+                                    navController.popBackStack()
+                                    navController.popBackStack()
+                                }
                             }
                         }
                     }
