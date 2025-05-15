@@ -1,14 +1,10 @@
 package di
 
-import RealmMigrationImpl
 import android.app.Application
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
-import android.graphics.Insets.add
-import android.system.Os.remove
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,9 +24,6 @@ import dev.magus.database.model.Topic
 import dev.magus.database.model.User
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
-import io.realm.kotlin.migration.AutomaticSchemaMigration
-import io.realm.kotlin.schema.RealmPropertyType
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -91,8 +84,8 @@ object DatabaseModule {
         return app.getSharedPreferences(SHARED_PREFERENCES_KEY, MODE_PRIVATE)
     }
 
+    @BasicHttpClient
     @Provides
-    @Singleton
     fun provideOkHttpClient(syncInterceptor: SyncInterceptor): OkHttpClient {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
@@ -108,7 +101,7 @@ object DatabaseModule {
 
     @Singleton
     @Provides
-    fun provideSyncApi(okHttpClient: OkHttpClient): SyncApi {
+    fun provideSyncApi(@BasicHttpClient okHttpClient: OkHttpClient): SyncApi {
         val moshi = Moshi.Builder()
             .add(KotlinJsonAdapterFactory())
             .build()
