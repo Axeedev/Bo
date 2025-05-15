@@ -88,6 +88,7 @@ fun MeetingInfoScreen(
                             headerText = "Информация о встрече",
                             onSaveClicked = {
                                 viewModel.updateMeetingInDatabase()
+                                navController.popBackStack()
                             },
                             navController = navController,
                         )
@@ -141,7 +142,6 @@ fun MeetingInfoScreen(
             }
 
             item {
-                // Кнопка "Сохранить встречу"
                 Button(
                     onClick = {
                         viewModel.updateMeetingInDatabase()

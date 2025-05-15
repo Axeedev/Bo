@@ -6,6 +6,7 @@ class Topic(
 ) : RealmObject {
     var name : String? = null
     var description : String = ""
+    var isGenerated: Boolean = false
     var answer: String? = null
     var contactId: String? = null
 

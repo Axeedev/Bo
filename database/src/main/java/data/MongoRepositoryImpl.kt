@@ -4,23 +4,25 @@ import android.util.Log
 import dev.magus.database.model.Contact
 import dev.magus.database.model.Meeting
 import dev.magus.database.model.Tag
-import dev.magus.database.model.toContact
-import dev.magus.database.model.toDto
 import io.realm.kotlin.Realm
+import io.realm.kotlin.UpdatePolicy
+import io.realm.kotlin.ext.isFrozen
 import io.realm.kotlin.ext.query
-import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.mongodb.kbson.ObjectId
+import shared_preferences.UserAuthDataRepository
 import java.lang.IllegalArgumentException
 
 private const val TAG = "MongoRepositoryImpl"
 
-class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
+class MongoRepositoryImpl(
+    val realm: Realm,
+    private val userAuthDataRepository: UserAuthDataRepository,
+) : MongoRepository {
     override fun getAllContacts(): Flow<List<Contact>> {
         return realm.query<Contact>().asFlow().map { it.list }
     }
@@ -200,6 +202,46 @@ class MongoRepositoryImpl(val realm: Realm) : MongoRepository {
     override fun getMeetingFlow(id: ObjectId): Flow<Meeting?> {
         return realm.query<Meeting>("_id == $0", id).asFlow().map { results ->
             results.list.firstOrNull()
+        }
+    }
+
+    override suspend fun updateContactsOwnerId() {
+        withContext(Dispatchers.IO) {
+            realm.write {
+                Log.d(TAG, "Inside write transaction for updateContactsOwnerId")
+                val userId = userAuthDataRepository.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "User id is null, skipping update")
+                    return@write
+                }
+                val allContacts = realm.query<Contact>().find()
+                Log.d(TAG, "Found ${allContacts.size} contacts")
+                allContacts.forEach { contact ->
+                    Log.d(TAG, "Updating contact with ID: ${contact._id}, isFrozen: ${contact.isFrozen()}")
+                    val latestContact = findLatest(contact)
+                    latestContact?.ownerId = userId
+                }
+            }
+        }
+    }
+
+    override suspend fun updateMeetingsOwnerId() {
+        withContext(Dispatchers.IO) {
+            realm.write {
+                Log.d(TAG, "Inside write transaction for updateMeetingsOwnerId")
+                val userId = userAuthDataRepository.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "User id is null, skipping update")
+                    return@write
+                }
+                val allMeetings = realm.query<Meeting>().find()
+                Log.d(TAG, "Found ${allMeetings.size} meetings")
+                allMeetings.forEach { meeting ->
+                    Log.d(TAG, "Updating meeting with ID: ${meeting._id}, isFrozen: ${meeting.isFrozen()}")
+                    val latestMeeting = findLatest(meeting) // Refresh to the latest version
+                    latestMeeting?.ownerId = userId // Modify the latest version
+                }
+            }
         }
     }
 

@@ -16,7 +16,7 @@ buildscript {
         google()
         mavenCentral()
     }
-    dependencies {
-        classpath(libs.realm.gradle.plugin)
-    }
+//    dependencies {
+//        classpath(libs.realm.gradle.plugin)
+//    }
 }

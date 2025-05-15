@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.keeplink.ai.AiRepository
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TopicUI
 import com.example.keeplink.util.toRealmModel
@@ -38,6 +39,7 @@ private const val TAG = "MeetingEditViewModel"
 class MeetingEditViewModel @Inject constructor(
     private val repository: MongoRepository,
     private val syncRepositoryImpl: SyncRepository,
+    private val aiRepository: AiRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -151,6 +153,17 @@ class MeetingEditViewModel @Inject constructor(
             }
             job.join()
             syncRepositoryImpl.synchronize()
+        }
+    }
+
+    fun generateTopics(): Boolean {
+        if (this.meetingIdHexString != null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                aiRepository.getMeeting(this@MeetingEditViewModel.meetingIdHexString)
+            }
+            return true
+        } else {
+            return false
         }
     }
 }

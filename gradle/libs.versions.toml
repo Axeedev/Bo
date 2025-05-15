@@ -95,9 +95,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "loggingInterceptor" }
-realm-gradle-plugin = { module = "io.realm:realm-gradle-plugin", version.ref = "realmGradlePlugin" }
 realm-kotlin-library-base = { module = "io.realm.kotlin:library-base", version.ref = "realmKotlin" }
-realm-android = { module = "io.realm:realm-android-library", version.ref = "realmAndroid" }
 realm-compiler = { module = "io.realm.kotlin:plugin-compiler", version.ref = "realmKotlin" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-converter-moshi = { module = "com.squareup.retrofit2:converter-moshi", version.ref = "retrofit" }

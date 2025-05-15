@@ -46,6 +46,7 @@ fun Topic.toUiModel(): TopicUI {
         this.name = mutableStateOf(this@toUiModel.name)
         this.description = mutableStateOf(this@toUiModel.description)
         this.answer = mutableStateOf(this@toUiModel.answer)
+        this.isGenerated = mutableStateOf(this@toUiModel.isGenerated)
     }
 }
 
@@ -159,6 +160,7 @@ fun TopicUI.toRealmModel(): Topic {
         this.name = this@toRealmModel.name.value ?: ""
         this.description = this@toRealmModel.description.value ?: ""
         this.answer = this@toRealmModel.answer.value ?: ""
+        this.isGenerated = this@toRealmModel.isGenerated.value
     }
 }
 

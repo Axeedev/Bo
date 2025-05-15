@@ -47,8 +47,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.realm.kotlin.library.base)
-    implementation(libs.realm.android)
-    implementation(libs.realm.gradle.plugin)
+//    implementation(libs.realm.android)
     ksp(libs.realm.compiler)
     implementation(libs.logging.interceptor)
 }

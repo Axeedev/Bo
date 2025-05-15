@@ -52,9 +52,10 @@ object AppModule {
             .build()
             .create(AuthApi::class.java)
     }
+
     @AiHttpClient
     @Provides
-    fun provideAiHttpClient(): OkHttpClient{
+    fun provideAiHttpClient(): OkHttpClient {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }

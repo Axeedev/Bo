@@ -133,9 +133,15 @@ class SyncRepositoryImpl(
                 }
 
                 SyncResult.Success()
-            }
-            else{
+            } else {
                 Log.d(SYNC_IMPL_TAG, response.code().toString())
+                if (response.code() == 403) {
+                    Log.d(TAG, "Unauthorized status error received, updating contacts owner id")
+                    mongoRepositoryImpl.updateContactsOwnerId()
+                    mongoRepositoryImpl.updateMeetingsOwnerId()
+                } else {
+                    Log.d(TAG, "Unknown status error received: ${response.code()}")
+                }
                 SyncResult.Failure()
             }
         }

@@ -68,8 +68,14 @@ object DatabaseModule {
 
     @Singleton
     @Provides
-    fun provideMongoRepository(realm: Realm): MongoRepository {
-        return MongoRepositoryImpl(realm = realm)
+    fun provideMongoRepository(
+        realm: Realm,
+        userAuthDataRepository: UserAuthDataRepository,
+    ): MongoRepository {
+        return MongoRepositoryImpl(
+            realm = realm,
+            userAuthDataRepository = userAuthDataRepository,
+        )
     }
 
     @Singleton

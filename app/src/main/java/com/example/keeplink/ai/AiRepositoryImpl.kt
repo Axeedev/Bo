@@ -20,7 +20,7 @@ class AiRepositoryImpl(
                     Log.d(AI_REPO_IMPL, "got following body: $it")
                     mongoRepository.updateMeeting(it.toRealmModel(), System.currentTimeMillis())
                 }
-            }else{
+            } else {
                 Log.d(AI_REPO_IMPL, "Response is not successful")
             }
 

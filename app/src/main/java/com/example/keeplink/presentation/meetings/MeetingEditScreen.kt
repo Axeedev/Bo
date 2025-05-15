@@ -1,6 +1,7 @@
 package com.example.keeplink.presentation.meetings
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -200,7 +201,14 @@ fun MeetingEditScreen(
                     }
                     item {
                         Button(
-                            onClick = {isLoading.value = !isLoading.value},
+                            onClick = {
+                                val success = viewModel.generateTopics()
+                                if (success) {
+                                    isLoading.value = !isLoading.value
+                                } else {
+                                    Toast.makeText(context, "App error", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             enabled = !isLoading.value,
                             shape = RoundedCornerShape(12.dp),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
