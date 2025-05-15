@@ -28,6 +28,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.create
 import shared_preferences.UserAuthDataRepositoryImpl
+import sync.SyncInterceptor
 import sync.SyncRepository
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -55,13 +56,16 @@ object AppModule {
 
     @AiHttpClient
     @Provides
-    fun provideAiHttpClient(): OkHttpClient {
+    fun provideAiHttpClient(
+        syncInterceptor: SyncInterceptor
+    ): OkHttpClient {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
         return OkHttpClient.Builder()
             .readTimeout(180, TimeUnit.SECONDS)
             .addInterceptor(interceptor)
+            .addInterceptor(syncInterceptor)
             .build()
     }
 
