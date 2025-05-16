@@ -12,11 +12,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.example.keeplink.presentation.notifications.NotificationChannels
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import data.MongoRepository
@@ -41,11 +43,11 @@ import kotlin.text.first
 class ContactNotificationWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-) : Worker(context, workerParams) {
+) : CoroutineWorker(context, workerParams) {
     @Inject lateinit var mongoRepository: MongoRepository
 
-    override fun doWork(): Result {
-        val contacts = runBlocking { mongoRepository.getAllContacts().first() }
+    override suspend fun doWork(): Result {
+        val contacts = mongoRepository.getAllContacts().first()
         val notificationContacts = mutableListOf<String>()
 
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -111,7 +113,8 @@ class ContactNotificationWorker @AssistedInject constructor(
     }
 }
 
-fun scheduleContactNotificationWorker(context: Context) {
+fun scheduleContactNotificationWorker(workManager: WorkManager) {
+
     val constraints = Constraints.Builder()
         .build()
 
@@ -123,8 +126,8 @@ fun scheduleContactNotificationWorker(context: Context) {
         .build()
 
     // Launch task with policy KEEP (save current)
-    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-        "contact_notification",
+    workManager.enqueueUniquePeriodicWork(
+        NotificationChannels.contactNotificationChannel.id,
         ExistingPeriodicWorkPolicy.KEEP,
         workRequest
     )

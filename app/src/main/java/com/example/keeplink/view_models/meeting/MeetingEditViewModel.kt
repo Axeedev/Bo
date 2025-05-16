@@ -8,7 +8,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.example.keeplink.ai.GenerateTopicsWorker
 import com.example.keeplink.ai.AiRepository
 import com.example.keeplink.model.ContactUI
 import com.example.keeplink.model.TopicUI
@@ -20,15 +27,16 @@ import dev.magus.database.model.Meeting
 import io.realm.kotlin.ext.toRealmList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import okhttp3.internal.wait
 import org.mongodb.kbson.ObjectId
 import sync.SyncRepository
 import javax.inject.Inject
@@ -40,6 +48,7 @@ class MeetingEditViewModel @Inject constructor(
     private val repository: MongoRepository,
     private val syncRepositoryImpl: SyncRepository,
     private val aiRepository: AiRepository,
+    private val workManager: WorkManager,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -49,6 +58,9 @@ class MeetingEditViewModel @Inject constructor(
     var contacts = mutableStateOf(emptyList<ContactUI>())
     var description by mutableStateOf("")
     val selectedContacts: MutableList<ContactUI> = mutableStateListOf<ContactUI>()
+
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage
 
     init {
         viewModelScope.launch {
@@ -159,7 +171,36 @@ class MeetingEditViewModel @Inject constructor(
     fun generateTopics(): Boolean {
         if (this.meetingIdHexString != null) {
             viewModelScope.launch(Dispatchers.IO) {
-                aiRepository.getMeeting(this@MeetingEditViewModel.meetingIdHexString)
+                val inputData = Data.Builder()
+                    .putString(GenerateTopicsWorker.KEY_MEETING_ID, meetingIdHexString)
+                    .build()
+
+                val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+
+                val workRequest = OneTimeWorkRequestBuilder<GenerateTopicsWorker>()
+                    .setInputData(inputData)
+                    .setConstraints(constraints)
+                    .build()
+
+                workManager.enqueueUniqueWork(
+                    uniqueWorkName = "generate_topics${meetingIdHexString}",
+                    existingWorkPolicy = ExistingWorkPolicy.KEEP,
+                    request = workRequest
+                )
+
+                withContext(Dispatchers.Main) {
+                    workManager.getWorkInfoByIdLiveData(workRequest.id)
+                        .observeForever { workInfo ->
+                            if (workInfo?.state == WorkInfo.State.FAILED) {
+                                val error = workInfo.outputData.getString(
+                                    GenerateTopicsWorker.KEY_ERROR_MESSAGE
+                                )
+                                _errorMessage.value = error
+                            }
+                        }
+                }
             }
             return true
         } else {

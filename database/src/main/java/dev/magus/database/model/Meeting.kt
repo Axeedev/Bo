@@ -52,7 +52,7 @@ class Meeting(
     var topics: RealmList<Topic> = realmListOf()
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
-    var ownerId: String = ObjectId().toHexString()
+    var ownerId: String? = null
 }
 
 data class MeetingDto(
@@ -89,7 +89,7 @@ fun Meeting.toDto(): MeetingDto = MeetingDto(
     description = description,
     topics = topics,
     contactsIds = contactsIds.map { it.toHexString() },
-    ownerId = ownerId
+    ownerId = ownerId.toString()
 )
 
 fun Meeting.toModelMetadata(): ModelMetadata = ModelMetadata(

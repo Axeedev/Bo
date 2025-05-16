@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
+import androidx.work.WorkManager
 import com.example.keeplink.ai.AiFeatureApi
 import com.example.keeplink.ai.AiRepository
 import com.example.keeplink.ai.AiRepositoryImpl
@@ -105,5 +106,17 @@ object AppModule {
         syncRepositoryImpl: SyncRepository
     ): AuthRepository {
         return AuthRepositoryImpl(api, userAuthDataRepository, syncRepositoryImpl)
+    }
+
+    @Provides
+    @Singleton
+    fun provideApplicationContext(application: Application): Context = application.applicationContext
+
+    @Provides
+    @Singleton
+    fun provideWorkManager(
+        context: Context,
+    ): WorkManager {
+        return WorkManager.getInstance(context)
     }
 }

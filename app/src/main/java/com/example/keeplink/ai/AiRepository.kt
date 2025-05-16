@@ -1,5 +1,8 @@
 package com.example.keeplink.ai
 
+import dev.magus.database.model.MeetingDto
+import org.mongodb.kbson.ObjectId
+
 interface AiRepository {
-    suspend fun getMeeting(id: String)
+    suspend fun generateMeetingTopics(meetingId: String): Result<MeetingDto>
 }
