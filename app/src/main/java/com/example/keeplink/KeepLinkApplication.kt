@@ -3,11 +3,17 @@ package com.example.keeplink
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import androidx.work.ListenableWorker
 import androidx.work.WorkManager
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import com.example.keeplink.ai.AiRepository
+import com.example.keeplink.ai.GenerateTopicsWorker
 import com.example.keeplink.presentation.notifications.NotificationChannels
 import com.example.keeplink.workers.scheduleContactNotificationWorker
 import dagger.hilt.android.HiltAndroidApp
@@ -20,7 +26,7 @@ class KeepLinkApplication : Application(), Configuration.Provider  {
 
     override fun onCreate() {
         super.onCreate()
-        WorkManager.getInstance(applicationContext).cancelAllWork()
+        Log.d("KeepLinkApplication", "WorkerFactory initialized: $workerFactory")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             createNotificationChannels()
         }
@@ -30,6 +36,7 @@ class KeepLinkApplication : Application(), Configuration.Provider  {
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
+            .setMinimumLoggingLevel(Log.DEBUG)
             .setWorkerFactory(workerFactory)
             .build()
 
@@ -51,4 +58,14 @@ class KeepLinkApplication : Application(), Configuration.Provider  {
         notificationManager.createNotificationChannel(contactChannel)
         notificationManager.createNotificationChannel(topicsGenerationStatusChannel)
     }
+}
+
+class CustomWorkerFactory @Inject constructor(
+    private val repository: AiRepository
+): WorkerFactory() {
+    override fun createWorker(
+        appContext: Context,
+        workerClassName: String,
+        workerParameters: WorkerParameters
+    ): ListenableWorker? = GenerateTopicsWorker(repository, appContext, workerParameters)
 }

@@ -1,5 +1,6 @@
 package com.example.keeplink.view_models.meeting
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -22,6 +23,7 @@ import com.example.keeplink.model.TopicUI
 import com.example.keeplink.util.toRealmModel
 import com.example.keeplink.util.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import data.MongoRepository
 import dev.magus.database.model.Meeting
 import io.realm.kotlin.ext.toRealmList
@@ -48,7 +50,7 @@ class MeetingEditViewModel @Inject constructor(
     private val repository: MongoRepository,
     private val syncRepositoryImpl: SyncRepository,
     private val aiRepository: AiRepository,
-    private val workManager: WorkManager,
+    @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val meetingIdHexString: String? = savedStateHandle.get<String>("meetingIdHexString")
@@ -61,6 +63,8 @@ class MeetingEditViewModel @Inject constructor(
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
+
+    private val workManager = WorkManager.getInstance(context)
 
     init {
         viewModelScope.launch {
@@ -184,6 +188,7 @@ class MeetingEditViewModel @Inject constructor(
                     .setConstraints(constraints)
                     .build()
 
+                Log.d("MeetingEditViewModel", "Enqueuing work with WorkManager: $workManager")
                 workManager.enqueueUniqueWork(
                     uniqueWorkName = "generate_topics${meetingIdHexString}",
                     existingWorkPolicy = ExistingWorkPolicy.KEEP,

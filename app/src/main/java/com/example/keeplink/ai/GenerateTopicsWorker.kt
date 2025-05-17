@@ -23,11 +23,12 @@ private const val TAG = "GenerateTopicsWorker"
 
 @HiltWorker
 class GenerateTopicsWorker @AssistedInject constructor(
+    private val aiRepository: AiRepository,
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
-    @Inject lateinit var aiRepository: AiRepository
-    @Inject lateinit var workManager: WorkManager
+    private val aiRepo = aiRepository
+    private val workManager: WorkManager = WorkManager.getInstance(context)
 
     init {
         Log.d(TAG, "GenerateTopicsWorker created")
@@ -45,7 +46,7 @@ class GenerateTopicsWorker @AssistedInject constructor(
         Log.d(TAG, "meeting id is not null")
         return try {
             Log.d(TAG, "convert id to objectid, send request to server")
-            val result = runBlocking { aiRepository.generateMeetingTopics(meetingIdString) }
+            val result = runBlocking { aiRepo.generateMeetingTopics(meetingIdString) }
             Log.d(TAG, "got result from server: $result")
 
             when {

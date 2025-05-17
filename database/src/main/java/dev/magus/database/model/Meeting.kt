@@ -53,6 +53,8 @@ class Meeting(
     var description : String? = null
     var contactsIds : RealmList<ObjectId> = realmListOf()
     var ownerId: String? = null
+
+
 }
 
 data class MeetingDto(
@@ -87,7 +89,7 @@ fun Meeting.toDto(): MeetingDto = MeetingDto(
     deletedAt = this.deletionTimestamp,
     date = timestamp.epochSeconds,
     description = description,
-    topics = topics,
+    topics = topics.toList(),
     contactsIds = contactsIds.map { it.toHexString() },
     ownerId = ownerId.toString()
 )

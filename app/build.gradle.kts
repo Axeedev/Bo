@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     id("io.realm.kotlin")
     id("com.google.dagger.hilt.android")
+    id("dagger.hilt.android.plugin")
 }
 
 android {
@@ -69,13 +70,19 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.realm.kotlin.library.base)
-    implementation(libs.hilt.android)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.datetime)
     implementation(libs.accompanist.systemuicontroller)
-    ksp(libs.hilt.android.compiler)
+
+    implementation(libs.hilt.android)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.google.compiler)
+
+
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(project(":database"))
 
@@ -83,8 +90,6 @@ dependencies {
     implementation(libs.retrofit.converter.moshi)
     implementation(libs.moshi.kotlin)
     implementation(libs.logging.interceptor)
-    implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.androidx.hilt.work)
 
     implementation(libs.coil.compose)
     implementation(libs.imagecropview)

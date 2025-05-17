@@ -33,6 +33,7 @@ import sync.SyncInterceptor
 import sync.SyncRepository
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import android.util.Log
 
 
 @Module
@@ -72,7 +73,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideAiApi(@AiHttpClient okHttpClient: OkHttpClient) : AiFeatureApi {
+    fun provideAiFeatureApi(@AiHttpClient okHttpClient: OkHttpClient) : AiFeatureApi {
         val moshi = Moshi.Builder()
             .add(KotlinJsonAdapterFactory())
             .build()
@@ -91,6 +92,7 @@ object AppModule {
         mongoRepositoryImpl: MongoRepository,
         syncRepositoryImpl: SyncRepository
     ): AiRepository {
+        Log.d("AppModule", "Providing AiRepository with api=$api, mongo=$mongoRepositoryImpl, sync=$syncRepositoryImpl")
         return AiRepositoryImpl(
             mongoRepositoryImpl,
             api,
@@ -111,12 +113,4 @@ object AppModule {
     @Provides
     @Singleton
     fun provideApplicationContext(application: Application): Context = application.applicationContext
-
-    @Provides
-    @Singleton
-    fun provideWorkManager(
-        context: Context,
-    ): WorkManager {
-        return WorkManager.getInstance(context)
-    }
 }
