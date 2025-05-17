@@ -45,12 +45,12 @@ class MeetingInfoViewModel @Inject constructor(
     val contactsIds: MutableList<ObjectId> = mutableListOf()
 
     init {
-        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "MeetingInfoViewModel init called with meetingId: $meetingIdHexString")
+        Log.i(MEETING_INFO_VIEW_MODEL_ALIAS, "MeetingInfoViewModel init called with meetingId: $meetingIdHexString")
         if (meetingIdHexString != null) {
             viewModelScope.launch {
                 repository.getMeetingFlow(ObjectId(meetingIdHexString)).collect { meeting ->
                     if (meeting != null) {
-                        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Flow updated meeting: $meeting")
+                        Log.i(MEETING_INFO_VIEW_MODEL_ALIAS, "Flow updated meeting: $meeting")
                         timestamp.value = meeting.timestamp
                         topics.clear()
                         topics.addAll(meeting.topics.map { it.toUiModel() })
@@ -162,7 +162,7 @@ class MeetingInfoViewModel @Inject constructor(
     }
 
     fun deleteMeeting(): Boolean {
-        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "deleteMeeting() started")
+        Log.i(MEETING_INFO_VIEW_MODEL_ALIAS, "deleteMeeting() started")
         var success = false
         runBlocking {
             if (meetingIdHexString != null) {
@@ -172,7 +172,7 @@ class MeetingInfoViewModel @Inject constructor(
                 success = false
             }
         }
-        Log.d(MEETING_INFO_VIEW_MODEL_ALIAS, "Return $success")
+        Log.i(MEETING_INFO_VIEW_MODEL_ALIAS, "Return $success")
         return success
     }
 }

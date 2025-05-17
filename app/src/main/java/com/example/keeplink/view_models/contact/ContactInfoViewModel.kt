@@ -91,29 +91,29 @@ class ContactInfoViewModel @Inject constructor(
                         }
                 }
             }
-            Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "Set up _id for viewModel contact is $contactIdHexString")
+            Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "Set up _id for viewModel contact is $contactIdHexString")
         } else {
             Log.e(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactId string from savedStateHandle is null, can not load contact info.")
         }
     }
 
     fun deleteContact(): Boolean {
-        Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "deleteContact() started")
+        Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "deleteContact() started")
         var success = false
         runBlocking {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
-                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
+                Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is not null, i.e. $fixedContactId")
                 repository.deleteContact(id = ObjectId(hexString = fixedContactId))
                 success = true
-                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "success in delete")
+                Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "success in delete")
             } else {
-                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is null, i.e. $fixedContactId")
-                Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "failure in delete")
+                Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "contactToDeleteId is null, i.e. $fixedContactId")
+                Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "failure in delete")
                 success = false
             }
         }
-        Log.d(CONTACT_INFO_VIEW_MODEL_ALIAS, "Return $success")
+        Log.i(CONTACT_INFO_VIEW_MODEL_ALIAS, "Return $success")
         return success
     }
 }

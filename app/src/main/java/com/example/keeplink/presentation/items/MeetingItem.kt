@@ -71,7 +71,7 @@ fun MeetingItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Log.d("MeetingItem", "Got meeting $meeting")
+    Log.i("MeetingItem", "Got meeting $meeting")
 
     Surface(
         elevation = 4.dp,

@@ -37,7 +37,7 @@ fun Navigation() {
     val isSystemInDarkTheme = isSystemInDarkTheme()
     var authViewModel: AuthViewModel = hiltViewModel()
     val mainScreenViewModel: MainScreenViewModel = hiltViewModel()
-    Log.d("Navigation", "isSystemInDarkTheme: $isSystemInDarkTheme")
+    Log.i("Navigation", "isSystemInDarkTheme: $isSystemInDarkTheme")
 
     NavHost(
         navController = navController,

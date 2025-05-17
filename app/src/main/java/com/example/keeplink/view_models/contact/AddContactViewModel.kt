@@ -80,7 +80,7 @@ class AddContactViewModel @Inject constructor(
     }
 
     fun updatePhotoPath(newPhotoPath: String?) {
-        Log.d(TAG, "Updating _photoPath to $newPhotoPath")
+        Log.i(TAG, "Updating _photoPath to $newPhotoPath")
         _photoPath.value = newPhotoPath
     }
 
@@ -146,7 +146,7 @@ class AddContactViewModel @Inject constructor(
 
     fun insertContact(): SharedFlow<Boolean> {
         val flow = MutableSharedFlow<Boolean>()
-        Log.d(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")
+        Log.i(this.javaClass.name, "Insert contact block called, values: $name, $surname, $patronymic")
         viewModelScope.launch {
             if (name.value.isNotEmpty() || surname.value.isNotEmpty() || patronymic.value.isNotEmpty()) {
                 val contactId = ObjectId()
@@ -168,7 +168,7 @@ class AddContactViewModel @Inject constructor(
                     }
                 }
                 val ownerId = userAuthDataRepository.getUserId()
-                Log.d(TAG, "Got owner id $ownerId")
+                Log.i(TAG, "Got owner id $ownerId")
                 repository.insertContact(contact = Contact().apply {
                     _id = contactId
                     name = this@AddContactViewModel.name.value

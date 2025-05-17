@@ -66,7 +66,7 @@ fun NewUserRegistrationScreen(
 
     var showNoInternetDialog by remember { mutableStateOf(false) }
     var signupButtonClicked by remember { mutableStateOf<Boolean>(false) }
-    Log.d(TAG, "signupbuttonclicked: $signupButtonClicked")
+    Log.i(TAG, "signupbuttonclicked: $signupButtonClicked")
     val context = LocalContext.current
 
     if (showNoInternetDialog) {
@@ -135,7 +135,7 @@ fun NewUserRegistrationScreen(
                         .align(Alignment.Center)
                         .size(48.dp)
                 )
-                Log.d(TAG, "is loading")
+                Log.i(TAG, "is loading")
             } else {
                 backgroundAlpha = 1f
             }

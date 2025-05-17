@@ -36,7 +36,7 @@ class MongoRepositoryImpl(
     }
 
     override suspend fun insertContact(contact: Contact, clientEditTimestamp: Long) {
-        Log.d(TAG, "Realm is writing new contact: $contact")
+        Log.i(TAG, "Realm is writing new contact: $contact")
         try {
             realm.write {
                 copyToRealm(
@@ -67,6 +67,7 @@ class MongoRepositoryImpl(
                         this.ownerId = contact.ownerId
                     }
                 )
+                Log.i(TAG, "Realm finished writing new contact: $contact")
             }
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, "Tried to add duplicate contact into db, cancelling insertion. Details: $e")
@@ -74,10 +75,10 @@ class MongoRepositoryImpl(
     }
 
     override suspend fun updateContact(contact: Contact, clientEditTimestamp: Long) {
-        Log.d("MongoRepositoryImpl", "updateContact() fun called with contact $contact.")
+        Log.i("MongoRepositoryImpl", "updateContact() fun called with contact $contact.")
         realm.write {
             val queriedContact = query<Contact>(query = "_id == $0", contact._id).first().find()
-            Log.d("MongoRepositoryImpl", "Realm is writing to queries contact: $queriedContact")
+            Log.i("MongoRepositoryImpl", "Realm is writing to queries contact: $queriedContact")
             queriedContact?.apply {
                 this.name = contact.name
                 this.surname = contact.surname
@@ -102,33 +103,33 @@ class MongoRepositoryImpl(
                 this.clientEditTimestamp = clientEditTimestamp
                 this.deletionTimestamp = contact.deletionTimestamp
             }
-            Log.d("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
+            Log.i("MongoRepositoryImpl", "Realm wrote to queries contact, now it is: $queriedContact")
         }
     }
 
     override suspend fun archiveContact(id: ObjectId, deletionTimestamp: Long) {
         realm.write {
             val queriedContact = query<Contact>(query = "_id == $0", id).first().find()
-            Log.d("MongoRepositoryImpl", "Realm is archiving contact: $queriedContact")
+            Log.i("MongoRepositoryImpl", "Realm is archiving contact: $queriedContact")
             val currentTimeMillis = System.currentTimeMillis()
             queriedContact?.apply {
                 this.clientEditTimestamp = currentTimeMillis
                 this.deletionTimestamp = deletionTimestamp
             }
-            Log.d("MongoRepositoryImpl", "Realm is archiving contact, now it is: $queriedContact")
+            Log.i("MongoRepositoryImpl", "Realm is archiving contact, now it is: $queriedContact")
         }
     }
 
     override suspend fun deleteContact(id: ObjectId) {
         realm.write {
             val contact = query<Contact>(query = "_id == $0", id).first().find()
-            Log.d("MongoRepositoryImpl", "Found contact: $contact")
+            Log.i("MongoRepositoryImpl", "Found contact: $contact")
             try {
                 contact?.let {
                     delete(it)
                 }
             } catch (e: IllegalArgumentException){
-                Log.d("MongoRepositoryImpl", "${e.message}")
+                Log.i("MongoRepositoryImpl", "${e.message}")
             }
         }
     }
@@ -194,7 +195,7 @@ class MongoRepositoryImpl(
                     delete(it)
                 }
             } catch (e: IllegalArgumentException){
-                Log.d("MongoRepositoryImpl", "${e.message}")
+                Log.i("MongoRepositoryImpl", "${e.message}")
             }
         }
     }
@@ -208,16 +209,16 @@ class MongoRepositoryImpl(
     override suspend fun updateContactsOwnerId() {
         withContext(Dispatchers.IO) {
             realm.write {
-                Log.d(TAG, "Inside write transaction for updateContactsOwnerId")
+                Log.i(TAG, "Inside write transaction for updateContactsOwnerId")
                 val userId = userAuthDataRepository.getUserId()
                 if (userId == null) {
                     Log.e(TAG, "User id is null, skipping update")
                     return@write
                 }
                 val allContacts = realm.query<Contact>().find()
-                Log.d(TAG, "Found ${allContacts.size} contacts")
+                Log.i(TAG, "Found ${allContacts.size} contacts")
                 allContacts.forEach { contact ->
-                    Log.d(TAG, "Updating contact with ID: ${contact._id}, isFrozen: ${contact.isFrozen()}")
+                    Log.i(TAG, "Updating contact with ID: ${contact._id}, isFrozen: ${contact.isFrozen()}")
                     val latestContact = findLatest(contact)
                     latestContact?.ownerId = userId
                 }
@@ -228,16 +229,16 @@ class MongoRepositoryImpl(
     override suspend fun updateMeetingsOwnerId() {
         withContext(Dispatchers.IO) {
             realm.write {
-                Log.d(TAG, "Inside write transaction for updateMeetingsOwnerId")
+                Log.i(TAG, "Inside write transaction for updateMeetingsOwnerId")
                 val userId = userAuthDataRepository.getUserId()
                 if (userId == null) {
                     Log.e(TAG, "User id is null, skipping update")
                     return@write
                 }
                 val allMeetings = realm.query<Meeting>().find()
-                Log.d(TAG, "Found ${allMeetings.size} meetings")
+                Log.i(TAG, "Found ${allMeetings.size} meetings")
                 allMeetings.forEach { meeting ->
-                    Log.d(TAG, "Updating meeting with ID: ${meeting._id}, isFrozen: ${meeting.isFrozen()}")
+                    Log.i(TAG, "Updating meeting with ID: ${meeting._id}, isFrozen: ${meeting.isFrozen()}")
                     val latestMeeting = findLatest(meeting) // Refresh to the latest version
                     latestMeeting?.ownerId = userId // Modify the latest version
                 }
@@ -248,7 +249,7 @@ class MongoRepositoryImpl(
     override suspend fun updateMeeting(meeting: Meeting, clientEditTimestamp: Long) {
         realm.write {
             val queriedMeeting = query<Meeting>(query = "_id == $0", meeting._id).first().find()
-            Log.d("MongoRepositoryImpl", "Realm is writing to queries meeting: $queriedMeeting")
+            Log.i("MongoRepositoryImpl", "Realm is writing to queries meeting: $queriedMeeting")
             queriedMeeting?.apply {
                 this.clientEditTimestamp = clientEditTimestamp
                 this.serverEditTimestamp = meeting.serverEditTimestamp
@@ -258,7 +259,7 @@ class MongoRepositoryImpl(
                 this.contactsIds = meeting.contactsIds
                 this.topics = meeting.topics
             }
-            Log.d("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
+            Log.i("MongoRepositoryImpl", "Realm wrote to queries meeting, now it is: $queriedMeeting")
         }
     }
 

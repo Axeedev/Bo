@@ -41,10 +41,10 @@ import kotlin.text.first
 
 @HiltWorker
 class ContactNotificationWorker @AssistedInject constructor(
+    var mongoRepository: MongoRepository,
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams) {
-    @Inject lateinit var mongoRepository: MongoRepository
 
     override suspend fun doWork(): Result {
         val contacts = mongoRepository.getAllContacts().first()
@@ -85,8 +85,8 @@ class ContactNotificationWorker @AssistedInject constructor(
         // for Android 8.0+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                "contact_channel",
-                "Contact Notifications",
+                NotificationChannels.contactNotificationChannel.id,
+                NotificationChannels.contactNotificationChannel.name,
                 NotificationManager.IMPORTANCE_DEFAULT
             )
             notificationManager.createNotificationChannel(channel)

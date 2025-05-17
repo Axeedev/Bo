@@ -31,7 +31,7 @@ class GenerateTopicsWorker @AssistedInject constructor(
     private val workManager: WorkManager = WorkManager.getInstance(context)
 
     init {
-        Log.d(TAG, "GenerateTopicsWorker created")
+        Log.i(TAG, "GenerateTopicsWorker created")
     }
 
     companion object {
@@ -43,11 +43,11 @@ class GenerateTopicsWorker @AssistedInject constructor(
         val meetingIdString = inputData.getString(KEY_MEETING_ID)
             ?: return Result.failure()
 
-        Log.d(TAG, "meeting id is not null")
+        Log.i(TAG, "meeting id is not null")
         return try {
-            Log.d(TAG, "convert id to objectid, send request to server")
+            Log.i(TAG, "convert id to objectid, send request to server")
             val result = runBlocking { aiRepo.generateMeetingTopics(meetingIdString) }
-            Log.d(TAG, "got result from server: $result")
+            Log.i(TAG, "got result from server: $result")
 
             when {
                 result.isSuccess -> {

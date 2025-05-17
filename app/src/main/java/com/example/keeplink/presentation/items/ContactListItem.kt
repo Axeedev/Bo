@@ -125,7 +125,7 @@ fun ContactsListItemPreview() {
             name ="Ivan",
             surname = "f",
             patronymic = "f",
-            onContactInfoClicked = {Log.d("ContactListItem", "Contact info clicked")}
+            onContactInfoClicked = {Log.i("ContactListItem", "Contact info clicked")}
         )
     }
 }

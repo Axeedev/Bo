@@ -25,9 +25,9 @@ class MeetingListViewModel @Inject constructor(
                 data.value = meetings
                     .filter { it.deletionTimestamp == 0L || it.deletionTimestamp == null }
                     .map { meeting -> meeting.toUiModel() }
-                Log.d(this.javaClass.name, "Received meetings: $meetings")
+                Log.i(this.javaClass.name, "Received meetings: $meetings")
             }
-            Log.d(this.javaClass.name, "Collected data: ${data.value}")
+            Log.i(this.javaClass.name, "Collected data: ${data.value}")
         }
     }
 }

@@ -30,7 +30,7 @@ package com.example.keeplink.presentation.old_activities//package com.example.ke
 //
 //    override fun onCreate(savedInstanceState: Bundle?) {
 //        super.onCreate(savedInstanceState)
-//        Log.d("ContactListActivity", "super.onCreate() finished")
+//        Log.i("ContactListActivity", "super.onCreate() finished")
 //
 //        enableEdgeToEdge()
 //        setContentView(R.layout.activity_contact_list)
@@ -44,11 +44,11 @@ package com.example.keeplink.presentation.old_activities//package com.example.ke
 //
 //        val data by viewModel.data
 //        val contacts: List<dev.magus.database.model.Contact> = data
-//        Log.d("ContactListActivity", "Loaded contacts: $contacts")
+//        Log.i("ContactListActivity", "Loaded contacts: $contacts")
 //
 //        // Observe data from ViewModel
 //        viewModel.data.observe(this) { contacts ->
-//            Log.d("ContactListActivity", "Loaded contacts: $contacts")
+//            Log.i("ContactListActivity", "Loaded contacts: $contacts")
 //            setupRecyclerView(contacts)
 //        }
 //    }

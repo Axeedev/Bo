@@ -107,7 +107,7 @@ fun AddContactScreen(
     LaunchedEffect(Unit) {
         navController.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>("photoPath", null)?.collect { newPhotoPath ->
             if (newPhotoPath != null && newPhotoPath != photoPath) {
-                Log.d(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
+                Log.i(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
                 viewModel.updatePhotoPath(newPhotoPath)
             }
         }
@@ -155,7 +155,7 @@ fun AddContactScreen(
                 ) {
                     SaveButton {
                         if (viewModel.getUserId() != null) {
-                            Log.d("ContactAddScreen", "USER_ID is not null, it is: ${viewModel.getUserId()}")
+                            Log.i("ContactAddScreen", "USER_ID is not null, it is: ${viewModel.getUserId()}")
                             viewModel.insertContact()
                             navController.popBackStack()
                         } else {

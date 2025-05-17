@@ -106,7 +106,7 @@ class MeetingEditViewModel @Inject constructor(
 
     fun addBlankTopic() {
         this.topics.add(TopicUI())
-        Log.d(TAG, "Added blank topic, topics: ${topics}")
+        Log.i(TAG, "Added blank topic, topics: ${topics}")
     }
 
     fun updateDate(date: LocalDate) {
@@ -130,7 +130,7 @@ class MeetingEditViewModel @Inject constructor(
             val contactsInvited: Boolean = this@MeetingEditViewModel.contacts.value.isNotEmpty()
             val selectedDateTime = this@MeetingEditViewModel.date.atTime(this@MeetingEditViewModel.time)
             if (contactsInvited && this@MeetingEditViewModel.meetingIdHexString != null) {
-                Log.d(TAG, "Update meeting with id ${this@MeetingEditViewModel.meetingIdHexString} to be ${Meeting().apply {
+                Log.i(TAG, "Update meeting with id ${this@MeetingEditViewModel.meetingIdHexString} to be ${Meeting().apply {
                     _id = ObjectId(this@MeetingEditViewModel.meetingIdHexString)
                     timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())
                     description = this@MeetingEditViewModel.description
@@ -159,11 +159,11 @@ class MeetingEditViewModel @Inject constructor(
             if (fixedMeetingId != null) {
                 job = launch { repository.archiveMeeting(ObjectId(meetingIdHexString), System.currentTimeMillis()) }
                 success = true
-                Log.d(TAG, "success in delete")
+                Log.i(TAG, "success in delete")
                 onSuccess()
             } else {
-                Log.d(TAG, "contactToDeleteId is null, i.e. $fixedMeetingId")
-                Log.d(TAG, "failure in delete")
+                Log.i(TAG, "contactToDeleteId is null, i.e. $fixedMeetingId")
+                Log.i(TAG, "failure in delete")
                 success = false
                 return@launch
             }
@@ -188,7 +188,7 @@ class MeetingEditViewModel @Inject constructor(
                     .setConstraints(constraints)
                     .build()
 
-                Log.d("MeetingEditViewModel", "Enqueuing work with WorkManager: $workManager")
+                Log.i("MeetingEditViewModel", "Enqueuing work with WorkManager: $workManager")
                 workManager.enqueueUniqueWork(
                     uniqueWorkName = "generate_topics${meetingIdHexString}",
                     existingWorkPolicy = ExistingWorkPolicy.KEEP,

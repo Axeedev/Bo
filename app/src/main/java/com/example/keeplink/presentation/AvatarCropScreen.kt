@@ -130,8 +130,8 @@ fun AvatarCropScreen(
                                 viewModel = viewModel
                             )
                             if (cachedBitmapUri != null) {
-                                Log.d("AvatarCropScreen", "Saving photoPath: ${cachedBitmapUri.toString()}")
-                                Log.d("AvatarCropScreen", "PreviousBackStackEntry SavedStateHandle: ${navController.previousBackStackEntry?.savedStateHandle}")
+                                Log.i("AvatarCropScreen", "Saving photoPath: ${cachedBitmapUri.toString()}")
+                                Log.i("AvatarCropScreen", "PreviousBackStackEntry SavedStateHandle: ${navController.previousBackStackEntry?.savedStateHandle}")
                                 navController.previousBackStackEntry?.savedStateHandle?.set(
                                     "photoPath",
                                     cachedBitmapUri.toString()
@@ -152,12 +152,12 @@ fun AvatarCropScreen(
 
             when (viewModel.imageLoadState) {
                 is AvatarCropViewModel.ImageLoadState.Loading -> {
-                    Log.d("Composable", "Rendering Loading state")
+                    Log.i("Composable", "Rendering Loading state")
                     CircularProgressIndicator()
                 }
                 is AvatarCropViewModel.ImageLoadState.Success -> {
                     val bitmap = (viewModel.imageLoadState as AvatarCropViewModel.ImageLoadState.Success).bitmap
-                    Log.d("Composable", "Rendering Success state with bitmap: $bitmap")
+                    Log.i("Composable", "Rendering Success state with bitmap: $bitmap")
                     imageCrop.value = ImageCrop(bitmap)
                     imageCrop.value?.ImageCropView(
                         modifier = Modifier
@@ -168,7 +168,7 @@ fun AvatarCropScreen(
                     )
                 }
                 is AvatarCropViewModel.ImageLoadState.Error -> {
-                    Log.d("Composable", "Rendering Error state")
+                    Log.i("Composable", "Rendering Error state")
                     Toast.makeText(
                         context,
                         "Error getting an image",

@@ -78,7 +78,7 @@ class MeetingAddViewModel @Inject constructor(
             val contactsInvited: Boolean = this@MeetingAddViewModel.contacts.value.isNotEmpty()
             val selectedDateTime = this@MeetingAddViewModel.date.atTime(this@MeetingAddViewModel.time)
             val ownerId = userAuthDataRepository.getUserId()
-            Log.d(TAG, "Got owner id $ownerId from preferences")
+            Log.i(TAG, "Got owner id $ownerId from preferences")
             if (contactsInvited && ownerId != null) {
                 repository.insertMeeting(meeting = Meeting().apply {
                         timestamp = selectedDateTime.toInstant(TimeZone.currentSystemDefault())

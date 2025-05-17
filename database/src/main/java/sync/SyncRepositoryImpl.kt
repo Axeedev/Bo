@@ -20,15 +20,15 @@ class SyncRepositoryImpl(
 ) : SyncRepository {
 
     override suspend fun synchronize() : SyncResult<Unit>{
-        Log.d(TAG, "get all contacts")
+        Log.i(TAG, "get all contacts")
         val contactsFlow = mongoRepositoryImpl.getAllContacts()
         val meetingsFlow = mongoRepositoryImpl.getAllMeetings()
 
         val contactsToServer: MutableList<ContactDto> = mutableListOf()
         val contactsMetadataToServer: MutableList<ModelMetadata> = mutableListOf()
-        Log.d(TAG, "init lists")
+        Log.i(TAG, "init lists")
         val contacts = contactsFlow.first()
-        Log.d(TAG, "Got contacts: $contacts")
+        Log.i(TAG, "Got contacts: $contacts")
         contacts.forEach {
             val clientEditTimestamp = it.clientEditTimestamp
             val serverEditTimestamp = it.serverEditTimestamp
@@ -56,9 +56,9 @@ class SyncRepositoryImpl(
 
         val meetingsToServer: MutableList<MeetingDto> = mutableListOf()
         val meetingsMetadataToServer: MutableList<ModelMetadata> = mutableListOf()
-        Log.d(TAG, "Lets collect meetings")
+        Log.i(TAG, "Lets collect meetings")
         val meetings = meetingsFlow.first()
-        Log.d(TAG, "got meetings: $meetings")
+        Log.i(TAG, "got meetings: $meetings")
         meetings.forEach {
             val clientEditTimestamp = it.clientEditTimestamp
             val serverEditTimestamp = it.serverEditTimestamp
@@ -84,9 +84,9 @@ class SyncRepositoryImpl(
         }
 
         return try {
-            Log.d(SYNC_IMPL_TAG, "not sent")
-            Log.d(TAG, "List before sent of contacts: ${contactsToServer.toList()}")
-            Log.d(TAG, "Build request is ${SyncRequest(
+            Log.i(SYNC_IMPL_TAG, "not sent")
+            Log.i(TAG, "List before sent of contacts: ${contactsToServer.toList()}")
+            Log.i(TAG, "Build request is ${SyncRequest(
                 contactUpdatesFromClient = contactsToServer.toList(),
                 contactUpdatesFromServer = contactsMetadataToServer.toList(),
                 meetingUpdatesFromClient = meetingsToServer.toList(),
@@ -100,57 +100,57 @@ class SyncRepositoryImpl(
                     meetingUpdatesFromServer = meetingsMetadataToServer.toList(),
                 )
             )
+            Log.i(TAG, "Got response, code: ${response.code()}")
 
-            // todo do not forget to override client edit timestamp after writing in realm
             if (response.isSuccessful){
-                Log.d(SYNC_IMPL_TAG, "Got response ${response.body().toString()}")
+                Log.i(SYNC_IMPL_TAG, "Got response ${response.body().toString()}")
                 val contactsToUpdate = response.body()?.contactsToUpdate ?: listOf()
                 val meetingsToUpdate = response.body()?.meetingsToUpdate ?: listOf()
-                Log.d(SYNC_IMPL_TAG, "got following contacts: " + contactsToUpdate.joinToString(", "))
-                Log.d(SYNC_IMPL_TAG, "got following meetings: " + meetingsToUpdate.joinToString(", "))
+                Log.i(SYNC_IMPL_TAG, "got following contacts: " + contactsToUpdate.joinToString(", "))
+                Log.i(SYNC_IMPL_TAG, "got following meetings: " + meetingsToUpdate.joinToString(", "))
 
                 contactsToUpdate.forEach {
                     val mongoContact = mongoRepositoryImpl.findContact(it.toContact()._id)
                     if (mongoContact == null) {
-                        Log.d(SYNC_IMPL_TAG, "Got new contact: $it")
+                        Log.i(SYNC_IMPL_TAG, "Got new contact: $it")
                         mongoRepositoryImpl.insertContact(it.toContact(), it.updatedAtServer ?: System.currentTimeMillis())
                     } else {
-                        Log.d(SYNC_IMPL_TAG, "Updating contact to new: $it")
+                        Log.i(SYNC_IMPL_TAG, "Updating contact to new: $it")
                         mongoRepositoryImpl.updateContact(it.toContact(), it.updatedAtServer ?: System.currentTimeMillis())
                     }
-                    Log.d(SYNC_IMPL_TAG, "Finished processing contact $it")
+                    Log.i(SYNC_IMPL_TAG, "Finished processing contact $it")
                 }
 
                 meetingsToUpdate.forEach {
                     val mongoMeeting = mongoRepositoryImpl.findMeeting(it.toRealmModel()._id)
                     if (mongoMeeting == null) {
-                        Log.d(SYNC_IMPL_TAG, "Got new meeting: $it")
+                        Log.i(SYNC_IMPL_TAG, "Got new meeting: $it")
                         mongoRepositoryImpl.insertMeeting(it.toRealmModel(), it.updatedAtServer ?: System.currentTimeMillis())
                     } else {
-                        Log.d(SYNC_IMPL_TAG, "Updating contact to new: $it")
+                        Log.i(SYNC_IMPL_TAG, "Updating contact to new: $it")
                         mongoRepositoryImpl.updateMeeting(it.toRealmModel(), it.updatedAtServer ?: System.currentTimeMillis())
                     }
                 }
 
                 SyncResult.Success()
             } else {
-                Log.d(SYNC_IMPL_TAG, response.code().toString())
+                Log.i(SYNC_IMPL_TAG, response.code().toString())
                 if (response.code() == 403) {
-                    Log.d(TAG, "Unauthorized status error received, updating contacts owner id")
+                    Log.i(TAG, "Unauthorized status error received, updating contacts owner id")
                     mongoRepositoryImpl.updateContactsOwnerId()
                     mongoRepositoryImpl.updateMeetingsOwnerId()
                 } else {
-                    Log.d(TAG, "Unknown status error received: ${response.code()}")
+                    Log.i(TAG, "Unknown status error received: ${response.code()}")
                 }
                 SyncResult.Failure()
             }
         }
         catch (exception:HttpException){
-            Log.d(SYNC_IMPL_TAG, "caught: $exception")
+            Log.i(SYNC_IMPL_TAG, "caught: $exception")
             SyncResult.Failure()
         }
         catch (exc: EOFException){
-            Log.d(SYNC_IMPL_TAG, "unknown error: $exc")
+            Log.i(SYNC_IMPL_TAG, "unknown error: $exc")
             SyncResult.Failure()
         }
 

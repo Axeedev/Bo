@@ -69,7 +69,7 @@ class EditContactViewModel @Inject constructor(
     private val _photoPath = MutableStateFlow<String?>(null)
     val photoPath: StateFlow<String?> = _photoPath
         get() {
-            Log.d(TAG, "photoPath getter called, result: '${field.value}'")
+            Log.i(TAG, "photoPath getter called, result: '${field.value}'")
             return field
         }
 
@@ -77,13 +77,13 @@ class EditContactViewModel @Inject constructor(
     val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
-        Log.d(TAG, "$TAG's savedStateHandle is $savedStateHandle")
+        Log.i(TAG, "$TAG's savedStateHandle is $savedStateHandle")
 
         if (contactIdHexString != null) {
             viewModelScope.launch {
                 repository.getContactFlow(id = ObjectId(contactIdHexString)).collect { contact ->
                     if (contact != null) {
-                        Log.d(TAG, "Loaded contact $contact")
+                        Log.i(TAG, "Loaded contact $contact")
                         name.value = contact.name ?: ""
                         surname.value = contact.surname ?: ""
                         patronymic.value = contact.patronymic ?: ""
@@ -109,14 +109,14 @@ class EditContactViewModel @Inject constructor(
                     }
                 }
             }
-            Log.d("EditContactViewModel", "Set up _id for viewModel contact is $contactIdHexString")
+            Log.i("EditContactViewModel", "Set up _id for viewModel contact is $contactIdHexString")
         } else {
             Log.e("EditContactViewModel", "contactId string from savedStateHandle is null, can not load contact info.")
         }
     }
 
     fun updatePhotoPath(newPhotoPath: String?) {
-        Log.d(TAG, "Updating _photoPath to $newPhotoPath")
+        Log.i(TAG, "Updating _photoPath to $newPhotoPath")
         _photoPath.value = newPhotoPath
     }
 
@@ -245,30 +245,30 @@ class EditContactViewModel @Inject constructor(
     }
 
     fun deleteContact(): MutableSharedFlow<Boolean> {
-        Log.d(TAG, "deleteContact() started")
+        Log.i(TAG, "deleteContact() started")
         val sharedFlow = MutableSharedFlow<Boolean>()
         viewModelScope.launch(Dispatchers.IO) {
             val fixedContactId = contactIdHexString
             if (fixedContactId != null) {
-                Log.d(TAG, "contactToDeleteId is not null, i.e. $fixedContactId")
+                Log.i(TAG, "contactToDeleteId is not null, i.e. $fixedContactId")
                 // Delete the contact's photo file if it exists
                 val photoFile = File(context.filesDir, "contactsPhotos/contact_$fixedContactId.jpeg")
                 withContext(Dispatchers.IO) {
                     if (photoFile.exists()) {
                         val deleted = photoFile.delete()
-                        Log.d(TAG, "Photo file deletion for contact $fixedContactId: $deleted")
+                        Log.i(TAG, "Photo file deletion for contact $fixedContactId: $deleted")
                     } else {
-                        Log.d(TAG, "No photo file found for contact $fixedContactId")
+                        Log.i(TAG, "No photo file found for contact $fixedContactId")
                     }
                 }
                 var job = launch { repository.archiveContact(id = ObjectId(hexString = fixedContactId), System.currentTimeMillis()) }
                 job.join()
                 syncRepositoryImpl.synchronize()
                 sharedFlow.emit(true)
-                Log.d(TAG, "success in delete")
+                Log.i(TAG, "success in delete")
             } else {
-                Log.d(TAG, "contactToDeleteId is null, i.e. $fixedContactId")
-                Log.d(TAG, "failure in delete")
+                Log.i(TAG, "contactToDeleteId is null, i.e. $fixedContactId")
+                Log.i(TAG, "failure in delete")
                 sharedFlow.emit(false)
             }
         }

@@ -125,7 +125,7 @@ fun ContactsList(
                     patronymic = contact.patronymic ?: "",
                     onContactInfoClicked = {
                         val contactId = contact._id
-                        Log.d(
+                        Log.i(
                             "ContactInfoScreen",
                             "Passed route ${Screen.CONTACT_INFO_SCREEN_ROUTE} + /${contactId?.toHexString()}, actual objectId is ${contact._id}"
                         )

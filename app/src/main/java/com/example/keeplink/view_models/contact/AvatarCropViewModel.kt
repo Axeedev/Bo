@@ -40,7 +40,7 @@ class AvatarCropViewModel @Inject constructor(
     }
 
     fun saveUriToPrevScreen(uri: Uri) {
-        Log.d(AVATAR_CROP_VIEW_MODEL_ALIAS, "setting $uri with key photoPath to savedStateHandle $savedStateHandleRef")
+        Log.i(AVATAR_CROP_VIEW_MODEL_ALIAS, "setting $uri with key photoPath to savedStateHandle $savedStateHandleRef")
         savedStateHandleRef.set(
             "photoPath",
             uri.toString()

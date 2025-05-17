@@ -16,20 +16,21 @@ class AiRepositoryImpl(
     override suspend fun generateMeetingTopics(meetingId: String): Result<MeetingDto> {
         return try {
             syncRepository.synchronize()
-            Log.d(TAG, "Sending meeting ID: $meetingId")
+            Log.i(TAG, "Sending meeting ID: $meetingId")
 
             val response = aiFeatureApi.generate(meetingId.toString())
+            Log.i(TAG, "Got response, code: ${response.code()}")
             if (response.isSuccessful) {
                 response.body()?.let { meeting ->
-                    Log.d(TAG, "Received meeting: $meeting")
+                    Log.i(TAG, "Received meeting: $meeting")
                     mongoRepository.updateMeeting(meeting.toRealmModel(), meeting.updatedAtServer ?: System.currentTimeMillis())
                     Result.success(meeting)
                 } ?: run {
-                    Log.d(TAG, "Response body is null")
+                    Log.i(TAG, "Response body is null")
                     Result.failure(Exception("Empty response body"))
                 }
             } else {
-                Log.d(TAG, "API request failed with code: ${response.code()}")
+                Log.i(TAG, "API request failed with code: ${response.code()}")
                 when (response.code()) {
                     403 -> Result.failure(AuthorizationException("Ошибка авторизации на сервере"))
                     500 -> Result.failure(ServerException("Внутренняя ошибка сервера"))

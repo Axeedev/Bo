@@ -100,7 +100,7 @@ class AuthViewModel @Inject constructor(
     private fun signUp() {
         viewModelScope.launch {
             state = state.copy(isLoading = true)
-            Log.d("AuthViewModel", "Sign UP called")
+            Log.i("AuthViewModel", "Sign UP called")
             val result = repository.signUp(
                 email = state.email,
                 password = state.signUpPassword,
@@ -124,7 +124,7 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun authenticate() {
-        Log.d(TAG, "Authenticate")
+        Log.i(TAG, "Authenticate")
         viewModelScope.launch {
             state = state.copy(isLoading = true)
             val result = repository.authenticate()
@@ -135,12 +135,12 @@ class AuthViewModel @Inject constructor(
 
     private fun checkEmailExistence() {
         viewModelScope.launch {
-            Log.d("AuthViewModel", "Started to check email")
+            Log.i("AuthViewModel", "Started to check email")
             state = state.copy(isLoading = true)
             val result = repository.checkPhoneNumber(state.email)
             isUserRegisteredChannel.send(result)
             state = state.copy(isLoading = false)
-            Log.d("AuthViewModel", "Ended to check email, result is $isUserRegisteredChannel")
+            Log.i("AuthViewModel", "Ended to check email, result is $isUserRegisteredChannel")
         }
     }
 

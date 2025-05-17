@@ -105,7 +105,7 @@ fun EditContactScreen(
     LaunchedEffect(Unit) {
         navController.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>("photoPath", null)?.collect { newPhotoPath ->
             if (newPhotoPath != null && newPhotoPath != photoPath) {
-                Log.d(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
+                Log.i(TAG, "Received new photoPath from NavBackStackEntry: $newPhotoPath")
                 viewModel.updatePhotoPath(newPhotoPath)
             }
         }
@@ -200,7 +200,7 @@ fun EditContactScreen(
                         .padding(all = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Log.d(TAG, "Rendering Image with photoPath: $photoPath")
+                    Log.i(TAG, "Rendering Image with photoPath: $photoPath")
 
                     Image(
                         painter = if (!photoPath.isNullOrEmpty()) {
@@ -237,7 +237,7 @@ fun EditContactScreen(
                 }
 
                 EditMenuWithScrollStateSample()
-                Log.d(
+                Log.i(
                     TAG,
                     "field 'name' is taking value '${viewModel.name.value}'"
                 )
@@ -246,7 +246,7 @@ fun EditContactScreen(
                     value = viewModel.name.value,
                     onValueChange = {
                         viewModel.updateName(it)
-//                    Log.d(CONTACT_EDIT_SCREEN_ALIAS, "field 'name' has changed, new value: '${viewModel.name.value}'")
+//                    Log.i(CONTACT_EDIT_SCREEN_ALIAS, "field 'name' has changed, new value: '${viewModel.name.value}'")
                     }
                 )
                 EditCreateField(
@@ -419,7 +419,7 @@ fun EditContactScreen(
                                     ).show()
                                     deleteButtonClicked = false
                                 }
-                                Log.d(
+                                Log.i(
                                     TAG,
                                     "navController pop back stack. Nav controller stack is ${navController.currentBackStack.value}"
                                 )
@@ -427,7 +427,7 @@ fun EditContactScreen(
                                     route = Screen.MAIN_SCREEN_ROUTE,
                                     inclusive = false
                                 )
-                                Log.d(
+                                Log.i(
                                     TAG,
                                     "navController pop back stack done. Nav controller stack is ${navController.currentBackStack.value}"
                                 )

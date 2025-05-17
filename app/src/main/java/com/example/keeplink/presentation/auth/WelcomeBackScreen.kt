@@ -236,7 +236,7 @@ fun WelcomeBackScreen(
                         .align(Alignment.Center)
                         .size(48.dp)
                 )
-                Log.d("PhoneNumberScreen", "is loading")
+                Log.i("PhoneNumberScreen", "is loading")
             } else {
                 backgroundAlpha = 1f
             }

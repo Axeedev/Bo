@@ -33,17 +33,17 @@ fun SplashScreen(
     authViewModel: AuthViewModel
 ) {
     LaunchedEffect(Unit) {
-        Log.d("SlashScreen", "Starting collect results")
+        Log.i("SlashScreen", "Starting collect results")
         authViewModel.authResults.collect { result ->
             when (result) {
                 is AuthResult.Authorized -> {
-                    Log.d("SlashScreen", "authed")
+                    Log.i("SlashScreen", "authed")
                     navController.navigate(Screen.MAIN_SCREEN_ROUTE) {
                         popUpTo(Screen.SPLASH_SCREEN_ROUTE) { inclusive = true }
                     }
                 }
                 else -> {
-                    Log.d("SlashScreen", "not authed")
+                    Log.i("SlashScreen", "not authed")
                     navController.navigate(Screen.WELCOME_SCREEN_ROUTE) {
                         popUpTo(Screen.SPLASH_SCREEN_ROUTE) { inclusive = true }
                     }

@@ -58,7 +58,7 @@ fun MeetingsList(
     navController: NavController = rememberNavController(),
     modifier: Modifier = Modifier,
 ) {
-    Log.d("MeetingList", "Got meetings: $meetings")
+    Log.i("MeetingList", "Got meetings: $meetings")
     LazyColumn(modifier = modifier) {
         itemsIndexed(items = meetings) { _, meeting ->
             if (meeting._id == null) {

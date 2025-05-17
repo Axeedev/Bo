@@ -86,10 +86,10 @@ fun MeetingEditScreen(
                     headerText = "Редактирование встречи",
                     onSaveClicked = {
                         viewModel.updateMeetingInDatabase {
-                            Log.d("MeetingEditScreen", "Update successful")
+                            Log.i("MeetingEditScreen", "Update successful")
                             val previousEntry = navController.previousBackStackEntry
                             if (previousEntry != null) {
-                                Log.d("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
+                                Log.i("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
                                 previousEntry.savedStateHandle.set("fromEditScreen", true)
                             } else {
                                 Log.w("MeetingEditScreen", "No previous back stack entry found")
@@ -99,7 +99,7 @@ fun MeetingEditScreen(
                                 inclusive = false
                             )
                         }
-                        Log.d("MeetingEditScreen", "Save clicked, updateMeetingInDatabase success")
+                        Log.i("MeetingEditScreen", "Save clicked, updateMeetingInDatabase success")
                     },
                     navController = navController,
                 )
@@ -259,10 +259,10 @@ fun MeetingEditScreen(
                         Button(
                             onClick = {
                                 viewModel.updateMeetingInDatabase {
-                                    Log.d("MeetingEditScreen", "Update successful")
+                                    Log.i("MeetingEditScreen", "Update successful")
                                     val previousEntry = navController.previousBackStackEntry
                                     if (previousEntry != null) {
-                                        Log.d("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
+                                        Log.i("MeetingEditScreen", "Setting fromEditScreen=true for previous entry")
                                         previousEntry.savedStateHandle.set("fromEditScreen", true)
                                     } else {
                                         Log.w("MeetingEditScreen", "No previous back stack entry found")

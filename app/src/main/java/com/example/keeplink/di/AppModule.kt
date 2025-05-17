@@ -92,7 +92,7 @@ object AppModule {
         mongoRepositoryImpl: MongoRepository,
         syncRepositoryImpl: SyncRepository
     ): AiRepository {
-        Log.d("AppModule", "Providing AiRepository with api=$api, mongo=$mongoRepositoryImpl, sync=$syncRepositoryImpl")
+        Log.i("AppModule", "Providing AiRepository with api=$api, mongo=$mongoRepositoryImpl, sync=$syncRepositoryImpl")
         return AiRepositoryImpl(
             mongoRepositoryImpl,
             api,

@@ -26,19 +26,19 @@ class ContactsViewModel @Inject constructor(
     var tag = mutableStateOf(TagUI("All"))
 
     init {
-        Log.d(this.javaClass.name, "Update data, value was ${data.value}")
+        Log.i(this.javaClass.name, "Update data, value was ${data.value}")
         viewModelScope.launch {
-            Log.d(this.javaClass.name, "viewModel scope launched block")
+            Log.i(this.javaClass.name, "viewModel scope launched block")
             repository.getAllContacts().collect { contacts ->
-                Log.d(this.javaClass.name, "Received contacts: $contacts")
+                Log.i(this.javaClass.name, "Received contacts: $contacts")
                 data.value = contacts.filter {
                     it.deletionTimestamp == null || it.deletionTimestamp == 0L
                 }.map { contact ->
                     contact.toUiModel()
                 }
-                Log.d(this.javaClass.name, "Received contacts: $contacts")
+                Log.i(this.javaClass.name, "Received contacts: $contacts")
             }
-            Log.d(this.javaClass.name, "Collected data: ${data.value}")
+            Log.i(this.javaClass.name, "Collected data: ${data.value}")
         }
     }
 

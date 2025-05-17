@@ -26,7 +26,7 @@ class KeepLinkApplication : Application(), Configuration.Provider  {
 
     override fun onCreate() {
         super.onCreate()
-        Log.d("KeepLinkApplication", "WorkerFactory initialized: $workerFactory")
+        Log.i("KeepLinkApplication", "WorkerFactory initialized: $workerFactory")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             createNotificationChannels()
         }

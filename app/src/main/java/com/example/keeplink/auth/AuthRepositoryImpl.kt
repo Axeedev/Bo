@@ -29,7 +29,7 @@ class AuthRepositoryImpl(
                 )
             )
             saveTokens(response)
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "New user")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "New user")
             syncRepositoryImpl.synchronize()
             AuthResult.Authorized()
         } catch (exception: HttpException) {
@@ -49,14 +49,14 @@ class AuthRepositoryImpl(
 
     override suspend fun signIn(email: String, password: String): AuthResult<Unit> {
         return try {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Started")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "Started")
             val response = api.signIn(
                 request = SignInRequest(
                     email = email,
                     password = password
                 )
             )
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, " token access: ${response.body()?.accessToken}")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, " token access: ${response.body()?.accessToken}")
             if (response.code() in 200..299) {
                 saveTokens(response)
                 syncRepositoryImpl.synchronize()
@@ -77,49 +77,49 @@ class AuthRepositoryImpl(
                 AuthResult.UnknownError()
             }
         } catch (exception: Exception) {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, exception.printStackTrace().toString())
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, exception.printStackTrace().toString())
             AuthResult.UnknownError()
         }
     }
 
     override suspend fun authenticate(): AuthResult<Unit> {
         return try {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Auth check")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "Auth check")
             val refreshTokenExpiration =
                 userAuthDataRepository.getRefreshTokenExpiration()
             if (refreshTokenExpiration < System.currentTimeMillis()) {
-                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated refresh token, unauth")
+                Log.i(AUTH_REPOSITORY_IMPL_TAG, "Outdated refresh token, unauth")
                 return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
 
             val accessTokenExpiration =
                 userAuthDataRepository.getAccessTokenExpiration()
             if (accessTokenExpiration < System.currentTimeMillis()) {
-                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, lets refresh")
+                Log.i(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, lets refresh")
                 val refreshToken =
                     userAuthDataRepository.getRefreshToken()
                 if (refreshToken != null) {
-                    Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, refresh")
+                    Log.i(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, refresh")
                     val response = api.refreshToken(refreshToken)
                     saveTokens(response)
                     syncRepositoryImpl.synchronize()
 
                     return AuthResult.Authorized()
                 } else {
-                    Log.d(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, unauth")
+                    Log.i(AUTH_REPOSITORY_IMPL_TAG, "Outdated access token, unauth")
                     return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
                 }
             }
 
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "All tokens are OK, do auth")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "All tokens are OK, do auth")
             val accessToken = userAuthDataRepository.getAccessToken()
             if (accessToken != null) {
-                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Do sync")
+                Log.i(AUTH_REPOSITORY_IMPL_TAG, "Do sync")
                 syncRepositoryImpl.synchronize()
-                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Done sync")
+                Log.i(AUTH_REPOSITORY_IMPL_TAG, "Done sync")
                 return AuthResult.Authorized()
             } else {
-                Log.d(AUTH_REPOSITORY_IMPL_TAG, "Unauthorized")
+                Log.i(AUTH_REPOSITORY_IMPL_TAG, "Unauthorized")
                 return AuthResult.Unauthorized(UnauthorizedReason.NOT_AUTHENTICATED)
             }
         } catch (exception: HttpException) {
@@ -138,9 +138,9 @@ class AuthRepositoryImpl(
     override suspend fun checkPhoneNumber(
         phoneNumber: String
     ): IsUserRegisteredResult<Unit> {
-        Log.d(AUTH_REPOSITORY_IMPL_TAG, "Started checkPhoneNumber")
+        Log.i(AUTH_REPOSITORY_IMPL_TAG, "Started checkPhoneNumber")
         try {
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "Got phone number $phoneNumber")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "Got phone number $phoneNumber")
             val response = api.isUserRegistered(
                 request = IsUserRegisteredRequest(
                     email = phoneNumber
@@ -165,7 +165,7 @@ class AuthRepositoryImpl(
 
         try {
             val (refreshToken, refreshTokenDuration) = extractRefreshTokenFromHeaders(response.headers())
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh: $refreshToken, $refreshTokenDuration")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "refresh: $refreshToken, $refreshTokenDuration")
             if (refreshToken == null || refreshTokenDuration == null) {
                 Log.e(
                     AUTH_REPOSITORY_IMPL_TAG,
@@ -175,12 +175,12 @@ class AuthRepositoryImpl(
             }
             val refreshTokenExpiration =
                 System.currentTimeMillis() + refreshTokenDuration.toLong() * 1000
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "refresh token duration parsed: $refreshTokenDuration")
             
             val accessToken = authResponse.accessToken
             val userId = authResponse.userId
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "id got : $userId")
-            Log.d(AUTH_REPOSITORY_IMPL_TAG, "access token $accessToken")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "id got : $userId")
+            Log.i(AUTH_REPOSITORY_IMPL_TAG, "access token $accessToken")
             val responseBody = response.body()
             val accessTokenExpiration: Long
             if (responseBody != null) {
@@ -191,7 +191,7 @@ class AuthRepositoryImpl(
                 return
             }
 
-            Log.d("AuthRepositoryImpl", "set user id to $userId")
+            Log.i("AuthRepositoryImpl", "set user id to $userId")
             userAuthDataRepository.setUserId(userId)
             userAuthDataRepository.setAccessToken(accessToken)
             userAuthDataRepository.setRefreshToken(refreshToken)

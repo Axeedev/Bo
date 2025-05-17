@@ -14,7 +14,7 @@ class SyncInterceptor @Inject constructor(
         val original = chain.request()
         val token = userAuthDataRepository.getAccessToken()
 
-        Log.d("SyncInterceptor", "Got token $token")
+        Log.i("SyncInterceptor", "Got token $token")
 
         val newRequest = if (token != null) {
             original.newBuilder()

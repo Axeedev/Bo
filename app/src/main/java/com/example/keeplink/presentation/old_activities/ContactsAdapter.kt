@@ -37,7 +37,7 @@ package com.example.keeplink.presentation.old_activities//package com.example.ke
 //    }
 //
 //    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactViewHolder {
-//        Log.d("RecyclerViewHolder", "onCreateViewHolder called")
+//        Log.i("RecyclerViewHolder", "onCreateViewHolder called")
 //        context = parent.context
 //        val binding = ItemContactBinding.inflate(
 //            LayoutInflater.from(parent.context), parent, false
@@ -50,7 +50,7 @@ package com.example.keeplink.presentation.old_activities//package com.example.ke
 //        holder.itemView.findViewById<ImageButton>(R.id.editButton).setOnClickListener {
 //            onContactItemLongClickListener?.invoke(contact)
 //        }
-//        Log.d(
+//        Log.i(
 //            "onBindViewHolder",
 //            "onBindViewHolder for position $position with name: ${contact.name}"
 //        )

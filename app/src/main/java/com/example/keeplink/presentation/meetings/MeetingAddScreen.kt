@@ -112,9 +112,9 @@ fun MeetingAddScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CancelTopBarButton {
-                            Log.d("MeetingAddScreen", "was" + navController.currentBackStack.value.toString())
+                            Log.i("MeetingAddScreen", "was" + navController.currentBackStack.value.toString())
                             navController.popBackStack()
-                            Log.d("MeetingAddScreen", "now" + navController.currentBackStack.value.toString())
+                            Log.i("MeetingAddScreen", "now" + navController.currentBackStack.value.toString())
                         }
                     }
                     Box(

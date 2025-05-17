@@ -61,7 +61,7 @@ fun MainScreen(
             val unselectedIcons =
                 listOf(Icons.Outlined.People, Icons.Outlined.CalendarToday, Icons.Outlined.Notifications, Icons.Outlined.Settings)
 
-            Log.d("MainScreen", "Navbar init")
+            Log.i("MainScreen", "Navbar init")
             NavigationBar {
                 items.forEachIndexed { index, item ->
                     val fontSize = if (item != "Notifications") {
